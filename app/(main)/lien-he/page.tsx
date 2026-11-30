@@ -6,7 +6,6 @@ import {
   PhoneCall,
   Mail,
   Clock,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
 import ScrollReveal from "@/components/scroll-reveal";
@@ -24,62 +23,34 @@ export default async function ContactPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
-      {/* 1. BREADCRUMB & HERO BANNER LIÊN HỆ */}
-      <section className="relative border-b border-border/80 bg-muted/30 py-12 sm:py-16 overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(59,130,246,0.08),transparent_70%)]" />
-
+      {/* 1. BREADCRUMB GỌN GÀNG */}
+      <div className="border-b border-border/80 bg-muted/30 py-3.5">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ScrollReveal direction="down" duration={500}>
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-sm text-muted-foreground mb-6"
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-2 text-sm text-muted-foreground"
+          >
+            <Link
+              href="/"
+              className="hover:text-primary transition-colors font-medium"
             >
-              <Link
-                href="/"
-                className="hover:text-primary transition-colors font-medium"
-              >
-                {t("breadcrumb.home")}
-              </Link>
-              <ChevronRight className="size-4 opacity-50" />
-              <span className="text-foreground font-semibold">
-                {t("breadcrumb.current")}
-              </span>
-            </nav>
-          </ScrollReveal>
-
-          <ScrollReveal direction="up" duration={700}>
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary tracking-wider uppercase">
-                <Sparkles className="size-4 text-orange-500" />
-                {t("hero.badge")}
-              </div>
-              <h1 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.15]">
-                {t("hero.titleStart")}{" "}
-                <span className="text-primary">{t("hero.titleHighlight")}</span>
-              </h1>
-              <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                {t("hero.desc")}
-              </p>
-            </div>
-          </ScrollReveal>
+              {t("breadcrumb.home")}
+            </Link>
+            <ChevronRight className="size-4 opacity-50" />
+            <span className="text-foreground font-semibold">
+              {t("breadcrumb.current")}
+            </span>
+          </nav>
         </div>
-      </section>
+      </div>
 
       {/* 2. THÔNG TIN LIÊN HỆ (TRÁI) & FORM ĐĂNG KÝ TƯ VẤN (PHẢI) */}
-      <section className="py-12 sm:py-16">
+      <section className="py-8 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             {/* Cột trái: Thông tin liên hệ + Bản đồ */}
             <div className="lg:col-span-5 space-y-8">
               <ScrollReveal direction="up" duration={600}>
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="h-px flex-1 bg-border" />
-                  <h2 className="text-lg sm:text-xl font-black text-primary text-center uppercase">
-                    KỆ KIM PHÚ
-                  </h2>
-                  <div className="h-px flex-1 bg-border" />
-                </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {/* Địa chỉ */}
                   <div className="space-y-2">

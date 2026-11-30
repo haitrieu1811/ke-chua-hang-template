@@ -15,19 +15,17 @@ export default function ContactForm() {
   const t = useTranslations("ContactPage.form");
   const [formData, setFormData] = React.useState({
     fullName: "",
-    company: "",
-    address: "",
     phone: "",
     email: "",
     interestedProducts: [] as string[],
-    quantityAndSpec: "",
-    note: "",
   });
 
+  const [productError, setProductError] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
 
   const toggleProduct = (id: string) => {
+    setProductError(false);
     setFormData((prev) => {
       const exists = prev.interestedProducts.includes(id);
       return {
@@ -41,6 +39,10 @@ export default function ContactForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.interestedProducts.length === 0) {
+      setProductError(true);
+      return;
+    }
     setLoading(true);
 
     setTimeout(() => {
@@ -61,7 +63,7 @@ export default function ContactForm() {
         <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-md mx-auto">
           {t("successDesc", {
             name: formData.fullName,
-            company: formData.company,
+            company: formData.email,
             phone: formData.phone,
           })}
         </p>
@@ -71,13 +73,9 @@ export default function ContactForm() {
             setSubmitted(false);
             setFormData({
               fullName: "",
-              company: "",
-              address: "",
               phone: "",
               email: "",
               interestedProducts: [],
-              quantityAndSpec: "",
-              note: "",
             });
           }}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-all cursor-pointer shadow-xs"
@@ -106,7 +104,8 @@ export default function ContactForm() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
+        {/* 1. Họ & Tên */}
+        <div className="sm:col-span-2">
           <label className="block text-sm font-semibold text-foreground mb-1.5">
             {t("f1Label")} <span className="text-destructive">*</span>
           </label>
@@ -122,38 +121,7 @@ export default function ContactForm() {
           />
         </div>
 
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1.5">
-            {t("f2Label")} <span className="text-destructive">*</span>
-          </label>
-          <input
-            type="text"
-            required
-            placeholder={t("f2Placeholder")}
-            value={formData.company}
-            onChange={(e) =>
-              setFormData({ ...formData, company: e.target.value })
-            }
-            className="w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="block text-sm font-semibold text-foreground mb-1.5">
-            {t("f3Label")} <span className="text-destructive">*</span>
-          </label>
-          <input
-            type="text"
-            required
-            placeholder={t("f3Placeholder")}
-            value={formData.address}
-            onChange={(e) =>
-              setFormData({ ...formData, address: e.target.value })
-            }
-            className="w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-
+        {/* 2. Số điện thoại */}
         <div>
           <label className="block text-sm font-semibold text-foreground mb-1.5">
             {t("f4Label")} <span className="text-destructive">*</span>
@@ -170,6 +138,7 @@ export default function ContactForm() {
           />
         </div>
 
+        {/* 3. Email */}
         <div>
           <label className="block text-sm font-semibold text-foreground mb-1.5">
             {t("f5Label")} <span className="text-destructive">*</span>
@@ -186,9 +155,10 @@ export default function ContactForm() {
           />
         </div>
 
+        {/* 4. Nhu cầu sản phẩm (bắt buộc chọn ít nhất 1) */}
         <div className="sm:col-span-2">
           <span className="block text-sm font-semibold text-foreground mb-2">
-            {t("f6Label")}
+            {t("f6Label")} <span className="text-destructive">*</span>
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {PRODUCT_OPTION_IDS.map((id) => {
@@ -213,34 +183,11 @@ export default function ContactForm() {
               );
             })}
           </div>
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="block text-sm font-semibold text-foreground mb-1.5">
-            {t("f7Label")}
-          </label>
-          <input
-            type="text"
-            placeholder={t("f7Placeholder")}
-            value={formData.quantityAndSpec}
-            onChange={(e) =>
-              setFormData({ ...formData, quantityAndSpec: e.target.value })
-            }
-            className="w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="block text-sm font-semibold text-foreground mb-1.5">
-            {t("f8Label")}
-          </label>
-          <textarea
-            rows={4}
-            placeholder={t("f8Placeholder")}
-            value={formData.note}
-            onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-            className="w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 resize-none"
-          />
+          {productError && (
+            <p className="mt-1.5 text-xs font-medium text-destructive">
+              * {t("f6Label")}
+            </p>
+          )}
         </div>
       </div>
 

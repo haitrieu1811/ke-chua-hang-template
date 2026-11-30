@@ -7,7 +7,7 @@ import {
   type SolutionSectorKey,
 } from "@/data/solutions";
 import { cn } from "@/lib/utils";
-import { AlertCircle, ArrowRight, CheckCircle2, Layers } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,27 +26,12 @@ export default function SolutionsExplorer() {
   return (
     <section
       id="giai-phap-theo-nhu-cau"
-      className="border-b border-border/80 bg-background py-16 sm:py-20 scroll-mt-20"
+      className="border-b border-border/80 bg-background py-10 sm:py-14 scroll-mt-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ScrollReveal direction="up" duration={700}>
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary tracking-wider uppercase">
-              <Layers className="size-4 text-orange-500" />
-              {t("badge")}
-            </div>
-            <h2 className="mt-3 text-2xl font-black tracking-tight text-foreground sm:text-4xl">
-              {t("title")}
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-              {t("desc")}
-            </p>
-          </div>
-        </ScrollReveal>
-
         {/* Thanh Tabs lọc theo nhu cầu */}
         <ScrollReveal direction="up" delay={100} duration={600}>
-          <div className="mt-8 flex justify-center">
+          <div className="flex justify-center">
             <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-card p-1.5 shadow-2xs">
               {solutionSectorTabs.map((tab) => {
                 const isActive = activeSector === tab.key;
@@ -157,7 +142,7 @@ export default function SolutionsExplorer() {
                       <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2.5">
                         {t("recommendedTitle")}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 mb-5">
+                      <div className="flex flex-wrap items-center gap-2">
                         {sol.recommendedSystems.map((sys) => (
                           <Link
                             key={sys.slug}
@@ -169,14 +154,6 @@ export default function SolutionsExplorer() {
                           </Link>
                         ))}
                       </div>
-
-                      <Link
-                        href="/lien-he"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition-all cursor-pointer uppercase"
-                      >
-                        <span>{t("cardCta")}</span>
-                        <ArrowRight className="size-4" />
-                      </Link>
                     </div>
                   </div>
                 </article>

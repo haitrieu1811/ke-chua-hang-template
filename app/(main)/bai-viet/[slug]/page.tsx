@@ -516,7 +516,7 @@ export default async function ArticleDetailPage({
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
             {relatedArticles.map((rArticle, index) => {
               const rKey =
                 rArticle.id >= 1 && rArticle.id <= 7
@@ -541,7 +541,7 @@ export default async function ArticleDetailPage({
                   duration={600}
                   className="h-full"
                 >
-                  <div className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl">
+                  <div className="group flex h-full flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl">
                     <Link
                       href={`/bai-viet/${rArticle.slug}`}
                       className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
@@ -551,45 +551,45 @@ export default async function ArticleDetailPage({
                         alt={rTitle}
                         className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute top-3 left-3">
-                        <span className="rounded-md bg-primary/90 px-2.5 py-1 text-sm font-bold text-white shadow-xs">
+                      <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
+                        <span className="rounded-md bg-primary/90 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-sm font-bold text-white shadow-xs">
                           {rCat}
                         </span>
                       </div>
                     </Link>
 
-                    <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="flex flex-1 flex-col justify-between p-3 sm:p-5">
                       <div>
-                        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-3 text-xs sm:text-sm text-muted-foreground">
                           <span className="inline-flex items-center gap-1">
-                            <Calendar className="size-3.5 text-orange-500" />
+                            <Calendar className="size-3 sm:size-3.5 text-orange-500" />
                             {rArticle.date}
                           </span>
-                          <span>•</span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="hidden sm:inline">•</span>
+                          <span className="hidden sm:inline-flex items-center gap-1">
                             <Clock className="size-3.5 text-primary" />
                             {rReadTime}
                           </span>
                         </div>
 
-                        <h3 className="mt-2 text-base font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2">
+                        <h3 className="mt-2 text-sm sm:text-base font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2 leading-snug">
                           <Link href={`/bai-viet/${rArticle.slug}`}>
                             {rTitle}
                           </Link>
                         </h3>
 
-                        <p className="mt-2 text-sm text-muted-foreground line-clamp-2">
+                        <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-muted-foreground line-clamp-2">
                           {rExcerpt}
                         </p>
                       </div>
 
-                      <div className="mt-5 border-t border-border/60 pt-4">
+                      <div className="mt-3 sm:mt-5 border-t border-border/60 pt-2.5 sm:pt-4">
                         <Link
                           href={`/bai-viet/${rArticle.slug}`}
-                          className="inline-flex items-center gap-1.5 text-sm font-bold text-primary group-hover:text-orange-500 transition-colors"
+                          className="inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-bold text-primary group-hover:text-orange-500 transition-colors"
                         >
                           <span>{t("related.readMore")}</span>
-                          <ArrowRight className="size-4" />
+                          <ArrowRight className="size-3.5 sm:size-4" />
                         </Link>
                       </div>
                     </div>

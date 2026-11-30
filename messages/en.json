@@ -310,7 +310,7 @@
     "viewAllProducts": "View all products",
     "categories": {
       "heavy": {
-        "title": "Selective Racking",
+        "title": "Industrial Racking Systems",
         "desc": "Heavy-duty pallet racking with 100% direct pallet access"
       },
       "medium": {
@@ -696,7 +696,7 @@
       "groupLabel": "Product groups",
       "categories": {
         "all": "All products",
-        "heavy": "Selective Racking",
+        "heavy": "Industrial Racking Systems",
         "medium": "Medium Duty Racking",
         "floor": "V-Hole Racking"
       },
@@ -800,19 +800,19 @@
       "title": "Representative Office"
     },
     "form": {
-      "title": "REQUEST CONSULTATION & QUOTATION",
+      "title": "CONTACT US NOW",
       "desc": "Leave your details and requirements; Kim Phu will contact you with suitable products, specs, and pricing.",
-      "f1Label": "01. Full Name",
+      "f1Label": "1. Full Name",
       "f1Placeholder": "e.g. Nguyen Van An",
       "f2Label": "02. Company / Organization",
       "f2Placeholder": "e.g. ABC Co., Ltd.",
       "f3Label": "03. Address",
       "f3Placeholder": "e.g. Thoi An Ward, Ho Chi Minh City",
-      "f4Label": "04. Contact Phone Number",
+      "f4Label": "2. Phone Number",
       "f4Placeholder": "e.g. 0971 069 294",
-      "f5Label": "05. Email Address",
+      "f5Label": "3. Email",
       "f5Placeholder": "e.g. contact@company.com",
-      "f6Label": "06. Products of Interest",
+      "f6Label": "4. Product Needs",
       "products": {
         "ke-selective": "Selective Racking",
         "ke-trung-tai": "Medium Duty Racking",
@@ -868,7 +868,7 @@
     "desc": "Supplying diverse Selective, medium duty, and V-hole racking systems. Tailored consultation based on your storage needs, goods specifications, and available space.",
     "tabs": {
       "all": "All products",
-      "heavy": "Selective Racking",
+      "heavy": "Industrial Racking Systems",
       "medium": "Medium Duty Racking",
       "floor": "V-Hole Racking"
     },

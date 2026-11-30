@@ -16,18 +16,14 @@ import {
   Target,
   Compass,
   Zap,
-  ClipboardList,
-  FileText,
   Truck,
   HeartHandshake,
   History,
   MapPin,
   Package,
-  Headphones,
 } from "lucide-react";
 import ScrollReveal from "@/components/scroll-reveal";
 import CountUp from "@/components/count-up";
-import HomeCarousel from "@/app/(main)/_components/hero-carousel";
 import SHOP_INFO from "@/constants/info";
 
 export const metadata: Metadata = {
@@ -150,18 +146,16 @@ export default async function AboutPage() {
     { title: t("capabilities.items.c3.title"), desc: t("capabilities.items.c3.desc") },
   ];
 
-  const processSteps = [
-    { step: "01", icon: ClipboardList, title: t("process.steps.s1.title"), desc: t("process.steps.s1.desc") },
-    { step: "02", icon: Headphones, title: t("process.steps.s2.title"), desc: t("process.steps.s2.desc") },
-    { step: "03", icon: FileText, title: t("process.steps.s3.title"), desc: t("process.steps.s3.desc") },
-    { step: "04", icon: Truck, title: t("process.steps.s4.title"), desc: t("process.steps.s4.desc") },
-    { step: "05", icon: ShieldCheck, title: t("process.steps.s5.title"), desc: t("process.steps.s5.desc") },
-  ];
-
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
-      {/* 0. BANNER SLIDE CHUNG */}
-      <HomeCarousel />
+      {/* 0. BANNER TRANG GIỚI THIỆU */}
+      <section className="relative w-full aspect-3/2 overflow-hidden bg-white">
+        <img
+          src="/images/banner-gioi-thieu.jpg"
+          alt="Chuyên cung cấp hệ thống kệ sắt - Kệ Kim Phú"
+          className="block h-full w-full object-contain object-center"
+        />
+      </section>
 
       {/* 1. BREADCRUMB & HERO BANNER */}
       <section className="relative border-b border-border/80 bg-muted/30 py-12 sm:py-20 overflow-hidden">
@@ -358,100 +352,83 @@ export default async function AboutPage() {
             </div>
           </ScrollReveal>
 
-          <div className="relative mt-14 sm:mt-16">
-            <div
-              aria-hidden="true"
-              className="absolute top-0 bottom-0 left-5 lg:left-1/2 lg:-translate-x-1/2 w-0.5 bg-linear-to-b from-primary/25 via-primary to-orange-500"
-            />
-
-            <div className="space-y-8 lg:space-y-12">
+          {/* Trục thời gian nằm ngang 3 cột x 2 hàng (không scroll ngang, chữ to rõ) */}
+          <div className="relative mt-12">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {developmentMilestones.map((item, idx) => {
                 const Icon = item.icon;
-                const isEven = idx % 2 === 0;
-
                 return (
-                  <div
+                  <ScrollReveal
                     key={item.year}
-                    className="relative grid grid-cols-1 lg:grid-cols-2 lg:gap-16 items-center"
+                    direction="up"
+                    delay={(idx % 3) * 80}
+                    duration={600}
+                    className="h-full"
                   >
-                    <div
-                      className={`absolute left-5 lg:left-1/2 -translate-x-1/2 z-10 flex size-11 sm:size-12 items-center justify-center rounded-full border-4 border-background shadow-md font-black text-xs sm:text-sm ${
-                        item.isCurrent
-                          ? "bg-orange-500 text-white ring-4 ring-orange-500/20"
-                          : "bg-primary text-primary-foreground ring-4 ring-primary/15"
-                      }`}
-                    >
-                      {item.year}
-                    </div>
+                    <div className="relative flex h-full flex-col items-center">
+                      {/* Đường trục ngang nối các mốc trên desktop */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-6 left-0 right-0 hidden lg:block h-0.5 bg-linear-to-r from-primary/25 via-primary/60 to-orange-500/50"
+                      />
 
-                    <div
-                      className={`pl-14 sm:pl-16 lg:pl-0 ${
-                        isEven
-                          ? "lg:col-start-1 lg:pr-4"
-                          : "lg:col-start-2 lg:pl-4"
-                      }`}
-                    >
-                      <ScrollReveal
-                        direction={isEven ? "right" : "left"}
-                        delay={idx * 80}
-                        duration={650}
+                      {/* Nút mốc năm trên trục ngang */}
+                      <div
+                        className={`relative z-10 flex size-13 items-center justify-center rounded-full border-4 border-background shadow-md font-black text-sm ${
+                          item.isCurrent
+                            ? "bg-orange-500 text-white ring-4 ring-orange-500/20"
+                            : "bg-primary text-primary-foreground ring-4 ring-primary/15"
+                        }`}
                       >
-                        <div
-                          className={`group rounded-2xl border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
-                            item.isCurrent
-                              ? "border-orange-500/50 ring-1 ring-orange-500/20"
-                              : "border-border/80 hover:border-primary/50"
-                          }`}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <div
-                                className={`flex size-10 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${
-                                  item.isCurrent
-                                    ? "bg-orange-500 text-white"
-                                    : "bg-primary/10 text-primary"
-                                }`}
-                              >
-                                <Icon
-                                  className={`size-5 ${
-                                    item.isCurrent
-                                      ? "text-white"
-                                      : "text-orange-500"
-                                  }`}
-                                />
-                              </div>
-                              <span
-                                className={`text-sm font-bold uppercase tracking-wider ${
-                                  item.isCurrent
-                                    ? "text-orange-600 dark:text-orange-400"
-                                    : "text-primary"
-                                }`}
-                              >
-                                {item.tag}
-                              </span>
-                            </div>
+                        {item.year}
+                      </div>
 
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs sm:text-sm font-bold ${
+                      {/* Thẻ nội dung cột mốc lớn, dễ đọc */}
+                      <div
+                        className={`group mt-5 flex flex-1 w-full flex-col rounded-2xl border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+                          item.isCurrent
+                            ? "border-orange-500/50 ring-1 ring-orange-500/20"
+                            : "border-border/80 hover:border-primary/50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
                                 item.isCurrent
-                                  ? "bg-orange-500/15 text-orange-600 dark:text-orange-400"
-                                  : "bg-muted text-foreground"
+                                  ? "bg-orange-500 text-white"
+                                  : "bg-primary/10 text-primary"
                               }`}
                             >
-                              {item.highlight}
+                              <Icon
+                                className={`size-4.5 ${
+                                  item.isCurrent
+                                    ? "text-white"
+                                    : "text-orange-500"
+                                }`}
+                              />
+                            </div>
+                            <span
+                              className={`text-sm font-bold uppercase tracking-wider truncate ${
+                                item.isCurrent
+                                  ? "text-orange-600 dark:text-orange-400"
+                                  : "text-primary"
+                              }`}
+                            >
+                              {item.tag}
                             </span>
                           </div>
-
-                          <h3 className="mt-4 text-lg sm:text-xl font-black text-foreground leading-snug group-hover:text-primary transition-colors">
-                            {item.title}
-                          </h3>
-                          <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                            {item.desc}
-                          </p>
                         </div>
-                      </ScrollReveal>
+
+                        <h3 className="mt-4 text-base sm:text-lg font-black text-foreground leading-snug group-hover:text-primary transition-colors">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
+                          {item.desc}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </ScrollReveal>
                 );
               })}
             </div>
@@ -609,65 +586,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* 6. QUY TRÌNH CUNG ỨNG & HỖ TRỢ KHÁCH HÀNG */}
-      <section className="border-b border-border/80 bg-muted/20 py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <ScrollReveal direction="up" duration={700}>
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary tracking-wider uppercase">
-                <ClipboardList className="size-4 text-orange-500" />
-                {t("process.badge")}
-              </div>
-              <h2 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground uppercase">
-                {t("process.title")}
-              </h2>
-              <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
-                {t("process.desc")}
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-            {processSteps.map((step, idx) => {
-              const Icon = step.icon;
-              return (
-                <ScrollReveal
-                  key={idx}
-                  direction="up"
-                  delay={idx * 100}
-                  duration={600}
-                  className="h-full"
-                >
-                  <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-lg">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-sm shadow-xs">
-                          {step.step}
-                        </span>
-                        <Icon className="size-5 text-orange-500 transition-transform group-hover:scale-110" />
-                      </div>
-
-                      <h3 className="mt-4 text-base font-bold text-foreground transition-colors group-hover:text-primary">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                        {step.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-border/60 text-sm font-semibold text-primary flex items-center gap-1">
-                      <span>{t("process.footerLabel")}</span>
-                      <Check className="size-4 text-orange-500" />
-                    </div>
-                  </div>
-                </ScrollReveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. CALL TO ACTION */}
+      {/* 6. CALL TO ACTION */}
       <section className="relative bg-background py-16 sm:py-20 overflow-hidden">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal direction="up" duration={700}>

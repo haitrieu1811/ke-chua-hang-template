@@ -307,7 +307,7 @@
     "viewAllProducts": "Xem tất cả sản phẩm",
     "categories": {
       "heavy": {
-        "title": "Kệ Selective",
+        "title": "Hệ thống kệ công nghiệp",
         "desc": "Kệ pallet tải trọng nặng, truy xuất trực tiếp từng pallet"
       },
       "medium": {
@@ -693,7 +693,7 @@
       "groupLabel": "Nhóm sản phẩm",
       "categories": {
         "all": "Tất cả sản phẩm",
-        "heavy": "Kệ Selective",
+        "heavy": "Hệ thống kệ công nghiệp",
         "medium": "Kệ Trung tải",
         "floor": "Kệ V lỗ"
       },
@@ -797,19 +797,19 @@
       "title": "Văn phòng đại diện"
     },
     "form": {
-      "title": "ĐĂNG KÝ TƯ VẤN & NHẬN BÁO GIÁ",
+      "title": "LIÊN HỆ NGAY",
       "desc": "Để lại thông tin và nhu cầu của bạn, Kim Phú sẽ liên hệ tư vấn sản phẩm, quy cách và báo giá phù hợp.",
-      "f1Label": "01. Họ và tên",
+      "f1Label": "1. Họ & Tên",
       "f1Placeholder": "Ví dụ: Nguyễn Văn An",
       "f2Label": "02. Tên Công ty/ Đơn vị",
       "f2Placeholder": "Ví dụ: Công ty TNHH ABC",
       "f3Label": "03. Địa chỉ",
       "f3Placeholder": "Ví dụ: Phường Thới An, TP.HCM",
-      "f4Label": "04. Số điện thoại liên hệ",
+      "f4Label": "2. Số điện thoại",
       "f4Placeholder": "Ví dụ: 0971 069 294",
-      "f5Label": "05. Địa chỉ Email",
+      "f5Label": "3. Email",
       "f5Placeholder": "Ví dụ: contact@company.com",
-      "f6Label": "06. Sản phẩm quan tâm",
+      "f6Label": "4. Nhu cầu sản phẩm",
       "products": {
         "ke-selective": "Kệ Selective",
         "ke-trung-tai": "Kệ Trung tải",
@@ -865,7 +865,7 @@
     "desc": "Cung cấp đa dạng các dòng kệ Selective, kệ trung tải và kệ V lỗ. Tư vấn lựa chọn sản phẩm theo nhu cầu lưu trữ, quy cách hàng hóa và không gian sử dụng.",
     "tabs": {
       "all": "Tất cả sản phẩm",
-      "heavy": "Kệ Selective",
+      "heavy": "Hệ thống kệ công nghiệp",
       "medium": "Kệ Trung tải",
       "floor": "Kệ V lỗ"
     },

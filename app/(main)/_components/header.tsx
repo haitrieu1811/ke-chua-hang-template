@@ -156,20 +156,9 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
       {/* ========================================================================= */}
       <div className="border-b border-border/40 bg-muted/40 py-2 text-sm text-muted-foreground transition-colors">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Bên trái: Địa chỉ cửa hàng & Hotline */}
+          {/* Bên trái: Hotline */}
           <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
-            <div className="flex items-center gap-1.5 truncate">
-              <MapPin className="size-4 shrink-0 text-primary" />
-              <span className="truncate">
-                <span className="font-semibold text-foreground">
-                  {t("addressLabel")}
-                </span>{" "}
-                {SHOP_INFO.ADDRESS}
-              </span>
-            </div>
-
-            <div className="hidden md:flex items-center gap-1.5 shrink-0">
-              <span className="text-border">|</span>
+            <div className="flex items-center gap-1.5 shrink-0">
               <PhoneCall className="size-4 text-amber-500" />
               <a
                 href={`tel:${SHOP_INFO.HOTLINE.NUMBER}`}
@@ -381,6 +370,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                     {navItems.map((item) => (
                       <div key={item.href} className="flex flex-col gap-1">
                         <SheetClose
+                          nativeButton={false}
                           render={
                             <Link
                               href={item.href}
@@ -400,6 +390,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                             {item.children.map((sub) => (
                               <SheetClose
                                 key={sub.href}
+                                nativeButton={false}
                                 render={
                                   <Link
                                     href={sub.href}

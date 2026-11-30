@@ -85,8 +85,6 @@ export default function MainFooter() {
       colSpan: "lg:col-span-3",
       links: [
         { label: t("about.company"), href: "/gioi-thieu" },
-        { label: t("about.factory"), href: "/nang-luc-san-xuat" },
-        { label: t("about.projects"), href: "/du-an-tieu-bieu" },
         { label: t("about.warranty"), href: "/chinh-sach-bao-hanh" },
         { label: t("about.news"), href: "/bai-viet" },
         { label: t("about.contact"), href: "/lien-he" },

@@ -310,7 +310,7 @@
     "viewAllProducts": "查看全部产品",
     "categories": {
       "heavy": {
-        "title": "横梁式货架 (Selective)",
+        "title": "工业货架系统",
         "desc": "重型托盘货架，100% 直接存取每个托盘"
       },
       "medium": {
@@ -696,7 +696,7 @@
       "groupLabel": "产品系列",
       "categories": {
         "all": "全部产品",
-        "heavy": "横梁式货架 (Selective)",
+        "heavy": "工业货架系统",
         "medium": "中型货架",
         "floor": "万能角钢货架 (V 孔)"
       },
@@ -800,19 +800,19 @@
       "title": "代表处地址"
     },
     "form": {
-      "title": "登记咨询与获取报价",
+      "title": "立即联系我们",
       "desc": "请留下您的联系方式与需求，金富将尽快与您联系并提供合适的产品规格与报价。",
-      "f1Label": "01. 姓名",
+      "f1Label": "1. 姓名",
       "f1Placeholder": "例如：阮文安",
       "f2Label": "02. 公司/单位名称",
       "f2Placeholder": "例如：ABC 有限公司",
       "f3Label": "03. 地址",
       "f3Placeholder": "例如：胡志明市泰安坊",
-      "f4Label": "04. 联系电话",
+      "f4Label": "2. 联系电话",
       "f4Placeholder": "例如：0971 069 294",
-      "f5Label": "05. 电子邮箱",
+      "f5Label": "3. 电子邮箱",
       "f5Placeholder": "例如：contact@company.com",
-      "f6Label": "06. 意向产品",
+      "f6Label": "4. 产品需求",
       "products": {
         "ke-selective": "横梁式货架 (Selective)",
         "ke-trung-tai": "中型货架",
@@ -868,7 +868,7 @@
     "desc": "供应多样化横梁式货架、中型货架与万能角钢货架。依据您的存储需求、货物规格及使用空间提供专业选型建议。",
     "tabs": {
       "all": "全部产品",
-      "heavy": "横梁式货架",
+      "heavy": "工业货架系统",
       "medium": "中型货架",
       "floor": "万能角钢货架"
     },

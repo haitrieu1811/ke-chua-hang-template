@@ -62,7 +62,7 @@ export default function ArticlesSection() {
         </ScrollReveal>
 
         {/* Lưới 4 bài viết nổi bật */}
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {homeArticles.map((item, index) => {
             const title = tList(`items.${item.id}.title`);
             const category = tList(`items.${item.id}.category`);
@@ -77,7 +77,7 @@ export default function ArticlesSection() {
                 duration={650}
                 className="h-full"
               >
-                <article className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl">
+                <article className="group flex h-full flex-col justify-between overflow-hidden rounded-xl sm:rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl">
                   <Link
                     href={item.slug}
                     className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
@@ -87,48 +87,48 @@ export default function ArticlesSection() {
                       alt={title}
                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3">
-                      <span className="rounded-md bg-primary/90 backdrop-blur-md px-2.5 py-1 text-sm font-semibold text-white shadow-xs">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
+                      <span className="rounded-md bg-primary/90 backdrop-blur-md px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-sm font-semibold text-white shadow-xs">
                         {category}
                       </span>
                     </div>
                   </Link>
 
-                  <div className="flex flex-1 flex-col justify-between p-5">
+                  <div className="flex flex-1 flex-col justify-between p-3 sm:p-5">
                     <div>
-                      <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                        <span className="inline-flex items-center gap-1.5">
-                          <Calendar className="size-3.5 text-orange-500" />
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-3 text-xs sm:text-sm text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="size-3 sm:size-3.5 text-orange-500" />
                           {item.date}
                         </span>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="hidden sm:inline">•</span>
+                        <span className="hidden sm:inline-flex items-center gap-1.5">
                           <Clock className="size-3.5 text-primary" />
                           {readTime}
                         </span>
                       </div>
 
-                      <h3 className="mt-3 text-base sm:text-lg font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2 leading-snug">
+                      <h3 className="mt-2 sm:mt-3 text-sm sm:text-lg font-bold text-foreground transition-colors group-hover:text-primary line-clamp-2 leading-snug">
                         <Link href={item.slug}>{title}</Link>
                       </h3>
 
-                      <p className="mt-2.5 text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                      <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3 leading-relaxed">
                         {excerpt}
                       </p>
                     </div>
 
-                    <div className="mt-5 border-t border-border/60 pt-4 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                    <div className="mt-3 sm:mt-5 border-t border-border/60 pt-2.5 sm:pt-4 flex items-center justify-between gap-1">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
                         <User className="size-3.5 text-primary" />
                         {t("author")}
                       </span>
 
                       <Link
                         href={item.slug}
-                        className="inline-flex items-center gap-1 text-sm font-bold text-primary group-hover:text-orange-500 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-primary group-hover:text-orange-500 transition-colors"
                       >
                         <span>{t("readMore")}</span>
-                        <ArrowUpRight className="size-4" />
+                        <ArrowUpRight className="size-3.5 sm:size-4" />
                       </Link>
                     </div>
                   </div>

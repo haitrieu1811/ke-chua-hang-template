@@ -135,7 +135,7 @@ export default function ArticlesFeed() {
           <p className="mt-1 text-sm text-muted-foreground">{t("emptyDesc")}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {filteredArticles.map((article, index) => {
             const [day, month] = article.date.split("/");
             const title = tList(`items.${article.id}.title`);
@@ -149,7 +149,7 @@ export default function ArticlesFeed() {
                 duration={550}
                 className="h-full"
               >
-                <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
+                <article className="group flex h-full flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
                   <Link
                     href={article.slug}
                     className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
@@ -159,22 +159,22 @@ export default function ArticlesFeed() {
                       alt={title}
                       className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute top-3 left-3 flex flex-col items-center justify-center rounded-lg bg-white/95 dark:bg-zinc-900/95 px-2.5 py-1 text-center shadow-sm border border-border/60 leading-tight">
-                      <span className="text-sm font-black text-primary">
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col items-center justify-center rounded-md sm:rounded-lg bg-white/95 dark:bg-zinc-900/95 px-2 py-0.5 sm:px-2.5 sm:py-1 text-center shadow-sm border border-border/60 leading-tight">
+                      <span className="text-xs sm:text-sm font-black text-primary">
                         {day}
                       </span>
-                      <span className="text-[11px] font-bold text-muted-foreground">
+                      <span className="text-[10px] sm:text-[11px] font-bold text-muted-foreground">
                         {tList("monthPrefix")}
                         {month}
                       </span>
                     </div>
                   </Link>
 
-                  <div className="flex flex-1 flex-col p-5 text-center">
-                    <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                  <div className="flex flex-1 flex-col p-3 sm:p-5 text-center">
+                    <h3 className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <Link href={article.slug}>{title}</Link>
                     </h3>
-                    <p className="mt-2.5 text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                    <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3 leading-relaxed">
                       {excerpt}
                     </p>
                   </div>
