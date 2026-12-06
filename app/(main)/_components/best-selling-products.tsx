@@ -1,5 +1,6 @@
 "use client";
 
+import FilterTabs from "@/components/filter-tabs";
 import ProductItem from "@/components/product-item";
 import ScrollReveal from "@/components/scroll-reveal";
 import { productsData as products } from "@/data/products";
@@ -44,25 +45,14 @@ export default function BestSellingProducts() {
         {/* Tabs Lọc Sản Phẩm */}
         <ScrollReveal direction="up" delay={120} duration={600}>
           <div className="mt-8 flex justify-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-card p-1 shadow-2xs">
-              {TAB_KEYS.map((key) => {
-                const isActive = activeTab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setActiveTab(key)}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 cursor-pointer select-none ${
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                    }`}
-                  >
-                    {t(`tabs.${key}`)}
-                  </button>
-                );
-              })}
-            </div>
+            <FilterTabs
+              value={activeTab}
+              onChange={setActiveTab}
+              items={TAB_KEYS.map((key) => ({
+                value: key,
+                label: t(`tabs.${key}`),
+              }))}
+            />
           </div>
         </ScrollReveal>
 

@@ -1,12 +1,12 @@
 "use client";
 
+import FilterTabs from "@/components/filter-tabs";
 import ScrollReveal from "@/components/scroll-reveal";
 import {
   industrySolutions,
   solutionSectorTabs,
   type SolutionSectorKey,
 } from "@/data/solutions";
-import { cn } from "@/lib/utils";
 import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
@@ -32,26 +32,14 @@ export default function SolutionsExplorer() {
         {/* Thanh Tabs lọc theo nhu cầu */}
         <ScrollReveal direction="up" delay={100} duration={600}>
           <div className="flex justify-center">
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-card p-1.5 shadow-2xs">
-              {solutionSectorTabs.map((tab) => {
-                const isActive = activeSector === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setActiveSector(tab.key)}
-                    className={cn(
-                      "rounded-xl px-4 py-2 text-sm font-semibold transition-all duration-200 cursor-pointer select-none",
-                      isActive
-                        ? "bg-primary text-primary-foreground shadow-xs font-bold"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    {t(`tabs.${tab.key}`)}
-                  </button>
-                );
-              })}
-            </div>
+            <FilterTabs
+              value={activeSector}
+              onChange={setActiveSector}
+              items={solutionSectorTabs.map((tab) => ({
+                value: tab.key,
+                label: t(`tabs.${tab.key}`),
+              }))}
+            />
           </div>
         </ScrollReveal>
 
