@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import bannerApis from "@/apis/banner.api";
 import {
   Carousel,
   CarouselContent,
@@ -16,23 +19,25 @@ export default function HomeCarousel() {
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
 
-  const slides = [
-    {
-      id: 1,
-      image: "/images/hero-banner-selective.jpg",
-      alt: t("slides.slide1.title"),
+  const { data: apiSlides, isLoading } = useQuery({
+    queryKey: ["hero-banners"],
+    queryFn: async () => {
+      try {
+        const res = await bannerApis.list({ type: "HERO", isActive: true });
+        return res.payload.data;
+      } catch {
+        return [];
+      }
     },
-    {
-      id: 2,
-      image: "/images/hero-banner-trung-tai.jpg",
-      alt: t("slides.slide2.title"),
-    },
-    {
-      id: 3,
-      image: "/images/hero-banner-v-lo.jpg",
-      alt: t("slides.slide3.title"),
-    },
-  ];
+    staleTime: 60 * 1000,
+    retry: false,
+  });
+
+  const slides = (apiSlides ?? []).map((b) => ({
+    id: b.id,
+    image: b.imageUrl,
+    alt: b.title || "Kệ Kim Phú",
+  }));
 
   React.useEffect(() => {
     if (!api) return;
@@ -60,6 +65,16 @@ export default function HomeCarousel() {
     return () => clearInterval(timer);
   }, [api]);
 
+  if (isLoading) {
+    return (
+      <section className="relative w-full aspect-3/2 bg-muted animate-pulse" />
+    );
+  }
+
+  if (slides.length === 0) {
+    return null;
+  }
+
   return (
     <section className="relative w-full bg-white dark:bg-zinc-950">
       <Carousel
@@ -73,10 +88,13 @@ export default function HomeCarousel() {
           {slides.map((slide) => (
             <CarouselItem key={slide.id} className="pl-0">
               <div className="relative w-full aspect-3/2 overflow-hidden bg-white">
-                <img
+                <Image
                   src={slide.image}
                   alt={slide.alt}
-                  className="block h-full w-full object-contain object-center"
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-contain object-center"
                 />
               </div>
             </CarouselItem>

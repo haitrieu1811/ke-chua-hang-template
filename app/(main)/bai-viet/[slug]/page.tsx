@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import SHOP_INFO from "@/constants/info";
 import {
@@ -203,11 +204,14 @@ export default async function ArticleDetailPage({
             {/* Cột Trái (8/12): Nội dung bài viết */}
             <main className="lg:col-span-8 space-y-8">
               {/* Ảnh bìa bài viết */}
-              <div className="overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-md">
-                <img
+              <div className="relative aspect-16/9 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-md">
+                <Image
                   src={article.image}
                   alt={article.title}
-                  className="w-full aspect-16/9 object-cover object-center"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover object-center"
                 />
               </div>
 
@@ -361,11 +365,15 @@ export default async function ArticleDetailPage({
                     {/* Ảnh minh họa trong phần (nếu có) */}
                     {section.image && (
                       <figure className="overflow-hidden rounded-xl border border-border/80">
-                        <img
-                          src={section.image.src}
-                          alt={section.image.caption}
-                          className="w-full aspect-16/10 object-cover"
-                        />
+                        <div className="relative aspect-16/10 w-full">
+                          <Image
+                            src={section.image.src}
+                            alt={section.image.caption}
+                            fill
+                            sizes="(max-width: 1024px) 100vw, 66vw"
+                            className="object-cover"
+                          />
+                        </div>
                         <figcaption className="bg-muted/50 p-3 text-center text-sm font-medium text-muted-foreground italic">
                           {section.image.caption}
                         </figcaption>
@@ -466,11 +474,15 @@ export default async function ArticleDetailPage({
                             href={`/bai-viet/${tArticle.slug}`}
                             className="flex items-start gap-3"
                           >
-                            <img
-                              src={tArticle.image}
-                              alt={meta.title}
-                              className="size-16 rounded-xl object-cover shrink-0 border border-border/60"
-                            />
+                            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-border/60">
+                              <Image
+                                src={tArticle.image}
+                                alt={meta.title}
+                                fill
+                                sizes="64px"
+                                className="object-cover"
+                              />
+                            </div>
                             <div>
                               <span className="text-sm font-bold text-primary block">
                                 {meta.category}
@@ -546,10 +558,12 @@ export default async function ArticleDetailPage({
                       href={`/bai-viet/${rArticle.slug}`}
                       className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
                     >
-                      <img
+                      <Image
                         src={rArticle.image}
                         alt={rTitle}
-                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        fill
+                        sizes="(max-width: 1024px) 50vw, 33vw"
+                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
                         <span className="rounded-md bg-primary/90 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-sm font-bold text-white shadow-xs">

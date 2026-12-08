@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import {
   Dialog,
   DialogContent,
@@ -83,10 +84,12 @@ export default function ProductImageDialog({
 
         {/* Khung hiển thị ảnh lớn */}
         <div className="relative mt-2 aspect-16/10 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted/60 flex items-center justify-center">
-          <img
+          <Image
             src={currentImage}
             alt={`${productName} - Ảnh phóng to ${safeIndex + 1}`}
-            className="h-full w-full object-cover object-center select-none"
+            fill
+            sizes="(max-width: 1024px) 100vw, 80vw"
+            className="object-cover object-center select-none"
           />
 
           {/* Nút lùi ảnh trước */}
@@ -135,10 +138,12 @@ export default function ProductImageDialog({
                       : "border-border/80 opacity-70 hover:opacity-100 hover:border-primary/50"
                   }`}
                 >
-                  <img
+                  <Image
                     src={img}
                     alt={`Thumbnail ${idx + 1}`}
-                    className="h-full w-full object-cover object-center"
+                    fill
+                    sizes="96px"
+                    className="object-cover object-center"
                   />
                 </button>
               );

@@ -4,6 +4,7 @@ import FilterTabs from "@/components/filter-tabs";
 import ScrollReveal from "@/components/scroll-reveal";
 import { BookOpen, Search } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
 
@@ -146,10 +147,12 @@ export default function ArticlesFeed() {
                     href={article.slug}
                     className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
                   >
-                    <img
+                    <Image
                       src={article.image}
                       alt={title}
-                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      fill
+                      sizes="(max-width: 1024px) 50vw, 33vw"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col items-center justify-center rounded-md sm:rounded-lg bg-white/95 dark:bg-zinc-900/95 px-2 py-0.5 sm:px-2.5 sm:py-1 text-center shadow-sm border border-border/60 leading-tight">
                       <span className="text-xs sm:text-sm font-black text-primary">

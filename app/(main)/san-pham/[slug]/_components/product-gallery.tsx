@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
 import ProductImageDialog from "./product-image-dialog";
@@ -42,10 +43,13 @@ export default function ProductGallery({
         aria-label={`Xem phóng to ${productName}`}
         className="group relative aspect-4/3 w-full overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-md cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/40 select-none"
       >
-        <img
+        <Image
           src={currentImage}
           alt={`${productName} - Ảnh ${activeImageIndex + 1}`}
-          className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 50vw"
+          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
         />
 
         {/* Huy hiệu sản phẩm */}
@@ -82,10 +86,12 @@ export default function ProductGallery({
                     : "border-border/80 hover:border-primary/50 opacity-75 hover:opacity-100"
                 }`}
               >
-                <img
+                <Image
                   src={img}
                   alt={`${productName} thumbnail ${idx + 1}`}
-                  className="h-full w-full object-cover object-center"
+                  fill
+                  sizes="(max-width: 1024px) 25vw, 12vw"
+                  className="object-cover object-center"
                 />
               </button>
             );

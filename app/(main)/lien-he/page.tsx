@@ -8,6 +8,7 @@ import {
   Clock,
   ChevronRight,
 } from "lucide-react";
+import PageBanner from "@/components/page-banner";
 import ScrollReveal from "@/components/scroll-reveal";
 import SHOP_INFO from "@/constants/info";
 import ContactForm from "./_components/contact-form";
@@ -23,6 +24,9 @@ export default async function ContactPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
+      {/* 0. BANNER TRANG LIÊN HỆ (hiển thị khi bật trong Dashboard) */}
+      <PageBanner pageKey="lien-he" alt="Liên hệ tư vấn & báo giá - Kệ Kim Phú" />
+
       {/* 1. BREADCRUMB GỌN GÀNG */}
       <div className="border-b border-border/80 bg-muted/30 py-3.5">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

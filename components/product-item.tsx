@@ -4,6 +4,7 @@ import { Product } from "@/data/products";
 import { cn } from "cn";
 import { ArrowRight, CheckCircle2, ShieldCheck, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import Link from "next/link";
 
 interface ProductItemProps {
@@ -65,10 +66,12 @@ export default function ProductItem({
         href={`/san-pham/${product.slug}`}
         className="relative block aspect-4/3 w-full overflow-hidden bg-muted"
       >
-        <img
+        <Image
           src={product.image}
           alt={displayName}
-          className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
         />
 
         {/* Huy hiệu nổi bật góc trên bên trái */}

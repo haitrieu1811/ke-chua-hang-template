@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import {
@@ -22,6 +23,7 @@ import {
   MapPin,
   Package,
 } from "lucide-react";
+import PageBanner from "@/components/page-banner";
 import ScrollReveal from "@/components/scroll-reveal";
 import CountUp from "@/components/count-up";
 import SHOP_INFO from "@/constants/info";
@@ -149,13 +151,10 @@ export default async function AboutPage() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
       {/* 0. BANNER TRANG GIỚI THIỆU */}
-      <section className="relative w-full aspect-3/2 overflow-hidden bg-white">
-        <img
-          src="/images/banner-gioi-thieu.jpg"
-          alt="Chuyên cung cấp hệ thống kệ sắt - Kệ Kim Phú"
-          className="block h-full w-full object-contain object-center"
-        />
-      </section>
+      <PageBanner
+        pageKey="gioi-thieu"
+        alt="Chuyên cung cấp hệ thống kệ sắt - Kệ Kim Phú"
+      />
 
       {/* 1. BREADCRUMB & HERO BANNER */}
       <section className="relative border-b border-border/80 bg-muted/30 py-12 sm:py-20 overflow-hidden">
@@ -262,11 +261,13 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5 order-2 lg:order-1">
               <ScrollReveal direction="right" duration={700}>
-                <div className="relative overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xl">
-                  <img
+                <div className="relative h-[380px] sm:h-[450px] overflow-hidden rounded-3xl border border-border/80 bg-card shadow-xl">
+                  <Image
                     src="/images/racking-medium.jpg"
                     alt={t("story.imageTitle")}
-                    className="h-[380px] sm:h-[450px] w-full object-cover object-center"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover object-center"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
@@ -546,11 +547,15 @@ export default async function AboutPage() {
                     href="/san-pham/ke-trung-tai"
                     className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md transition-all hover:border-primary/50"
                   >
-                    <img
-                      src="/images/racking-medium.jpg"
-                      alt={t("capabilities.card1Title")}
-                      className="h-56 sm:h-72 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+                    <div className="relative h-56 sm:h-72 w-full overflow-hidden">
+                      <Image
+                        src="/images/racking-medium.jpg"
+                        alt={t("capabilities.card1Title")}
+                        fill
+                        sizes="(max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
                     <div className="p-3 text-center bg-card border-t border-border/60">
                       <span className="text-sm font-bold text-foreground block uppercase group-hover:text-primary transition-colors">
                         {t("capabilities.card1Title")}
@@ -565,11 +570,15 @@ export default async function AboutPage() {
                     href="/san-pham/ke-v-lo"
                     className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md transition-all hover:border-primary/50"
                   >
-                    <img
-                      src="/images/racking-v-lo.jpg"
-                      alt={t("capabilities.card2Title")}
-                      className="h-56 sm:h-72 w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
+                    <div className="relative h-56 sm:h-72 w-full overflow-hidden">
+                      <Image
+                        src="/images/racking-v-lo.jpg"
+                        alt={t("capabilities.card2Title")}
+                        fill
+                        sizes="(max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
                     <div className="p-3 text-center bg-card border-t border-border/60">
                       <span className="text-sm font-bold text-foreground block uppercase group-hover:text-primary transition-colors">
                         {t("capabilities.card2Title")}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Calendar, Clock, ArrowRight, User, ArrowUpRight } from "lucide-react";
@@ -82,10 +83,12 @@ export default function ArticlesSection() {
                     href={item.slug}
                     className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
                   >
-                    <img
+                    <Image
                       src={item.image}
                       alt={title}
-                      className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      fill
+                      sizes="(max-width: 1024px) 50vw, 25vw"
+                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-2 left-2 sm:top-3 sm:left-3">
                       <span className="rounded-md bg-primary/90 backdrop-blur-md px-2 py-0.5 sm:px-2.5 sm:py-1 text-[11px] sm:text-sm font-semibold text-white shadow-xs">

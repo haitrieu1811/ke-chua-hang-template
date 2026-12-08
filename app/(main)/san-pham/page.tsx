@@ -1,3 +1,4 @@
+import PageBanner from "@/components/page-banner";
 import { getAllProducts } from "@/data/products";
 import { ChevronRight, Layers } from "lucide-react";
 import type { Metadata } from "next";
@@ -21,13 +22,10 @@ export default async function ProductsPage() {
   return (
     <div className="bg-background min-h-screen">
       {/* 0. Banner Trang Sản Phẩm */}
-      <section className="relative w-full aspect-3/2 overflow-hidden bg-white">
-        <img
-          src="/images/banner-san-pham.jpg"
-          alt="Hệ thống kệ kho hàng cho doanh nghiệp - Kệ Kim Phú"
-          className="block h-full w-full object-contain object-center"
-        />
-      </section>
+      <PageBanner
+        pageKey="san-pham"
+        alt="Hệ thống kệ kho hàng cho doanh nghiệp - Kệ Kim Phú"
+      />
 
       {/* 1. Header Banner & Breadcrumb */}
       <section className="relative overflow-hidden border-b border-border/80 bg-linear-to-b from-primary/10 via-background to-background py-12 sm:py-16">

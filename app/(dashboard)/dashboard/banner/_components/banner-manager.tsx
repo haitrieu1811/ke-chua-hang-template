@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
   ArrowUp,
-  CheckCircle2,
   ExternalLink,
   Eye,
   EyeOff,
@@ -18,19 +19,24 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
+import bannerApis, { type BannerItem } from "@/apis/banner.api";
+import mediaApis from "@/apis/media.api";
 import FilterTabs from "@/components/filter-tabs";
+import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 type HeroSlideItem = {
   id: string;
+  dbId?: number;
   title: string;
-  image: string;
-  defaultImage: string;
+  image: string | null;
+  defaultImage: string | null;
   visible: boolean;
 };
 
-type PageBannerItem = {
+type PageBannerState = {
   key: string;
+  dbId?: number;
   pageName: string;
   route: string;
   image: string | null;
@@ -38,96 +44,120 @@ type PageBannerItem = {
   enabled: boolean;
 };
 
-const INITIAL_HERO_SLIDES: HeroSlideItem[] = [
-  {
-    id: "slide-1",
-    title: "Hệ thống kệ công nghiệp (Selective)",
-    image: "/images/hero-banner-selective.jpg",
-    defaultImage: "/images/hero-banner-selective.jpg",
-    visible: true,
-  },
-  {
-    id: "slide-2",
-    title: "Kệ Trung tải",
-    image: "/images/hero-banner-trung-tai.jpg",
-    defaultImage: "/images/hero-banner-trung-tai.jpg",
-    visible: true,
-  },
-  {
-    id: "slide-3",
-    title: "Kệ V lỗ đa năng",
-    image: "/images/hero-banner-v-lo.jpg",
-    defaultImage: "/images/hero-banner-v-lo.jpg",
-    visible: true,
-  },
+const PAGE_SLOTS: ReadonlyArray<{ key: string; pageName: string; route: string }> = [
+  { key: "gioi-thieu", pageName: "Trang Giới thiệu", route: "/gioi-thieu" },
+  { key: "giai-phap", pageName: "Trang Giải pháp", route: "/giai-phap" },
+  { key: "san-pham", pageName: "Trang Sản phẩm", route: "/san-pham" },
+  { key: "tin-tuc", pageName: "Trang Tin tức", route: "/bai-viet" },
+  { key: "lien-he", pageName: "Trang Liên hệ", route: "/lien-he" },
 ];
 
-const INITIAL_PAGE_BANNERS: PageBannerItem[] = [
-  {
-    key: "gioi-thieu",
-    pageName: "Trang Giới thiệu",
-    route: "/gioi-thieu",
-    image: "/images/banner-gioi-thieu.jpg",
-    defaultImage: "/images/banner-gioi-thieu.jpg",
-    enabled: true,
-  },
-  {
-    key: "giai-phap",
-    pageName: "Trang Giải pháp",
-    route: "/giai-phap",
-    image: "/images/banner-giai-phap.jpg",
-    defaultImage: "/images/banner-giai-phap.jpg",
-    enabled: true,
-  },
-  {
-    key: "san-pham",
-    pageName: "Trang Sản phẩm",
-    route: "/san-pham",
-    image: "/images/banner-san-pham.jpg",
-    defaultImage: "/images/banner-san-pham.jpg",
-    enabled: true,
-  },
-  {
-    key: "tin-tuc",
-    pageName: "Trang Tin tức",
-    route: "/bai-viet",
-    image: "/images/banner-tin-tuc.jpg",
-    defaultImage: "/images/banner-tin-tuc.jpg",
-    enabled: true,
-  },
-  {
-    key: "lien-he",
-    pageName: "Trang Liên hệ",
-    route: "/lien-he",
-    image: null,
-    defaultImage: null,
-    enabled: false,
-  },
-];
+const EMPTY_PAGE_BANNERS: PageBannerState[] = PAGE_SLOTS.map((slot) => ({
+  ...slot,
+  image: null,
+  defaultImage: null,
+  enabled: false,
+}));
 
 export default function BannerManager() {
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = React.useState<"hero" | "pages">("hero");
-  const [heroSlides, setHeroSlides] =
-    React.useState<HeroSlideItem[]>(INITIAL_HERO_SLIDES);
+  const [heroSlides, setHeroSlides] = React.useState<HeroSlideItem[]>([]);
+  const [deletedHeroDbIds, setDeletedHeroDbIds] = React.useState<number[]>([]);
   const [pageBanners, setPageBanners] =
-    React.useState<PageBannerItem[]>(INITIAL_PAGE_BANNERS);
+    React.useState<PageBannerState[]>(EMPTY_PAGE_BANNERS);
+  const [uploadingKey, setUploadingKey] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
-  const [savedNotice, setSavedNotice] = React.useState(false);
 
-  const handleHeroFileChange = (
+  const { data: bannersData, isLoading } = useQuery({
+    queryKey: ["banners"],
+    queryFn: () => bannerApis.list(),
+  });
+
+  const [syncedBannersData, setSyncedBannersData] = React.useState<
+    typeof bannersData | undefined
+  >(undefined);
+
+  // Đồng bộ dữ liệu thật từ DB vào state khi tải xong (không dùng setState trong useEffect)
+  if (bannersData && bannersData !== syncedBannersData) {
+    setSyncedBannersData(bannersData);
+    const items: BannerItem[] = bannersData.payload?.data ?? [];
+
+    const serverHeroes = items
+      .filter((b) => b.type === "HERO")
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+
+    setHeroSlides(
+      serverHeroes.map((b) => ({
+        id: `db-${b.id}`,
+        dbId: b.id,
+        title: b.title ?? "",
+        image: b.imageUrl,
+        defaultImage: b.imageUrl,
+        visible: b.isActive,
+      })),
+    );
+    setDeletedHeroDbIds([]);
+
+    const serverPagesByKey = new Map(
+      items
+        .filter((b) => b.type === "PAGE" && b.pageKey)
+        .map((b) => [b.pageKey as string, b]),
+    );
+
+    setPageBanners(
+      PAGE_SLOTS.map((slot) => {
+        const found = serverPagesByKey.get(slot.key);
+        if (!found) {
+          return {
+            ...slot,
+            image: null,
+            defaultImage: null,
+            enabled: false,
+          };
+        }
+        return {
+          ...slot,
+          dbId: found.id,
+          image: found.imageUrl,
+          defaultImage: found.imageUrl,
+          enabled: found.isActive,
+        };
+      }),
+    );
+  }
+
+  const handleHeroFileChange = async (
     id: string,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    setHeroSlides((prev) =>
-      prev.map((slide) =>
-        slide.id === id ? { ...slide, image: previewUrl } : slide,
-      ),
-    );
-    setSavedNotice(false);
     e.target.value = "";
+    if (!file) return;
+
+    setUploadingKey(id);
+    try {
+      const res = await mediaApis.uploadImage(file);
+      const uploadedUrl = res.payload.url;
+      setHeroSlides((prev) =>
+        prev.map((slide) =>
+          slide.id === id ? { ...slide, image: uploadedUrl } : slide,
+        ),
+      );
+      toast.add({
+        title: "Tải ảnh thành công",
+        description: "Nhấn Lưu thay đổi để áp dụng lên website.",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Tải ảnh thất bại",
+        description: "Vui lòng kiểm tra lại định dạng và dung lượng ảnh (tối đa 5MB).",
+        type: "error",
+      });
+    } finally {
+      setUploadingKey(null);
+    }
   };
 
   const handleMoveHero = (index: number, direction: -1 | 1) => {
@@ -139,7 +169,6 @@ export default function BannerManager() {
       next.splice(targetIndex, 0, moved);
       return next;
     });
-    setSavedNotice(false);
   };
 
   const handleAddHeroSlide = () => {
@@ -147,48 +176,124 @@ export default function BannerManager() {
     setHeroSlides((prev) => [
       ...prev,
       {
-        id: `slide-${Date.now()}`,
-        title: `Slide mới #${nextNum}`,
-        image: "/images/hero-banner-selective.jpg",
-        defaultImage: "/images/hero-banner-selective.jpg",
+        id: `new-${Date.now()}`,
+        title: `Slide #${nextNum}`,
+        image: null,
+        defaultImage: null,
         visible: true,
       },
     ]);
-    setSavedNotice(false);
   };
 
-  const handleRemoveHeroSlide = (id: string) => {
-    if (heroSlides.length <= 1) return;
-    setHeroSlides((prev) => prev.filter((slide) => slide.id !== id));
-    setSavedNotice(false);
+  const handleRemoveHeroSlide = (slide: HeroSlideItem) => {
+    if (slide.dbId) {
+      setDeletedHeroDbIds((prev) => [...prev, slide.dbId as number]);
+    }
+    setHeroSlides((prev) => prev.filter((item) => item.id !== slide.id));
   };
 
-  const handlePageBannerFileChange = (
+  const handlePageBannerFileChange = async (
     key: string,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const previewUrl = URL.createObjectURL(file);
-    setPageBanners((prev) =>
-      prev.map((item) =>
-        item.key === key
-          ? { ...item, image: previewUrl, enabled: true }
-          : item,
-      ),
-    );
-    setSavedNotice(false);
     e.target.value = "";
+    if (!file) return;
+
+    setUploadingKey(key);
+    try {
+      const res = await mediaApis.uploadImage(file);
+      const uploadedUrl = res.payload.url;
+      setPageBanners((prev) =>
+        prev.map((item) =>
+          item.key === key
+            ? { ...item, image: uploadedUrl, enabled: true }
+            : item,
+        ),
+      );
+      toast.add({
+        title: "Tải ảnh banner thành công",
+        description: "Nhấn Lưu thay đổi để cập nhật lên trang.",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Tải ảnh thất bại",
+        description: "Vui lòng kiểm tra lại định dạng và dung lượng ảnh (tối đa 5MB).",
+        type: "error",
+      });
+    } finally {
+      setUploadingKey(null);
+    }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setSaving(true);
-    setSavedNotice(false);
-    // Placeholder lưu cấu hình — nối API upload/lưu DB tại đây
-    setTimeout(() => {
+    try {
+      // 1. Xóa các slide HERO đã bị gỡ
+      await Promise.all(
+        deletedHeroDbIds.map((id) => bannerApis.delete(id)),
+      );
+
+      // 2. Lưu danh sách HERO slides (chỉ lưu các slide đã có ảnh)
+      await Promise.all(
+        heroSlides
+          .filter((slide): slide is HeroSlideItem & { image: string } => Boolean(slide.image))
+          .map((slide, index) => {
+            const payload = {
+              type: "HERO" as const,
+              pageKey: null,
+              title: slide.title || null,
+              imageUrl: slide.image,
+              isActive: slide.visible,
+              sortOrder: index,
+            };
+            return slide.dbId
+              ? bannerApis.update(slide.dbId, payload)
+              : bannerApis.create(payload);
+          }),
+      );
+
+      // 3. Lưu banner từng trang con
+      await Promise.all(
+        pageBanners.map((banner, index) => {
+          if (!banner.image) {
+            return banner.dbId ? bannerApis.delete(banner.dbId) : Promise.resolve();
+          }
+          const payload = {
+            type: "PAGE" as const,
+            pageKey: banner.key,
+            title: banner.pageName,
+            imageUrl: banner.image,
+            isActive: banner.enabled,
+            sortOrder: index,
+          };
+          return banner.dbId
+            ? bannerApis.update(banner.dbId, payload)
+            : bannerApis.create(payload);
+        }),
+      );
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["banners"] }),
+        queryClient.invalidateQueries({ queryKey: ["hero-banners"] }),
+        queryClient.invalidateQueries({ queryKey: ["page-banner"] }),
+      ]);
+
+      toast.add({
+        title: "Lưu cấu hình banner thành công",
+        description: "Ảnh mới đã được cập nhật lên website.",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Lưu cấu hình thất bại",
+        description: "Không thể kết nối máy chủ hoặc dữ liệu không hợp lệ.",
+        type: "error",
+      });
+    } finally {
       setSaving(false);
-      setSavedNotice(true);
-    }, 600);
+    }
   };
 
   return (
@@ -207,7 +312,7 @@ export default function BannerManager() {
         <button
           type="button"
           onClick={handleSave}
-          disabled={saving}
+          disabled={saving || isLoading}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-all disabled:opacity-60 cursor-pointer"
         >
           {saving ? (
@@ -223,13 +328,6 @@ export default function BannerManager() {
           )}
         </button>
       </div>
-
-      {savedNotice && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="size-4.5 shrink-0" />
-          <span>Đã lưu cấu hình banner thành công (giao diện xem trước).</span>
-        </div>
-      )}
 
       {/* Tabs chuyển giữa Hero Carousel và Banner các trang */}
       <FilterTabs
@@ -270,6 +368,32 @@ export default function BannerManager() {
             </button>
           </div>
 
+          {isLoading ? (
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card py-16 text-sm text-muted-foreground">
+              <Loader2 className="size-5 animate-spin text-primary" />
+              <span>Đang tải danh sách banner từ máy chủ...</span>
+            </div>
+          ) : heroSlides.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card py-16 text-center">
+              <Layers className="size-10 text-muted-foreground/40" />
+              <div>
+                <p className="text-sm font-bold text-foreground">
+                  Chưa có slide Hero Carousel nào trong cơ sở dữ liệu
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Nhấn &quot;Thêm slide&quot; để tải ảnh mới và lưu vào hệ thống.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddHeroSlide}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer"
+              >
+                <Plus className="size-4" />
+                <span>Thêm slide đầu tiên</span>
+              </button>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {heroSlides.map((slide, index) => (
               <div
@@ -282,12 +406,22 @@ export default function BannerManager() {
                 )}
               >
                 {/* Ảnh xem trước 3:2 */}
-                <div className="relative aspect-3/2 w-full overflow-hidden bg-muted">
-                  <img
-                    src={slide.image}
-                    alt={slide.title}
-                    className="h-full w-full object-contain bg-white"
-                  />
+                <div className="relative aspect-3/2 w-full overflow-hidden bg-muted flex items-center justify-center">
+                  {slide.image ? (
+                    <Image
+                      src={slide.image}
+                      alt={slide.title}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-contain bg-white"
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-muted-foreground">
+                      <ImageIcon className="size-10 opacity-40" />
+                      <p className="text-sm font-semibold">Chưa có ảnh cho slide này</p>
+                      <p className="text-xs">Nhấn &quot;Tải ảnh lên&quot; bên dưới để chọn ảnh</p>
+                    </div>
+                  )}
                   <div className="absolute top-3 left-3 flex items-center gap-2">
                     <span className="rounded-lg bg-black/70 backdrop-blur-sm px-2.5 py-1 text-xs font-bold text-white">
                       Slide #{index + 1}
@@ -316,7 +450,6 @@ export default function BannerManager() {
                             s.id === slide.id ? { ...s, title: val } : s,
                           ),
                         );
-                        setSavedNotice(false);
                       }}
                       className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                     />
@@ -325,11 +458,18 @@ export default function BannerManager() {
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <div className="flex items-center gap-2">
                       <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
-                        <Upload className="size-3.5" />
-                        <span>Thay ảnh</span>
+                        {uploadingKey === slide.id ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        <span>
+                          {uploadingKey === slide.id ? "Đang tải..." : "Thay ảnh"}
+                        </span>
                         <input
                           type="file"
                           accept="image/*"
+                          disabled={uploadingKey === slide.id}
                           className="hidden"
                           onChange={(e) => handleHeroFileChange(slide.id, e)}
                         />
@@ -385,7 +525,6 @@ export default function BannerManager() {
                                 : s,
                             ),
                           );
-                          setSavedNotice(false);
                         }}
                         aria-label={slide.visible ? "Ẩn slide" : "Hiện slide"}
                         className="flex size-8 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
@@ -398,10 +537,9 @@ export default function BannerManager() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleRemoveHeroSlide(slide.id)}
-                        disabled={heroSlides.length <= 1}
+                        onClick={() => handleRemoveHeroSlide(slide)}
                         aria-label="Xóa slide"
-                        className="flex size-8 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                        className="flex size-8 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/5 text-destructive hover:bg-destructive hover:text-white transition-colors cursor-pointer"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -411,6 +549,7 @@ export default function BannerManager() {
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -448,7 +587,6 @@ export default function BannerManager() {
                           : item,
                       ),
                     );
-                    setSavedNotice(false);
                   }}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
@@ -474,11 +612,13 @@ export default function BannerManager() {
               {/* Preview */}
               <div className="relative aspect-3/2 w-full bg-muted flex items-center justify-center overflow-hidden">
                 {banner.image ? (
-                  <img
+                  <Image
                     src={banner.image}
                     alt={banner.pageName}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className={cn(
-                      "h-full w-full object-contain bg-white transition-opacity",
+                      "object-contain bg-white transition-opacity",
                       !banner.enabled && "opacity-40 grayscale",
                     )}
                   />
@@ -499,11 +639,22 @@ export default function BannerManager() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
-                    <Upload className="size-3.5" />
-                    <span>{banner.image ? "Đổi ảnh banner" : "Tải ảnh lên"}</span>
+                    {uploadingKey === banner.key ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="size-3.5" />
+                    )}
+                    <span>
+                      {uploadingKey === banner.key
+                        ? "Đang tải..."
+                        : banner.image
+                          ? "Đổi ảnh banner"
+                          : "Tải ảnh lên"}
+                    </span>
                     <input
                       type="file"
                       accept="image/*"
+                      disabled={uploadingKey === banner.key}
                       className="hidden"
                       onChange={(e) => handlePageBannerFileChange(banner.key, e)}
                     />
@@ -544,7 +695,6 @@ export default function BannerManager() {
                             : item,
                         ),
                       );
-                      setSavedNotice(false);
                     }}
                     className="inline-flex items-center gap-1 rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive hover:text-white transition-colors cursor-pointer"
                   >

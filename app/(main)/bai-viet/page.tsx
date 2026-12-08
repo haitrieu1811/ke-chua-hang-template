@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronRight } from "lucide-react";
+import PageBanner from "@/components/page-banner";
 import ArticlesFeed from "./_components/articles-feed";
 
 export const metadata: Metadata = {
@@ -16,13 +17,10 @@ export default async function ArticlesPage() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
       {/* 0. BANNER TRANG TIN TỨC */}
-      <section className="relative w-full aspect-3/2 overflow-hidden bg-white">
-        <img
-          src="/images/banner-tin-tuc.jpg"
-          alt="Tin tức & Kiến thức kho hàng - Kệ Kim Phú"
-          className="block h-full w-full object-contain object-center"
-        />
-      </section>
+      <PageBanner
+        pageKey="tin-tuc"
+        alt="Tin tức & Kiến thức kho hàng - Kệ Kim Phú"
+      />
 
       {/* 1. BREADCRUMB GỌN GÀNG */}
       <div className="border-b border-border/80 bg-muted/30 py-3.5">

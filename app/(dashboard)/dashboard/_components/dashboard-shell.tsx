@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useMutation } from "@tanstack/react-query";
 import {
   Bell,
   ExternalLink,
   FileText,
+  ImageIcon,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   MessageSquareQuote,
@@ -15,6 +18,7 @@ import {
   Search,
   Settings,
 } from "lucide-react";
+import authApis from "@/apis/auth.api";
 import Logo from "@/components/logo";
 import ModeToggle from "@/components/mode-toggle";
 import {
@@ -25,10 +29,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { toast } from "@/components/ui/toast";
+import PATH from "@/constants/path";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { label: "Tổng quan", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Tổng quan", href: PATH.DASHBOARD, icon: LayoutDashboard },
+  { label: "Banner & Hero", href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
   { label: "Sản phẩm", href: "/dashboard/san-pham", icon: Package },
   { label: "Bài viết & Tin tức", href: "/dashboard/bai-viet", icon: FileText },
   {
@@ -46,7 +53,33 @@ export default function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  const logoutMutation = useMutation({
+    mutationKey: ["logout"],
+    mutationFn: () => authApis.logout(),
+    onSuccess: () => {
+      toast.add({
+        title: "Đăng xuất thành công",
+        type: "success",
+      });
+      router.push("/dang-nhap");
+      router.refresh();
+    },
+    onError: () => {
+      toast.add({
+        title: "Đăng xuất thất bại",
+        description: "Vui lòng thử lại.",
+        type: "error",
+      });
+    },
+  });
+
+  const handleLogout = () => {
+    if (logoutMutation.isPending) return;
+    logoutMutation.mutate();
+  };
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -121,9 +154,7 @@ export default function DashboardShell({
       {/* Sidebar Desktop */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border/80 bg-card">
         <div className="flex h-16 items-center justify-between border-b border-border/60 px-5">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <Logo size="sm" />
-          </Link>
+          <Logo size="sm" />
         </div>
 
         {renderNavLinks(false)}
@@ -137,13 +168,21 @@ export default function DashboardShell({
             <ExternalLink className="size-4 shrink-0" />
             <span>Xem website</span>
           </Link>
-          <Link
-            href="/dang-nhap"
-            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            <LogOut className="size-4 shrink-0" />
-            <span>Đăng xuất</span>
-          </Link>
+            {logoutMutation.isPending ? (
+              <Loader2 className="size-4 shrink-0 animate-spin" />
+            ) : (
+              <LogOut className="size-4 shrink-0" />
+            )}
+            <span>
+              {logoutMutation.isPending ? "Đang đăng xuất..." : "Đăng xuất"}
+            </span>
+          </button>
         </div>
       </aside>
 
@@ -176,13 +215,21 @@ export default function DashboardShell({
                     <ExternalLink className="size-4 shrink-0" />
                     <span>Xem website</span>
                   </Link>
-                  <Link
-                    href="/dang-nhap"
-                    className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 transition-colors"
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={logoutMutation.isPending}
+                    className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    <LogOut className="size-4 shrink-0" />
-                    <span>Đăng xuất</span>
-                  </Link>
+                    {logoutMutation.isPending ? (
+                      <Loader2 className="size-4 shrink-0 animate-spin" />
+                    ) : (
+                      <LogOut className="size-4 shrink-0" />
+                    )}
+                    <span>
+                      {logoutMutation.isPending ? "Đang đăng xuất..." : "Đăng xuất"}
+                    </span>
+                  </button>
                 </div>
               </SheetContent>
             </Sheet>
