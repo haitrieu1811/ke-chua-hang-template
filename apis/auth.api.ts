@@ -3,6 +3,7 @@ import {
   ChangePasswordBodyType,
   LoginBodyType,
   LoginResType,
+  RefreshTokenBodyType,
   UpdateProfileBodyType,
   UserProfileType,
 } from '@/schemas/auth.schema'
@@ -45,6 +46,16 @@ const authApis = {
 
   changePassword(body: ChangePasswordBodyType) {
     return http.put<{ message: string }>('auth/change-password', body)
+  },
+
+  sRefreshToken(body: RefreshTokenBodyType) {
+    return http.post<LoginResType>('auth/refresh-token', body)
+  },
+
+  refreshToken() {
+    return http.post<LoginResType>('api/auth/refresh-token', null, {
+      baseUrl: '',
+    })
   },
 }
 
