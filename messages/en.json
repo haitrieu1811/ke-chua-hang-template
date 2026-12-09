@@ -326,6 +326,17 @@
     "themeTitle": "Display Theme",
     "themeDesc": "Light, Dark or System",
     "officialSocialTitle": "Official Social Channels",
+    "search": {
+      "triggerAria": "Search products and articles",
+      "title": "Search",
+      "placeholder": "Search products, articles...",
+      "clearAria": "Clear keyword",
+      "hint": "Enter a keyword to search products or articles...",
+      "empty": "No matching results found.",
+      "products": "Products",
+      "posts": "Articles",
+      "contactPrice": "Contact"
+    },
     "consultationHotline": "Consultation Hotline:"
   },
   "Footer": {
@@ -691,6 +702,9 @@
     "filter": {
       "title": "Product Categories",
       "reset": "Reset",
+      "loading": "Loading products...",
+      "emptyTitle": "No matching products found",
+      "contactPrice": "Contact",
       "searchLabel": "Search products",
       "searchPlaceholder": "Selective, Medium Duty, V-Hole...",
       "groupLabel": "Product groups",
@@ -864,6 +878,9 @@
   },
   "HomeProducts": {
     "badge": "Core Products",
+    "loading": "Loading products...",
+    "empty": "No featured products available yet.",
+    "contactPrice": "Contact",
     "title": "RACKING PRODUCTS AT KIM PHU",
     "desc": "Supplying diverse Selective, medium duty, and V-hole racking systems. Tailored consultation based on your storage needs, goods specifications, and available space.",
     "tabs": {
@@ -876,6 +893,8 @@
   },
   "HomeArticles": {
     "title": "BLOG - NEWS",
+    "loading": "Loading articles...",
+    "empty": "No featured articles available yet.",
     "viewAll": "View all articles",
     "readMore": "Read more",
     "author": "Kim Phu Editorial Team"

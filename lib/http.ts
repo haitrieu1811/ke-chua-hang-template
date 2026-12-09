@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import ENV_CONFIG from '@/config'
+import PATH from '@/constants/path'
 import {
   clearAuthLS,
   getAccessTokenFromLS,
@@ -119,25 +120,32 @@ const request = async <Response>(
         },
       )
     }
-    // Lỗi 401 (lỗi token) -> cho logout
+    // Lỗi 401 (lỗi token) -> cho logout (trừ trường hợp đăng nhập sai thông tin)
     else if (res.status === UNAUTHORIZED_ERROR_STATUS) {
+      const normalizedPath = normalizePath(path)
+      if (['api/auth/login', 'auth/login'].includes(normalizedPath)) {
+        throw new HttpError(data)
+      }
+
       if (isBrowser) {
-        try {
-          if (!logoutRequest) {
-            logoutRequest = fetch('http://localhost:3000/api/auth/logout', {
-              method: 'POST',
-            })
+        if (!logoutRequest) {
+          logoutRequest = fetch('/api/auth/logout', {
+            method: 'POST',
+          })
+          try {
             await logoutRequest
+          } catch {
+            // Bỏ qua lỗi mạng khi đăng xuất
+          } finally {
             clearAuthLS()
-            location.href = '/login'
+            logoutRequest = null
+            location.href = PATH.LOGIN
           }
-        } catch {
-        } finally {
-          logoutRequest = null
         }
+        throw new HttpError(data)
       } else {
-        const accessToken = (options?.headers as BaseHeaders)?.Authorization.split(' ')[1]
-        redirect(`/logout?accessToken=${accessToken}`)
+        const accessToken = (options?.headers as BaseHeaders)?.Authorization?.split(' ')[1]
+        redirect(accessToken ? `${PATH.LOGOUT}?accessToken=${accessToken}` : PATH.LOGOUT)
       }
     } else {
       throw new HttpError(data)

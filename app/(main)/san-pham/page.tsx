@@ -1,10 +1,12 @@
-import PageBanner from "@/components/page-banner";
-import { getAllProducts } from "@/data/products";
-import { ChevronRight, Layers } from "lucide-react";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 import * as React from "react";
+import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
+import { ChevronRight, Layers } from "lucide-react";
+
+import { productCategoryApis } from "@/apis/category.api";
+import productApis from "@/apis/product.api";
+import PageBanner from "@/components/page-banner";
 import ProductListClient from "./_components/product-list-client";
 
 export const metadata: Metadata = {
@@ -13,11 +15,28 @@ export const metadata: Metadata = {
     "Kim Phú cung cấp đa dạng kệ Selective, kệ trung tải và kệ V lỗ. Giải pháp tối ưu hóa không gian kho bãi từ kệ tải trọng 300 - 4000 kg/pallet.",
 };
 
-const CORE_SLUGS = new Set(["ke-selective", "ke-trung-tai", "ke-v-lo"]);
+async function ProductsServerSection() {
+  const locale = await getLocale();
+  const [productsRes, catsRes] = await Promise.allSettled([
+    productApis.list({ isActive: true, languageId: locale }),
+    productCategoryApis.list({ isActive: true, languageId: locale }),
+  ]);
+
+  const initialProducts =
+    productsRes.status === "fulfilled" ? productsRes.value.payload.data : [];
+  const initialCategories =
+    catsRes.status === "fulfilled" ? catsRes.value.payload.data : [];
+
+  return (
+    <ProductListClient
+      initialProducts={initialProducts}
+      initialCategories={initialCategories}
+    />
+  );
+}
 
 export default async function ProductsPage() {
   const t = await getTranslations("ProductsPage");
-  const products = getAllProducts().filter((p) => CORE_SLUGS.has(p.slug));
 
   return (
     <div className="bg-background min-h-screen">
@@ -60,11 +79,11 @@ export default async function ProductsPage() {
         </div>
       </section>
 
-      {/* 2. Danh sách sản phẩm & Bộ lọc */}
+      {/* 2. Danh sách sản phẩm & Bộ lọc (SSR từ Server) */}
       <section className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <React.Suspense fallback={null}>
-            <ProductListClient initialProducts={products} />
+            <ProductsServerSection />
           </React.Suspense>
         </div>
       </section>

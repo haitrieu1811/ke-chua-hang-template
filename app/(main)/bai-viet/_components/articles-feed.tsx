@@ -1,95 +1,94 @@
 "use client";
 
-import FilterTabs from "@/components/filter-tabs";
-import ScrollReveal from "@/components/scroll-reveal";
-import { BookOpen, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import * as React from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocale, useTranslations } from "next-intl";
+import { BookOpen, ImageIcon, Loader2, Search, X } from "lucide-react";
 
-type ArticleId = "1" | "2" | "3" | "4" | "5" | "6" | "7";
+import { type CategoryItem, postCategoryApis } from "@/apis/category.api";
+import postApis, { type PostItem } from "@/apis/post.api";
+import FilterTabs from "@/components/filter-tabs";
+import ScrollReveal from "@/components/scroll-reveal";
+import PATH from "@/constants/path";
+import { useDebounce } from "@/hooks/use-debounce";
 
-interface ArticleMeta {
-  id: ArticleId;
-  category: "blog" | "news" | "story";
-  image: string;
-  date: string;
-  slug: string;
-}
+const stripHtml = (html: string | null) =>
+  html ? html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim() : "";
 
-const articlesMeta: ArticleMeta[] = [
-  {
-    id: "1",
-    category: "blog",
-    image: "/images/blog-layout.jpg",
-    date: "18/11/2026",
-    slug: "/bai-viet/thiet-ke-layout-kho-bai",
-  },
-  {
-    id: "2",
-    category: "blog",
-    image: "/images/racking-selective.jpg",
-    date: "14/11/2026",
-    slug: "/bai-viet/so-sanh-ke-selective-va-drive-in",
-  },
-  {
-    id: "3",
-    category: "blog",
-    image: "/images/blog-standard.jpg",
-    date: "09/11/2026",
-    slug: "/bai-viet/tieu-chuan-kiem-dinh-do-vong-beam",
-  },
-  {
-    id: "4",
-    category: "news",
-    image: "/images/blog-cold-storage.jpg",
-    date: "03/11/2026",
-    slug: "/bai-viet/giai-phap-ke-kho-dong-lanh",
-  },
-  {
-    id: "5",
-    category: "story",
-    image: "/images/racking-medium.jpg",
-    date: "28/10/2026",
-    slug: "/bai-viet/ke-tu-dong-radio-shuttle",
-  },
-  {
-    id: "6",
-    category: "story",
-    image: "/images/racking-v-lo.jpg",
-    date: "22/10/2026",
-    slug: "/bai-viet/ke-san-lung-mezzanine-floor",
-  },
-  {
-    id: "7",
-    category: "news",
-    image: "/images/racking-selective.jpg",
-    date: "15/10/2026",
-    slug: "/bai-viet/quy-trinh-bao-duong-dinh-ky",
-  },
-];
+type ArticlesFeedProps = {
+  initialPosts?: PostItem[];
+  initialCategories?: CategoryItem[];
+};
 
-const TAB_KEYS = ["all", "blog", "news", "story"] as const;
-
-export default function ArticlesFeed() {
+export default function ArticlesFeed({
+  initialPosts,
+  initialCategories,
+}: ArticlesFeedProps = {}) {
   const t = useTranslations("ArticlesPage.feed");
   const tList = useTranslations("ArticlesList");
-  const [activeTab, setActiveTab] = React.useState<string>("all");
+  const locale = useLocale();
+  const [activeCategory, setActiveCategory] = React.useState<string>("all");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const debouncedSearch = useDebounce(searchQuery, 400);
 
-  const filteredArticles = React.useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    return articlesMeta.filter((article) => {
-      const matchTab = activeTab === "all" || article.category === activeTab;
-      if (!matchTab) return false;
-      if (!q) return true;
-      const title = tList(`items.${article.id}.title`).toLowerCase();
-      const excerpt = tList(`items.${article.id}.excerpt`).toLowerCase();
-      const categoryLabel = t(`tabs.${article.category}`).toLowerCase();
-      return title.includes(q) || excerpt.includes(q) || categoryLabel.includes(q);
-    });
-  }, [activeTab, searchQuery, t, tList]);
+  const { data: categoriesData } = useQuery({
+    queryKey: ["public-post-categories", locale],
+    queryFn: () =>
+      postCategoryApis.list({ isActive: true, languageId: locale }),
+    initialData: initialCategories
+      ? {
+          status: 200,
+          payload: {
+            data: initialCategories,
+            total: initialCategories.length,
+          },
+        }
+      : undefined,
+    staleTime: 60 * 1000,
+  });
+
+  const {
+    data: postsData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["public-posts", locale, activeCategory, debouncedSearch],
+    queryFn: () =>
+      postApis.list({
+        isPublished: true,
+        languageId: locale,
+        categoryId:
+          activeCategory !== "all" ? Number(activeCategory) : undefined,
+        search: debouncedSearch.trim() || undefined,
+      }),
+    initialData:
+      activeCategory === "all" && !debouncedSearch.trim() && initialPosts
+        ? {
+            status: 200,
+            payload: {
+              data: initialPosts,
+              total: initialPosts.length,
+            },
+          }
+        : undefined,
+    staleTime: 60 * 1000,
+  });
+
+  const categories = categoriesData?.payload?.data ?? [];
+  const posts = postsData?.payload?.data ?? [];
+
+  const tabItems = React.useMemo(
+    () => [
+      { value: "all", label: t("tabs.all") },
+      ...categories.map((cat) => ({
+        value: String(cat.id),
+        label: cat.translations[0]?.name || cat.slug,
+      })),
+    ],
+    [categories, t],
+  );
 
   return (
     <div className="space-y-8">
@@ -97,29 +96,45 @@ export default function ArticlesFeed() {
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-2xs">
         <FilterTabs
           variant="plain"
-          value={activeTab}
-          onChange={setActiveTab}
+          value={activeCategory}
+          onChange={setActiveCategory}
           className="w-full md:w-auto"
-          items={TAB_KEYS.map((key) => ({
-            value: key,
-            label: t(`tabs.${key}`),
-          }))}
+          items={tabItems}
         />
 
         <div className="relative w-full md:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <input
             type="text"
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-xl border border-border/80 bg-background pl-10 pr-4 py-2 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="w-full rounded-xl border border-border/80 bg-background pl-10 pr-10 py-2 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
+          {isFetching ? (
+            <Loader2 className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 animate-spin text-primary" />
+          ) : (
+            searchQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Xóa từ khóa"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              >
+                <X className="size-3.5" />
+              </button>
+            )
+          )}
         </div>
       </div>
 
-      {/* Lưới bài viết hàng ngang 3 cột */}
-      {filteredArticles.length === 0 ? (
+      {/* Lưới bài viết thật từ API (2 cột mobile, 3 cột desktop) */}
+      {isLoading ? (
+        <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/80 bg-card py-16 text-sm text-muted-foreground">
+          <Loader2 className="size-5 animate-spin text-primary" />
+          <span>Đang tải bài viết...</span>
+        </div>
+      ) : posts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-12 text-center">
           <BookOpen className="mx-auto size-12 text-muted-foreground/40 mb-3" />
           <p className="text-base font-bold text-foreground">
@@ -129,10 +144,14 @@ export default function ArticlesFeed() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
-          {filteredArticles.map((article, index) => {
-            const [day, month] = article.date.split("/");
-            const title = tList(`items.${article.id}.title`);
-            const excerpt = tList(`items.${article.id}.excerpt`);
+          {posts.map((article, index) => {
+            const tr = article.translations[0];
+            const title = tr?.title || `#${article.id}`;
+            const detailHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(title, article.id)}`;
+            const excerpt = stripHtml(tr?.content ?? null);
+            const date = new Date(article.createdAt);
+            const day = String(date.getDate()).padStart(2, "0");
+            const month = String(date.getMonth() + 1).padStart(2, "0");
 
             return (
               <ScrollReveal
@@ -144,16 +163,22 @@ export default function ArticlesFeed() {
               >
                 <article className="group flex h-full flex-col overflow-hidden rounded-xl sm:rounded-2xl border border-border/80 bg-card shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg">
                   <Link
-                    href={article.slug}
+                    href={detailHref}
                     className="relative block aspect-16/10 w-full overflow-hidden bg-muted"
                   >
-                    <Image
-                      src={article.image}
-                      alt={title}
-                      fill
-                      sizes="(max-width: 1024px) 50vw, 33vw"
-                      className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                    />
+                    {article.thumbnail ? (
+                      <Image
+                        src={article.thumbnail}
+                        alt={title}
+                        fill
+                        sizes="(max-width: 1024px) 50vw, 33vw"
+                        className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center">
+                        <ImageIcon className="size-8 text-muted-foreground/30" />
+                      </div>
+                    )}
                     <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col items-center justify-center rounded-md sm:rounded-lg bg-white/95 dark:bg-zinc-900/95 px-2 py-0.5 sm:px-2.5 sm:py-1 text-center shadow-sm border border-border/60 leading-tight">
                       <span className="text-xs sm:text-sm font-black text-primary">
                         {day}
@@ -167,11 +192,13 @@ export default function ArticlesFeed() {
 
                   <div className="flex flex-1 flex-col p-3 sm:p-5 text-center">
                     <h3 className="text-sm sm:text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
-                      <Link href={article.slug}>{title}</Link>
+                      <Link href={detailHref}>{title}</Link>
                     </h3>
-                    <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3 leading-relaxed">
-                      {excerpt}
-                    </p>
+                    {excerpt && (
+                      <p className="mt-1.5 sm:mt-2.5 text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3 leading-relaxed">
+                        {excerpt}
+                      </p>
+                    )}
                   </div>
                 </article>
               </ScrollReveal>

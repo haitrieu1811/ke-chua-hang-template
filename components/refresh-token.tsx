@@ -1,47 +1,47 @@
-'use client'
+"use client";
 
-import { usePathname, useRouter } from 'next/navigation'
-import React from 'react'
+import { usePathname, useRouter } from "next/navigation";
+import React from "react";
 
-import { handleCheckAndRefreshToken } from '@/lib/utils'
+import PATH from "@/constants/path";
+import { handleCheckAndRefreshToken } from "@/lib/utils";
 
-const UNAUTHORRIZED_PATHS = ['/login', '/refresh-token']
+const UNAUTHORIZED_PATHS: string[] = [
+  PATH.LOGIN,
+  PATH.REFRESH_TOKEN,
+  PATH.LOGOUT,
+];
 
 export default function RefreshToken() {
-  const router = useRouter()
-  const pathname = usePathname()
+  const router = useRouter();
+  const pathname = usePathname();
 
   React.useEffect(() => {
     /**
-     * Các trang không cần đăng nhập thì công cần
-     * thực hiện refresh token
+     * Các trang không cần đăng nhập thì không cần chạy kiểm tra refresh token
      */
-    if (UNAUTHORRIZED_PATHS.includes(pathname)) return
+    if (UNAUTHORIZED_PATHS.includes(pathname)) return;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let interval: any = null
+    let interval: ReturnType<typeof setInterval> | null = null;
 
-    handleCheckAndRefreshToken({
-      onError: () => {
-        clearInterval(interval)
-        router.push('/login')
-      },
-    })
+    const onError = () => {
+      if (interval) clearInterval(interval);
+      router.replace(PATH.LOGIN);
+    };
 
-    const TIMEOUT = 1000
+    // Chạy ngay lần đầu khi mount
+    handleCheckAndRefreshToken({ onError });
+
+    // Chạy định kỳ để tự động làm mới accessToken trước khi hết hạn
+    const TIMEOUT = 1000;
     interval = setInterval(() => {
-      handleCheckAndRefreshToken({
-        onError: () => {
-          clearInterval(interval)
-          router.push('/login')
-        },
-      })
-    }, TIMEOUT)
+      handleCheckAndRefreshToken({ onError });
+    }, TIMEOUT);
 
     return () => {
-      clearInterval(interval)
-    }
-  }, [pathname, router])
+      if (interval) clearInterval(interval);
+    };
+  }, [pathname, router]);
 
-  return null
+  return null;
 }

@@ -323,6 +323,17 @@
     "themeTitle": "Giao diện hiển thị",
     "themeDesc": "Sáng, Tối hoặc Hệ thống",
     "officialSocialTitle": "Kênh mạng xã hội chính thức",
+    "search": {
+      "triggerAria": "Tìm kiếm sản phẩm và bài viết",
+      "title": "Tìm kiếm",
+      "placeholder": "Tìm kiếm sản phẩm, bài viết...",
+      "clearAria": "Xóa từ khóa",
+      "hint": "Nhập từ khóa để tìm kiếm sản phẩm hoặc bài viết...",
+      "empty": "Không tìm thấy kết quả phù hợp.",
+      "products": "Sản phẩm",
+      "posts": "Bài viết",
+      "contactPrice": "Liên hệ"
+    },
     "consultationHotline": "Hotline tư vấn:"
   },
   "Footer": {
@@ -688,6 +699,9 @@
     "filter": {
       "title": "Danh Mục Sản Phẩm",
       "reset": "Đặt lại",
+      "loading": "Đang tải danh sách sản phẩm...",
+      "emptyTitle": "Không tìm thấy sản phẩm phù hợp",
+      "contactPrice": "Liên hệ",
       "searchLabel": "Tìm kiếm sản phẩm",
       "searchPlaceholder": "Kệ Selective, Trung tải, V lỗ...",
       "groupLabel": "Nhóm sản phẩm",
@@ -861,6 +875,9 @@
   },
   "HomeProducts": {
     "badge": "Sản Phẩm Chủ Lực",
+    "loading": "Đang tải sản phẩm...",
+    "empty": "Chưa có sản phẩm nổi bật nào.",
+    "contactPrice": "Liên hệ",
     "title": "SẢN PHẨM GIÁ KỆ TẠI KIM PHÚ",
     "desc": "Cung cấp đa dạng các dòng kệ Selective, kệ trung tải và kệ V lỗ. Tư vấn lựa chọn sản phẩm theo nhu cầu lưu trữ, quy cách hàng hóa và không gian sử dụng.",
     "tabs": {
@@ -873,6 +890,8 @@
   },
   "HomeArticles": {
     "title": "BLOG - TIN TỨC",
+    "loading": "Đang tải bài viết...",
+    "empty": "Chưa có bài viết nổi bật nào.",
     "viewAll": "Xem tất cả bài viết",
     "readMore": "Đọc tiếp",
     "author": "Ban biên tập Kim Phú"

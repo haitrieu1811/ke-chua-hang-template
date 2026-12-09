@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RefreshToken from "@/components/refresh-token";
 import DashboardShell from "./_components/dashboard-shell";
 
 export const metadata: Metadata = {
@@ -11,5 +12,10 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  return (
+    <DashboardShell>
+      <RefreshToken />
+      {children}
+    </DashboardShell>
+  );
 }

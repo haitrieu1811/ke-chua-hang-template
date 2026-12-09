@@ -5,81 +5,166 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
-  CheckCircle2,
+  Clock,
   ExternalLink,
   Eye,
   EyeOff,
+  FileText,
   ImageIcon,
   Layers,
   Loader2,
-  Server,
+  Mail,
+  MessageSquareQuote,
+  Package,
+  Phone,
+  Plus,
 } from "lucide-react";
-import bannerApis, { type BannerItem } from "@/apis/banner.api";
+
+import bannerApis from "@/apis/banner.api";
+import { postCategoryApis, productCategoryApis } from "@/apis/category.api";
+import contactApis from "@/apis/contact.api";
+import postApis from "@/apis/post.api";
+import productApis from "@/apis/product.api";
 import PATH from "@/constants/path";
 
-const PAGE_LABELS: Record<string, string> = {
-  "gioi-thieu": "Trang Giới thiệu",
-  "giai-phap": "Trang Giải pháp",
-  "san-pham": "Trang Sản phẩm",
-  "tin-tuc": "Trang Tin tức",
-  "lien-he": "Trang Liên hệ",
+const PRODUCT_LABELS: Record<string, string> = {
+  "ke-selective": "Kệ Selective",
+  "ke-trung-tai": "Kệ Trung Tải",
+  "ke-v-lo": "Kệ V Lỗ",
+  "chua-xac-dinh": "Cần tư vấn thêm",
+};
+
+const formatDateTime = (iso: string) => {
+  const d = new Date(iso);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  return `${hh}:${mm} · ${dd}/${mo}/${d.getFullYear()}`;
+};
+
+const formatPrice = (value: number | null) => {
+  if (value === null || value === undefined) return "Liên hệ";
+  return `${value.toLocaleString("vi-VN")}đ`;
 };
 
 export default function DashboardOverview() {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["banners"],
+  const {
+    data: productsData,
+    isLoading: loadingProducts,
+    isError: errorProducts,
+  } = useQuery({
+    queryKey: ["overview-products"],
+    queryFn: () => productApis.list({ languageId: "vi" }),
+  });
+
+  const {
+    data: postsData,
+    isLoading: loadingPosts,
+    isError: errorPosts,
+  } = useQuery({
+    queryKey: ["overview-posts"],
+    queryFn: () => postApis.list({ languageId: "vi" }),
+  });
+
+  const { data: prodCatsData } = useQuery({
+    queryKey: ["overview-product-categories"],
+    queryFn: () => productCategoryApis.list({ languageId: "vi" }),
+  });
+
+  const { data: postCatsData } = useQuery({
+    queryKey: ["overview-post-categories"],
+    queryFn: () => postCategoryApis.list({ languageId: "vi" }),
+  });
+
+  const {
+    data: bannersData,
+    isLoading: loadingBanners,
+  } = useQuery({
+    queryKey: ["overview-banners"],
     queryFn: () => bannerApis.list(),
   });
 
-  const banners: BannerItem[] = data?.payload?.data ?? [];
-  const heroBanners = banners.filter((b) => b.type === "HERO");
-  const activeHeroes = heroBanners.filter((b) => b.isActive);
-  const pageBanners = banners.filter((b) => b.type === "PAGE");
-  const activePages = pageBanners.filter((b) => b.isActive);
+  const { data: contactsData, isLoading: loadingContacts } = useQuery({
+    queryKey: ["overview-contacts"],
+    queryFn: () => contactApis.list(),
+    refetchInterval: 30 * 1000,
+  });
+
+  const products = productsData?.payload?.data ?? [];
+  const posts = postsData?.payload?.data ?? [];
+  const prodCats = prodCatsData?.payload?.data ?? [];
+  const postCats = postCatsData?.payload?.data ?? [];
+  const banners = bannersData?.payload?.data ?? [];
+  const contacts = contactsData?.payload?.data ?? [];
+  const unreadContacts = contactsData?.payload?.unreadCount ?? 0;
+
+  const activeProducts = products.filter((p) => p.isActive).length;
+  const homeProducts = products.filter((p) => p.showOnHome).length;
+  const publishedPosts = posts.filter((p) => p.isPublished).length;
+  const homePosts = posts.filter((p) => p.showOnHome).length;
+  const activeHeroes = banners.filter(
+    (b) => b.type === "HERO" && b.isActive,
+  ).length;
+  const activePageBanners = banners.filter(
+    (b) => b.type === "PAGE" && b.isActive,
+  ).length;
 
   const kpiCards = [
     {
-      title: "Hero Carousel (Trang chủ)",
-      value: isLoading ? "—" : `${activeHeroes.length}/${heroBanners.length}`,
-      desc: "Slide đang bật / tổng slide",
-      icon: Layers,
+      title: "Liên hệ khách hàng",
+      value: loadingContacts ? "—" : String(contacts.length),
+      desc:
+        unreadContacts > 0
+          ? `${unreadContacts} yêu cầu mới chưa đọc`
+          : "Tất cả yêu cầu đã được xử lý",
+      icon: MessageSquareQuote,
+      accent:
+        unreadContacts > 0
+          ? "bg-primary text-primary-foreground shadow-sm"
+          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      href: PATH.DASHBOARD_QUOTES,
+      highlight: unreadContacts > 0,
+    },
+    {
+      title: "Sản phẩm",
+      value: loadingProducts ? "—" : String(products.length),
+      desc: `${activeProducts} đang hiện • ${homeProducts} trang chủ • ${prodCats.length} danh mục`,
+      icon: Package,
       accent: "bg-primary/10 text-primary",
+      href: PATH.DASHBOARD_PRODUCTS,
+      highlight: false,
     },
     {
-      title: "Banner trang con",
-      value: isLoading ? "—" : `${activePages.length}/5`,
-      desc: `${pageBanners.length} trang đã tải ảnh`,
-      icon: ImageIcon,
+      title: "Bài viết & Tin tức",
+      value: loadingPosts ? "—" : String(posts.length),
+      desc: `${publishedPosts} xuất bản • ${homePosts} trang chủ • ${postCats.length} danh mục`,
+      icon: FileText,
       accent: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+      href: PATH.DASHBOARD_POSTS,
+      highlight: false,
     },
     {
-      title: "Tổng bản ghi Banner",
-      value: isLoading ? "—" : String(banners.length),
-      desc: "Lưu trữ trong cơ sở dữ liệu",
-      icon: CheckCircle2,
+      title: "Banner & Hero",
+      value: loadingBanners ? "—" : String(banners.length),
+      desc: `${activeHeroes} Hero Carousel • ${activePageBanners}/5 banner trang`,
+      icon: Layers,
       accent: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-    },
-    {
-      title: "Kết nối API Server",
-      value: isLoading ? "..." : isError ? "Lỗi" : "Hoạt động",
-      desc: isError ? "Không thể kết nối backend" : "Đồng bộ dữ liệu thời gian thực",
-      icon: Server,
-      accent: isError
-        ? "bg-destructive/10 text-destructive"
-        : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+      href: PATH.DASHBOARD_BANNER,
+      highlight: false,
     },
   ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header */}
+      {/* Header & Thao tác nhanh */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
             Tổng quan hệ thống
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Dữ liệu trực tiếp từ cơ sở dữ liệu quản trị website Kệ Kim Phú.
+            Theo dõi dữ liệu thật từ cơ sở dữ liệu sản phẩm, bài viết, danh mục và banner.
           </p>
         </div>
 
@@ -87,32 +172,44 @@ export default function DashboardOverview() {
           <Link
             href={PATH.HOME}
             target="_blank"
-            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40 hover:bg-muted transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3.5 py-2.5 text-sm font-bold text-foreground hover:border-primary/40 hover:bg-muted transition-colors"
           >
             <ExternalLink className="size-4 text-orange-500" />
             <span>Xem website</span>
           </Link>
           <Link
-            href={PATH.DASHBOARD_BANNER}
+            href={`${PATH.DASHBOARD_POSTS}/create`}
+            className="inline-flex items-center gap-2 rounded-xl border border-border/80 bg-card px-3.5 py-2.5 text-sm font-bold text-foreground hover:border-primary/40 hover:bg-muted transition-colors"
+          >
+            <FileText className="size-4 text-primary" />
+            <span>Viết bài mới</span>
+          </Link>
+          <Link
+            href={`${PATH.DASHBOARD_PRODUCTS}/create`}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors"
           >
-            <ImageIcon className="size-4" />
-            <span>Quản lý Banner & Hero</span>
+            <Plus className="size-4" />
+            <span>Thêm sản phẩm</span>
           </Link>
         </div>
       </div>
 
-      {/* 4 Thẻ KPI thật từ API */}
+      {/* 4 Thẻ KPI thật */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div
+            <Link
               key={card.title}
-              className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-all hover:border-primary/40 hover:shadow-md"
+              href={card.href}
+              className={`group rounded-2xl border p-5 shadow-xs transition-all hover:shadow-md ${
+                card.highlight
+                  ? "border-primary/50 bg-linear-to-br from-primary/10 via-card to-card ring-1 ring-primary/20"
+                  : "border-border/80 bg-card hover:border-primary/40"
+              }`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-muted-foreground">
+                <span className="text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
                   {card.title}
                 </span>
                 <div
@@ -127,130 +224,283 @@ export default function DashboardOverview() {
               <p className="mt-1.5 text-xs font-medium text-muted-foreground">
                 {card.desc}
               </p>
-            </div>
+            </Link>
           );
         })}
       </div>
 
-      {/* Bảng danh sách Banner & Hero đang lưu trong DB */}
-      <section className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
-          <div>
-            <h2 className="text-base font-black text-foreground uppercase">
-              Danh sách Banner & Hero hiện tại
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Dữ liệu lấy trực tiếp từ API <code className="font-mono">GET /banners</code>
-            </p>
+      {/* Khu vực nổi bật: Yêu cầu liên hệ khách hàng mới nhất */}
+      <section className="rounded-2xl border border-primary/30 bg-linear-to-br from-primary/5 via-card to-card shadow-sm overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/15 px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+              <MessageSquareQuote className="size-4.5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-black text-foreground uppercase">
+                  Liên hệ khách hàng mới nhất
+                </h2>
+                {unreadContacts > 0 && (
+                  <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-black text-primary-foreground">
+                    {unreadContacts} chưa đọc
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Ưu tiên phản hồi nhanh các yêu cầu báo giá và tư vấn từ khách hàng.
+              </p>
+            </div>
           </div>
+
           <Link
-            href={PATH.DASHBOARD_BANNER}
-            className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+            href={PATH.DASHBOARD_QUOTES}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors"
           >
-            <span>Chỉnh sửa</span>
+            <span>Quản lý tất cả</span>
             <ArrowUpRight className="size-3.5" />
           </Link>
         </div>
 
-        {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin text-primary" />
-            <span>Đang tải dữ liệu từ máy chủ...</span>
+        {loadingContacts ? (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin text-primary" />
+            <span>Đang tải yêu cầu liên hệ...</span>
           </div>
-        ) : isError ? (
-          <div className="py-12 text-center text-sm font-medium text-destructive">
-            Không thể tải dữ liệu từ máy chủ. Vui lòng kiểm tra server backend.
-          </div>
-        ) : banners.length === 0 ? (
-          <div className="py-12 text-center">
-            <p className="text-sm font-semibold text-foreground">
-              Chưa có banner nào trong cơ sở dữ liệu
-            </p>
-            <Link
-              href={PATH.DASHBOARD_BANNER}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <span>Tải ảnh banner ngay</span>
-              <ArrowUpRight className="size-3.5" />
-            </Link>
+        ) : contacts.length === 0 ? (
+          <div className="py-10 text-center text-sm text-muted-foreground">
+            Chưa có yêu cầu liên hệ nào từ khách hàng.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border/60 bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3 font-bold">Ảnh xem trước</th>
-                  <th className="px-5 py-3 font-bold">Loại</th>
-                  <th className="px-5 py-3 font-bold">Vị trí / Tiêu đề</th>
-                  <th className="px-5 py-3 font-bold text-right">Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {banners.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="hover:bg-muted/30 transition-colors"
-                  >
-                    <td className="px-5 py-3">
-                      <div className="relative h-12 w-20 overflow-hidden rounded-lg border border-border/60 bg-white">
-                        <Image
-                          src={item.imageUrl}
-                          alt={item.title || "Banner"}
-                          fill
-                          sizes="80px"
-                          className="object-contain"
-                        />
-                      </div>
-                    </td>
-                    <td className="px-5 py-3">
-                      <span
-                        className={`inline-flex rounded-md px-2 py-0.5 text-xs font-bold ${
-                          item.type === "HERO"
-                            ? "bg-primary/10 text-primary"
-                            : "bg-blue-500/10 text-blue-600 dark:text-blue-400"
-                        }`}
+          <div className="divide-y divide-border/60">
+            {contacts.slice(0, 5).map((item) => (
+              <div
+                key={item.id}
+                className={`flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between transition-colors ${
+                  !item.isRead ? "bg-primary/5" : "hover:bg-muted/30"
+                }`}
+              >
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {!item.isRead && (
+                      <span className="size-2 rounded-full bg-primary shrink-0" />
+                    )}
+                    <Link
+                      href={PATH.DASHBOARD_QUOTES}
+                      className="text-sm font-bold text-foreground hover:text-primary transition-colors"
+                    >
+                      {item.fullName}
+                    </Link>
+                    <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      <Clock className="size-3" />
+                      {formatDateTime(item.createdAt)}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                    <a
+                      href={`tel:${item.phone}`}
+                      className="inline-flex items-center gap-1 font-bold text-primary hover:underline"
+                    >
+                      <Phone className="size-3.5" />
+                      <span>{item.phone}</span>
+                    </a>
+                    {item.email && (
+                      <a
+                        href={`mailto:${item.email}`}
+                        className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
                       >
-                        {item.type === "HERO" ? "Hero Carousel" : "Banner trang"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">
-                      <div className="font-bold text-foreground">
-                        {item.type === "PAGE" && item.pageKey
-                          ? PAGE_LABELS[item.pageKey] ?? item.pageKey
-                          : item.title || `Slide #${item.sortOrder + 1}`}
-                      </div>
-                      <div className="text-xs text-muted-foreground truncate max-w-xs">
-                        {item.imageUrl}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3 text-right whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
-                          item.isActive
-                            ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {item.isActive ? (
-                          <>
-                            <Eye className="size-3" />
-                            <span>Đang bật</span>
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="size-3" />
-                            <span>Đang tắt</span>
-                          </>
-                        )}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        <Mail className="size-3.5" />
+                        <span>{item.email}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  {item.interestedProducts.map((prodId) => (
+                    <span
+                      key={prodId}
+                      className="rounded-lg border border-primary/20 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary"
+                    >
+                      {PRODUCT_LABELS[prodId] || prodId}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>
+
+      {/* 2 Cột: Sản phẩm mới nhất & Bài viết mới nhất */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Sản phẩm mới nhất */}
+        <section className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+            <h2 className="text-base font-black text-foreground uppercase">
+              Sản phẩm mới nhất
+            </h2>
+            <Link
+              href={PATH.DASHBOARD_PRODUCTS}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+            >
+              <span>Xem tất cả</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+
+          {loadingProducts ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              <span>Đang tải...</span>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="py-12 text-center text-sm text-muted-foreground">
+              Chưa có sản phẩm nào trong cơ sở dữ liệu.
+            </div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {products.slice(0, 5).map((item) => {
+                const name = item.translations[0]?.name || `#${item.id}`;
+                return (
+                  <Link
+                    key={item.id}
+                    href={`${PATH.DASHBOARD_PRODUCTS}/${item.id}/edit`}
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative size-11 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted flex items-center justify-center">
+                        {item.thumbnail ? (
+                          <Image
+                            src={item.thumbnail}
+                            alt={name}
+                            fill
+                            sizes="44px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <ImageIcon className="size-4 text-muted-foreground/40" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-foreground truncate">
+                          {name}
+                        </p>
+                        <p className="text-xs font-semibold text-primary">
+                          {formatPrice(item.basePrice)}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                        item.isActive
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {item.isActive ? (
+                        <>
+                          <Eye className="size-3" />
+                          <span>Hiện</span>
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="size-3" />
+                          <span>Ẩn</span>
+                        </>
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Bài viết mới nhất */}
+        <section className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-4">
+            <h2 className="text-base font-black text-foreground uppercase">
+              Bài viết mới nhất
+            </h2>
+            <Link
+              href={PATH.DASHBOARD_POSTS}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+            >
+              <span>Xem tất cả</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+
+          {loadingPosts ? (
+            <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+              <Loader2 className="size-4 animate-spin text-primary" />
+              <span>Đang tải...</span>
+            </div>
+          ) : posts.length === 0 ? (
+            <div className="py-12 text-center text-sm text-muted-foreground">
+              Chưa có bài viết nào trong cơ sở dữ liệu.
+            </div>
+          ) : (
+            <div className="divide-y divide-border/60">
+              {posts.slice(0, 5).map((item) => {
+                const title = item.translations[0]?.title || `#${item.id}`;
+                return (
+                  <Link
+                    key={item.id}
+                    href={`${PATH.DASHBOARD_POSTS}/${item.id}/edit`}
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/30 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted flex items-center justify-center">
+                        {item.thumbnail ? (
+                          <Image
+                            src={item.thumbnail}
+                            alt={title}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <ImageIcon className="size-4 text-muted-foreground/40" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-foreground truncate">
+                          {title}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+                        item.isPublished
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                          : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {item.isPublished ? (
+                        <>
+                          <Eye className="size-3" />
+                          <span>Xuất bản</span>
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="size-3" />
+                          <span>Nháp</span>
+                        </>
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

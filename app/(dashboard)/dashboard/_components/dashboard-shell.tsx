@@ -1,11 +1,12 @@
-"use client";
+'use client'
 
-import * as React from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useMutation } from "@tanstack/react-query";
+import * as React from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   Bell,
+  ChevronRight,
   ExternalLink,
   FileText,
   ImageIcon,
@@ -15,144 +16,258 @@ import {
   Menu,
   MessageSquareQuote,
   Package,
-  Search,
   Settings,
-} from "lucide-react";
-import authApis from "@/apis/auth.api";
-import Logo from "@/components/logo";
-import ModeToggle from "@/components/mode-toggle";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { toast } from "@/components/ui/toast";
-import PATH from "@/constants/path";
-import { getAccountFromLS } from "@/lib/storage";
-import { cn } from "@/lib/utils";
+  Users,
+} from 'lucide-react'
+import authApis from '@/apis/auth.api'
+import contactApis from '@/apis/contact.api'
+import Logo from '@/components/logo'
+import ModeToggle from '@/components/mode-toggle'
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { toast } from '@/components/ui/toast'
+import PATH from '@/constants/path'
+import { RoleName } from '@/constants/role'
+import { getAccountFromLS } from '@/lib/storage'
+import DashboardSearch from './dashboard-search'
+import { cn } from '@/lib/utils'
 
-const NAV_ITEMS = [
-  { label: "Tổng quan", href: PATH.DASHBOARD, icon: LayoutDashboard },
-  { label: "Banner & Hero", href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
-  { label: "Sản phẩm", href: PATH.DASHBOARD_PRODUCTS, icon: Package },
-  { label: "Bài viết & Tin tức", href: PATH.DASHBOARD_POSTS, icon: FileText },
+type NavChild = {
+  label: string
+  href: string
+}
+
+type NavItem = {
+  label: string
+  href: string
+  icon: React.ComponentType<{ className?: string }>
+  badge?: string
+  adminOnly?: boolean
+  children?: NavChild[]
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Tổng quan', href: PATH.DASHBOARD, icon: LayoutDashboard },
+  { label: 'Banner & Hero', href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
   {
-    label: "Yêu cầu báo giá",
+    label: 'Sản phẩm',
+    href: PATH.DASHBOARD_PRODUCTS,
+    icon: Package,
+    children: [
+      { label: 'Danh sách sản phẩm', href: PATH.DASHBOARD_PRODUCTS },
+      { label: 'Thêm sản phẩm', href: `${PATH.DASHBOARD_PRODUCTS}/create` },
+      { label: 'Danh mục sản phẩm', href: PATH.DASHBOARD_PRODUCT_CATEGORIES },
+    ],
+  },
+  {
+    label: 'Bài viết & Tin tức',
+    href: PATH.DASHBOARD_POSTS,
+    icon: FileText,
+    children: [
+      { label: 'Danh sách bài viết', href: PATH.DASHBOARD_POSTS },
+      { label: 'Viết bài mới', href: `${PATH.DASHBOARD_POSTS}/create` },
+      { label: 'Danh mục bài viết', href: PATH.DASHBOARD_POST_CATEGORIES },
+    ],
+  },
+  {
+    label: 'Yêu cầu báo giá',
     href: PATH.DASHBOARD_QUOTES,
     icon: MessageSquareQuote,
-    badge: "5",
   },
-  { label: "Cài đặt", href: PATH.DASHBOARD_SETTING, icon: Settings },
-];
+  {
+    label: 'Người dùng',
+    href: PATH.DASHBOARD_USERS,
+    icon: Users,
+    adminOnly: true,
+  },
+  { label: 'Cài đặt', href: PATH.DASHBOARD_SETTING, icon: Settings },
+]
 
 const subscribeAccount = (callback: () => void) => {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-};
+  window.addEventListener('storage', callback)
+  return () => window.removeEventListener('storage', callback)
+}
 
 const getAccountSnapshot = () => {
-  const account = getAccountFromLS() as
-    | { name?: string; username?: string }
-    | null
-    | undefined;
-  return account?.name || account?.username || "";
-};
+  const account = getAccountFromLS() as { name?: string; username?: string } | null | undefined
+  return account?.name || account?.username || ''
+}
 
-const getServerAccountSnapshot = () => "";
+const getServerAccountSnapshot = () => ''
 
 const getInitials = (name: string) => {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "AD";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-};
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'AD'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+}
 
-export default function DashboardShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [mobileOpen, setMobileOpen] = React.useState(false);
-  const accountName = React.useSyncExternalStore(
-    subscribeAccount,
-    getAccountSnapshot,
-    getServerAccountSnapshot,
-  );
-  const displayName = accountName || "Quản trị viên";
-  const initials = getInitials(displayName);
+export default function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [notifOpen, setNotifOpen] = React.useState(false)
+
+  const { data: meData } = useQuery({
+    queryKey: ['dashboard-me'],
+    queryFn: () => authApis.getProfile(),
+    staleTime: 60 * 1000,
+  })
+
+  const currentRole = (meData?.payload as { role?: RoleName } | undefined)?.role
+  const isAdmin = currentRole === RoleName.ADMIN
+
+  const { data: contactsNotifData } = useQuery({
+    queryKey: ['dashboard-contacts-notif'],
+    queryFn: () => contactApis.list(),
+    refetchInterval: 30 * 1000,
+    staleTime: 15 * 1000,
+  })
+
+  const unreadContactsCount = contactsNotifData?.payload?.unreadCount ?? 0
+  const recentContacts = (contactsNotifData?.payload?.data ?? []).slice(0, 5)
+
+  const visibleNavItems = React.useMemo(
+    () =>
+      NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) =>
+        item.href === PATH.DASHBOARD_QUOTES && unreadContactsCount > 0
+          ? { ...item, badge: String(unreadContactsCount) }
+          : item,
+      ),
+    [isAdmin, unreadContactsCount],
+  )
+  const accountName = React.useSyncExternalStore(subscribeAccount, getAccountSnapshot, getServerAccountSnapshot)
+  const displayName = accountName || 'Quản trị viên'
+  const initials = getInitials(displayName)
 
   const logoutMutation = useMutation({
-    mutationKey: ["logout"],
+    mutationKey: ['logout'],
     mutationFn: () => authApis.logout(),
     onSuccess: () => {
       toast.add({
-        title: "Đăng xuất thành công",
-        type: "success",
-      });
-      router.push("/dang-nhap");
-      router.refresh();
+        title: 'Đăng xuất thành công',
+        type: 'success',
+      })
+      router.push(PATH.LOGIN)
+      router.refresh()
     },
     onError: () => {
       toast.add({
-        title: "Đăng xuất thất bại",
-        description: "Vui lòng thử lại.",
-        type: "error",
-      });
+        title: 'Đăng xuất thất bại',
+        description: 'Vui lòng thử lại.',
+        type: 'error',
+      })
     },
-  });
+  })
 
   const handleLogout = () => {
-    if (logoutMutation.isPending) return;
-    logoutMutation.mutate();
-  };
+    if (logoutMutation.isPending) return
+    logoutMutation.mutate()
+  }
 
-  const isActive = (href: string) => {
-    if (href === "/dashboard") return pathname === "/dashboard";
-    return pathname.startsWith(href);
-  };
+  const isItemActive = (item: NavItem) => {
+    if (item.href === PATH.DASHBOARD) return pathname === PATH.DASHBOARD
+    if (pathname === item.href || pathname.startsWith(`${item.href}/`)) {
+      return true
+    }
+    if (item.children) {
+      return item.children.some((c) => pathname === c.href || pathname.startsWith(`${c.href}/`))
+    }
+    return false
+  }
 
   const renderNavLinks = (isMobile = false) => (
     <nav className="flex-1 space-y-1 px-3 py-4">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = isActive(item.href);
+      {visibleNavItems.map((item) => {
+        const Icon = item.icon
+        const active = isItemActive(item)
         const linkClass = cn(
-          "flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all",
+          'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all',
           active
-            ? "bg-primary text-primary-foreground shadow-sm"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-        );
+            ? 'bg-primary text-primary-foreground shadow-sm'
+            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        )
 
         if (isMobile) {
           return (
-            <SheetClose
-              key={item.href}
-              nativeButton={false}
-              render={<Link href={item.href} className={linkClass} />}
-            >
-              <span className="flex items-center gap-3">
-                <Icon className="size-4.5 shrink-0" />
-                <span>{item.label}</span>
-              </span>
-              {item.badge && (
-                <span
-                  className={cn(
-                    "rounded-full px-2 py-0.5 text-xs font-bold",
-                    active
-                      ? "bg-white/20 text-white"
-                      : "bg-primary/10 text-primary",
-                  )}
-                >
-                  {item.badge}
+            <div key={item.href} className="space-y-1">
+              <SheetClose nativeButton={false} render={<Link href={item.href} className={linkClass} />}>
+                <span className="flex items-center gap-3">
+                  <Icon className="size-4.5 shrink-0" />
+                  <span>{item.label}</span>
                 </span>
+                {item.badge && (
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 text-xs font-bold',
+                      active ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </SheetClose>
+              {item.children && (
+                <div className="ml-4 space-y-1 border-l-2 border-border/60 pl-2.5">
+                  {item.children.map((sub) => (
+                    <SheetClose
+                      key={sub.href}
+                      nativeButton={false}
+                      render={
+                        <Link
+                          href={sub.href}
+                          className={cn(
+                            'block rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                            pathname === sub.href
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                          )}
+                        />
+                      }
+                    >
+                      {sub.label}
+                    </SheetClose>
+                  ))}
+                </div>
               )}
-            </SheetClose>
-          );
+            </div>
+          )
+        }
+
+        if (item.children) {
+          return (
+            <div key={item.href} className="group/nav relative">
+              <Link href={item.href} className={linkClass}>
+                <span className="flex items-center gap-3">
+                  <Icon className="size-4.5 shrink-0" />
+                  <span>{item.label}</span>
+                </span>
+                <ChevronRight className="size-4 opacity-70 transition-transform group-hover/nav:translate-x-0.5" />
+              </Link>
+
+              {/* Submenu hiện ra khi hover */}
+              <div className="invisible opacity-0 pointer-events-none group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:pointer-events-auto absolute left-full top-0 z-60 pl-2 transition-all duration-150">
+                <div className="w-56 rounded-2xl border border-border/80 bg-card p-1.5 shadow-xl space-y-0.5">
+                  {item.children.map((sub) => {
+                    const subActive = pathname === sub.href
+                    return (
+                      <Link
+                        key={sub.href}
+                        href={sub.href}
+                        className={cn(
+                          'block rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors',
+                          subActive
+                            ? 'bg-primary/10 text-primary font-bold'
+                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                        )}
+                      >
+                        {sub.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )
         }
 
         return (
@@ -164,27 +279,25 @@ export default function DashboardShell({
             {item.badge && (
               <span
                 className={cn(
-                  "rounded-full px-2 py-0.5 text-xs font-bold",
-                  active
-                    ? "bg-white/20 text-white"
-                    : "bg-primary/10 text-primary",
+                  'rounded-full px-2 py-0.5 text-xs font-bold',
+                  active ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
                 )}
               >
                 {item.badge}
               </span>
             )}
           </Link>
-        );
+        )
       })}
     </nav>
-  );
+  )
 
   return (
     <div className="flex min-h-screen bg-muted/30">
       {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border/80 bg-card">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r border-border/80 bg-card">
         <div className="flex h-16 items-center justify-between border-b border-border/60 px-5">
-          <Logo size="sm" />
+          <Logo size="sm" href={PATH.DASHBOARD} />
         </div>
 
         {renderNavLinks(false)}
@@ -209,9 +322,7 @@ export default function DashboardShell({
             ) : (
               <LogOut className="size-4 shrink-0" />
             )}
-            <span>
-              {logoutMutation.isPending ? "Đang đăng xuất..." : "Đăng xuất"}
-            </span>
+            <span>{logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
           </button>
         </div>
       </aside>
@@ -232,7 +343,7 @@ export default function DashboardShell({
               <SheetContent side="left" className="w-72 p-0 flex flex-col">
                 <SheetHeader className="border-b border-border/60 px-5 py-4 text-left">
                   <SheetTitle>
-                    <Logo size="sm" />
+                    <Logo size="sm" href={PATH.DASHBOARD} />
                   </SheetTitle>
                 </SheetHeader>
                 {renderNavLinks(true)}
@@ -256,36 +367,77 @@ export default function DashboardShell({
                     ) : (
                       <LogOut className="size-4 shrink-0" />
                     )}
-                    <span>
-                      {logoutMutation.isPending ? "Đang đăng xuất..." : "Đăng xuất"}
-                    </span>
+                    <span>{logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
                   </button>
                 </div>
               </SheetContent>
             </Sheet>
 
             {/* Search input */}
-            <div className="relative hidden sm:block w-full max-w-sm">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="search"
-                placeholder="Tìm kiếm sản phẩm, bài viết, khách hàng..."
-                className="w-full rounded-xl border border-border/80 bg-background pl-9 pr-4 py-2 text-sm text-foreground outline-none transition-all placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
+            <DashboardSearch />
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <ModeToggle />
 
-            <button
-              type="button"
-              aria-label="Thông báo"
-              className="relative flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-            >
-              <Bell className="size-4.5" />
-              <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary" />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="Thông báo"
+                onClick={() => setNotifOpen((prev) => !prev)}
+                className="relative flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              >
+                <Bell className="size-4.5" />
+                {unreadContactsCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex min-w-4.5 h-4.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-black text-primary-foreground">
+                    {unreadContactsCount > 9 ? '9+' : unreadContactsCount}
+                  </span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-border/80 bg-card shadow-xl z-50 overflow-hidden">
+                    <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
+                      <span className="text-sm font-bold text-foreground">
+                        Thông báo liên hệ ({unreadContactsCount})
+                      </span>
+                      <Link
+                        href={PATH.DASHBOARD_QUOTES}
+                        onClick={() => setNotifOpen(false)}
+                        className="text-xs font-bold text-primary hover:underline"
+                      >
+                        Xem tất cả
+                      </Link>
+                    </div>
+                    <div className="max-h-72 overflow-y-auto divide-y divide-border/60">
+                      {recentContacts.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-muted-foreground">Chưa có thông báo liên hệ mới.</p>
+                      ) : (
+                        recentContacts.map((c) => (
+                          <Link
+                            key={c.id}
+                            href={PATH.DASHBOARD_QUOTES}
+                            onClick={() => setNotifOpen(false)}
+                            className={cn(
+                              'block px-4 py-3 transition-colors hover:bg-muted/50',
+                              !c.isRead && 'bg-primary/5',
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-foreground truncate">{c.fullName}</span>
+                              {!c.isRead && <span className="size-2 rounded-full bg-primary shrink-0" />}
+                            </div>
+                            <p className="mt-0.5 text-xs text-muted-foreground">SĐT: {c.phone}</p>
+                          </Link>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background px-2.5 py-1.5">
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-xs font-black text-primary-foreground">
@@ -293,7 +445,9 @@ export default function DashboardShell({
               </div>
               <div className="hidden md:block leading-tight">
                 <p className="text-xs font-bold text-foreground">{displayName}</p>
-                <p className="text-[11px] text-muted-foreground">Quản trị viên</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {isAdmin ? 'Quản trị viên (Admin)' : 'Quản lý (Manager)'}
+                </p>
               </div>
             </div>
           </div>
@@ -303,5 +457,5 @@ export default function DashboardShell({
         <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
-  );
+  )
 }

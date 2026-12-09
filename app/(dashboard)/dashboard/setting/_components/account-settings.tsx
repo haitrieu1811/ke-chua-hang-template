@@ -33,16 +33,12 @@ export default function AccountSettings() {
     },
   });
 
-  const [syncedProfile, setSyncedProfile] = React.useState<
-    typeof profileData | undefined
-  >(undefined);
-
-  if (profileData && profileData !== syncedProfile) {
-    setSyncedProfile(profileData);
+  React.useEffect(() => {
+    if (!profileData) return;
     profileForm.reset({
       name: profileData.payload.name,
     });
-  }
+  }, [profileData, profileForm]);
 
   const updateProfileMutation = useMutation({
     mutationKey: ["update-profile"],

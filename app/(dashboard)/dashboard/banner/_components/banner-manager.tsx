@@ -32,6 +32,7 @@ type HeroSlideItem = {
   title: string;
   image: string | null;
   defaultImage: string | null;
+  pendingFile?: File | null;
   visible: boolean;
 };
 
@@ -42,6 +43,7 @@ type PageBannerState = {
   route: string;
   image: string | null;
   defaultImage: string | null;
+  pendingFile?: File | null;
   enabled: boolean;
 };
 
@@ -128,7 +130,7 @@ export default function BannerManager() {
     );
   }
 
-  const handleHeroFileChange = async (
+  const handleHeroFileChange = (
     id: string,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -136,37 +138,14 @@ export default function BannerManager() {
     e.target.value = "";
     if (!file) return;
 
-    setUploadingKey(id);
-    try {
-      const res = await mediaApis.uploadImage(file);
-      const uploadedUrl = res.payload.url;
-      setHeroSlides((prev) =>
-        prev.map((slide) =>
-          slide.id === id ? { ...slide, image: uploadedUrl } : slide,
-        ),
-      );
-      toast.add({
-        title: "Tải ảnh thành công",
-        description: "Nhấn Lưu thay đổi để áp dụng lên website.",
-        type: "success",
-      });
-    } catch (error) {
-      const msg =
-        error instanceof HttpError
-          ? error.status === 413
-            ? "File quá lớn so với giới hạn của máy chủ proxy (413). Hãy tăng client_max_body_size trên Nginx."
-            : typeof error.payload?.message === "string"
-              ? error.payload.message
-              : `Lỗi máy chủ (HTTP ${error.status})`
-          : "Không thể tải ảnh lên (kiểm tra kết nối hoặc giới hạn dung lượng trên máy chủ).";
-      toast.add({
-        title: "Tải ảnh thất bại",
-        description: msg,
-        type: "error",
-      });
-    } finally {
-      setUploadingKey(null);
-    }
+    const previewUrl = URL.createObjectURL(file);
+    setHeroSlides((prev) =>
+      prev.map((slide) =>
+        slide.id === id
+          ? { ...slide, image: previewUrl, pendingFile: file }
+          : slide,
+      ),
+    );
   };
 
   const handleMoveHero = (index: number, direction: -1 | 1) => {
@@ -201,7 +180,7 @@ export default function BannerManager() {
     setHeroSlides((prev) => prev.filter((item) => item.id !== slide.id));
   };
 
-  const handlePageBannerFileChange = async (
+  const handlePageBannerFileChange = (
     key: string,
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -209,39 +188,14 @@ export default function BannerManager() {
     e.target.value = "";
     if (!file) return;
 
-    setUploadingKey(key);
-    try {
-      const res = await mediaApis.uploadImage(file);
-      const uploadedUrl = res.payload.url;
-      setPageBanners((prev) =>
-        prev.map((item) =>
-          item.key === key
-            ? { ...item, image: uploadedUrl, enabled: true }
-            : item,
-        ),
-      );
-      toast.add({
-        title: "Tải ảnh banner thành công",
-        description: "Nhấn Lưu thay đổi để cập nhật lên trang.",
-        type: "success",
-      });
-    } catch (error) {
-      const msg =
-        error instanceof HttpError
-          ? error.status === 413
-            ? "File quá lớn so với giới hạn của máy chủ proxy (413). Hãy tăng client_max_body_size trên Nginx."
-            : typeof error.payload?.message === "string"
-              ? error.payload.message
-              : `Lỗi máy chủ (HTTP ${error.status})`
-          : "Không thể tải ảnh lên (kiểm tra kết nối hoặc giới hạn dung lượng trên máy chủ).";
-      toast.add({
-        title: "Tải ảnh thất bại",
-        description: msg,
-        type: "error",
-      });
-    } finally {
-      setUploadingKey(null);
-    }
+    const previewUrl = URL.createObjectURL(file);
+    setPageBanners((prev) =>
+      prev.map((item) =>
+        item.key === key
+          ? { ...item, image: previewUrl, pendingFile: file, enabled: true }
+          : item,
+      ),
+    );
   };
 
   const handleSave = async () => {
@@ -252,16 +206,22 @@ export default function BannerManager() {
         deletedHeroDbIds.map((id) => bannerApis.delete(id)),
       );
 
-      // 2. Lưu danh sách HERO slides (chỉ lưu các slide đã có ảnh)
+      // 2. Upload ảnh mới (nếu có) và lưu danh sách HERO slides
       await Promise.all(
         heroSlides
-          .filter((slide): slide is HeroSlideItem & { image: string } => Boolean(slide.image))
-          .map((slide, index) => {
+          .filter((slide) => Boolean(slide.image || slide.pendingFile))
+          .map(async (slide, index) => {
+            let finalUrl = slide.image;
+            if (slide.pendingFile) {
+              const uploaded = await mediaApis.uploadImage(slide.pendingFile);
+              finalUrl = uploaded.payload.url;
+            }
+            if (!finalUrl) return;
             const payload = {
               type: "HERO" as const,
               pageKey: null,
               title: slide.title || null,
-              imageUrl: slide.image,
+              imageUrl: finalUrl,
               isActive: slide.visible,
               sortOrder: index,
             };
@@ -271,17 +231,23 @@ export default function BannerManager() {
           }),
       );
 
-      // 3. Lưu banner từng trang con
+      // 3. Upload ảnh mới (nếu có) và lưu banner từng trang con
       await Promise.all(
-        pageBanners.map((banner, index) => {
-          if (!banner.image) {
+        pageBanners.map(async (banner, index) => {
+          if (!banner.image && !banner.pendingFile) {
             return banner.dbId ? bannerApis.delete(banner.dbId) : Promise.resolve();
           }
+          let finalUrl = banner.image;
+          if (banner.pendingFile) {
+            const uploaded = await mediaApis.uploadImage(banner.pendingFile);
+            finalUrl = uploaded.payload.url;
+          }
+          if (!finalUrl) return;
           const payload = {
             type: "PAGE" as const,
             pageKey: banner.key,
             title: banner.pageName,
-            imageUrl: banner.image,
+            imageUrl: finalUrl,
             isActive: banner.enabled,
             sortOrder: index,
           };
@@ -429,6 +395,7 @@ export default function BannerManager() {
                       src={slide.image}
                       alt={slide.title}
                       fill
+                      unoptimized={slide.image.startsWith("blob:")}
                       sizes="(max-width: 1024px) 100vw, 50vw"
                       className="object-contain bg-white"
                     />
@@ -633,6 +600,7 @@ export default function BannerManager() {
                     src={banner.image}
                     alt={banner.pageName}
                     fill
+                    unoptimized={banner.image.startsWith("blob:")}
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className={cn(
                       "object-contain bg-white transition-opacity",

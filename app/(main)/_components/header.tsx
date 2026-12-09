@@ -9,14 +9,18 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { type Locale, useTranslations } from "next-intl";
+import { useQuery } from "@tanstack/react-query";
+import { type Locale, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 
+import { productCategoryApis } from "@/apis/category.api";
+
 import LocaleSwitcher from "@/components/locale-switcher";
 import Logo from "@/components/logo";
 import ModeToggle from "@/components/mode-toggle";
+import HeaderSearch from "./header-search";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -37,29 +41,35 @@ type MainHeaderProps = {
 
 export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
   const t = useTranslations("Header");
+  const locale = useLocale();
   const pathname = usePathname();
+  const [mounted, setMounted] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   // Hiển thị thanh promo mỗi khi reload lại trang, tắt khi click nút X
   const [showPromo, setShowPromo] = React.useState(true);
 
-  const productCategories = [
-    {
-      title: t("categories.heavy.title"),
-      desc: t("categories.heavy.desc"),
-      href: `${PATH.PRODUCT}?category=heavy`,
-    },
-    {
-      title: t("categories.medium.title"),
-      desc: t("categories.medium.desc"),
-      href: `${PATH.PRODUCT}?category=medium`,
-    },
-    {
-      title: t("categories.floor.title"),
-      desc: t("categories.floor.desc"),
-      href: `${PATH.PRODUCT}?category=floor`,
-    },
-  ];
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const { data: categoriesData } = useQuery({
+    queryKey: ["public-product-categories", locale],
+    queryFn: () =>
+      productCategoryApis.list({ isActive: true, languageId: locale }),
+    staleTime: 60 * 1000,
+  });
+
+  const productCategories = (
+    mounted ? (categoriesData?.payload?.data ?? []) : []
+  ).map((cat) => {
+    const tr = cat.translations[0];
+    return {
+      title: tr?.name || cat.slug,
+      desc: tr?.description || "",
+      href: `${PATH.PRODUCT}?categoryId=${cat.id}`,
+    };
+  });
 
   const navItems = [
     {
@@ -319,6 +329,9 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
           {/* PHẦN 3: NGÔN NGỮ & GIAO DIỆN SÁNG/TỐI */}
           {/* ========================================================= */}
           <div className="flex items-center gap-1.5 sm:gap-2.5">
+            {/* 3.0: TÌM KIẾM NHANH SẢN PHẨM & BÀI VIẾT */}
+            <HeaderSearch />
+
             {/* 3.1: CHỌN NGÔN NGỮ (VIỆT NAM, HOA KỲ, TRUNG QUỐC HIỂN THỊ LÁ CỜ) */}
             <LocaleSwitcher changeLocaleAction={changeLocaleAction} />
 

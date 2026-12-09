@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
-import { Inter as FontSans } from 'next/font/google'
+import { Chivo as FontSans } from 'next/font/google'
 import NextTopLoader from 'nextjs-toploader'
 import { Suspense } from 'react'
 
@@ -10,6 +10,7 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import './globals.css'
+import RefreshToken from '@/components/refresh-token'
 
 const fontSans = FontSans({
   subsets: ['latin'],
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <Suspense fallback={null}>
               <IntlProvider>
                 {children}
+                <RefreshToken />
                 <Toaster richColors />
               </IntlProvider>
             </Suspense>

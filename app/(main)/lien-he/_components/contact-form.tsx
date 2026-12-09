@@ -4,6 +4,10 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Send, CheckCircle2, Sparkles } from "lucide-react";
 
+import contactApis from "@/apis/contact.api";
+import { toast } from "@/components/ui/toast";
+import { HttpError } from "@/lib/http";
+
 const PRODUCT_OPTION_IDS = [
   "ke-selective",
   "ke-trung-tai",
@@ -20,6 +24,7 @@ export default function ContactForm() {
     interestedProducts: [] as string[],
   });
 
+  const [phoneError, setPhoneError] = React.useState<string | null>(null);
   const [productError, setProductError] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -37,18 +42,53 @@ export default function ContactForm() {
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const normalizedPhone = formData.phone.trim().replace(/[\s.-]/g, "");
+    const vnPhoneRegex = /^(0|\+84)[35789]\d{8}$/;
+
+    let hasError = false;
+    if (!vnPhoneRegex.test(normalizedPhone)) {
+      setPhoneError(
+        "Số điện thoại không hợp lệ (VD: 0912345678 hoặc +84912345678)",
+      );
+      hasError = true;
+    } else {
+      setPhoneError(null);
+    }
+
     if (formData.interestedProducts.length === 0) {
       setProductError(true);
-      return;
+      hasError = true;
     }
-    setLoading(true);
 
-    setTimeout(() => {
-      setLoading(false);
+    if (hasError) return;
+
+    setLoading(true);
+    try {
+      await contactApis.create({
+        fullName: formData.fullName.trim(),
+        phone: normalizedPhone,
+        email: formData.email.trim() || undefined,
+        interestedProducts: formData.interestedProducts,
+      });
+      toast.add({
+        title: t("successTitle"),
+        type: "success",
+      });
       setSubmitted(true);
-    }, 600);
+    } catch (error) {
+      const msg =
+        error instanceof HttpError
+          ? error.payload?.message || "Gửi thông tin thất bại"
+          : "Không thể kết nối máy chủ";
+      toast.add({
+        title: typeof msg === "string" ? msg : "Gửi thông tin thất bại",
+        type: "error",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (submitted) {
@@ -131,21 +171,26 @@ export default function ContactForm() {
             required
             placeholder={t("f4Placeholder")}
             value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
-            }
+            onChange={(e) => {
+              setPhoneError(null);
+              setFormData({ ...formData, phone: e.target.value });
+            }}
             className="w-full rounded-xl border border-border/80 bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
           />
+          {phoneError && (
+            <p className="mt-1.5 text-xs font-medium text-destructive">
+              {phoneError}
+            </p>
+          )}
         </div>
 
-        {/* 3. Email */}
+        {/* 3. Email (không bắt buộc) */}
         <div>
           <label className="block text-sm font-semibold text-foreground mb-1.5">
-            {t("f5Label")} <span className="text-destructive">*</span>
+            {t("f5Label")}
           </label>
           <input
             type="email"
-            required
             placeholder={t("f5Placeholder")}
             value={formData.email}
             onChange={(e) =>
