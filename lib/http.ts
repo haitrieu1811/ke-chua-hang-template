@@ -159,9 +159,10 @@ const request = async <Response>(
       if (account ?? user) {
         setAccountToLS(account ?? user)
       }
-    } else if (normalizedPath === 'accounts/me' && method === 'PUT') {
-      const { data: account } = payload as any
+    } else if ((normalizedPath === 'accounts/me' || normalizedPath === 'auth/me') && method === 'PUT') {
+      const account = (payload as any).data ?? payload
       setAccountToLS(account)
+      window.dispatchEvent(new Event('storage'))
     } else if (normalizedPath === 'api/auth/logout') {
       clearAuthLS()
     }

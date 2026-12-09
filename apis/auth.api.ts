@@ -1,5 +1,11 @@
 import http from '@/lib/http'
-import { LoginBodyType, LoginResType } from '@/schemas/auth.schema'
+import {
+  ChangePasswordBodyType,
+  LoginBodyType,
+  LoginResType,
+  UpdateProfileBodyType,
+  UserProfileType,
+} from '@/schemas/auth.schema'
 
 const LOGIN_API_ENDPOINT = 'auth/login'
 const LOGOUT_API_ENDPOINT = 'auth/logout'
@@ -27,6 +33,18 @@ const authApis = {
   // Đăng xuất từ Next server đến server chính
   sLogout(body: { refreshToken: string }) {
     return http.post<{ message: string }>(LOGOUT_API_ENDPOINT, body)
+  },
+
+  getProfile() {
+    return http.get<UserProfileType>('auth/me')
+  },
+
+  updateProfile(body: UpdateProfileBodyType) {
+    return http.put<UserProfileType>('auth/me', body)
+  },
+
+  changePassword(body: ChangePasswordBodyType) {
+    return http.put<{ message: string }>('auth/change-password', body)
   },
 }
 

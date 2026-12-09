@@ -13,6 +13,10 @@ const PATH = {
 
   DASHBOARD: '/dashboard',
   DASHBOARD_BANNER: '/dashboard/banner',
+  DASHBOARD_PRODUCTS: '/dashboard/products',
+  DASHBOARD_POSTS: '/dashboard/posts',
+  DASHBOARD_QUOTES: '/dashboard/quotes',
+  DASHBOARD_SETTING: '/dashboard/setting',
 } as const
 
 export default PATH

@@ -35,9 +35,39 @@ export const LogoutResSchema = z.object({
   message: z.string(),
 })
 
+export const UserProfileSchema = UserSchema.omit({
+  password: true,
+})
+
+export const UpdateProfileBodySchema = UserSchema.pick({
+  name: true,
+}).strict()
+
+export const ChangePasswordBodySchema = z
+  .object({
+    currentPassword: z
+      .string({ error: 'Mật khẩu hiện tại phải là chuỗi ký tự' })
+      .min(1, { error: 'Vui lòng nhập mật khẩu hiện tại' }),
+    newPassword: z
+      .string({ error: 'Mật khẩu mới phải là chuỗi ký tự' })
+      .min(6, { error: 'Mật khẩu mới phải có ít nhất 6 ký tự' })
+      .max(100, { error: 'Mật khẩu mới không được vượt quá 100 ký tự' }),
+    confirmPassword: z
+      .string({ error: 'Mật khẩu xác nhận phải là chuỗi ký tự' })
+      .min(1, { error: 'Vui lòng xác nhận mật khẩu mới' }),
+  })
+  .strict()
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ['confirmPassword'],
+    error: 'Mật khẩu xác nhận không khớp',
+  })
+
 export type LoginBodyType = z.infer<typeof LoginBodySchema>
 export type LoginResType = z.infer<typeof LoginResSchema>
 export type RefreshTokenBodyType = z.infer<typeof RefreshTokenBodySchema>
 export type RefreshTokenResType = z.infer<typeof RefreshTokenResSchema>
 export type LogoutBodyType = z.infer<typeof LogoutBodySchema>
 export type LogoutResType = z.infer<typeof LogoutResSchema>
+export type UserProfileType = z.infer<typeof UserProfileSchema>
+export type UpdateProfileBodyType = z.infer<typeof UpdateProfileBodySchema>
+export type ChangePasswordBodyType = z.infer<typeof ChangePasswordBodySchema>

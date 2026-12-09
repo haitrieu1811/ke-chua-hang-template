@@ -37,15 +37,15 @@ import { cn } from "@/lib/utils";
 const NAV_ITEMS = [
   { label: "Tổng quan", href: PATH.DASHBOARD, icon: LayoutDashboard },
   { label: "Banner & Hero", href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
-  { label: "Sản phẩm", href: "/dashboard/san-pham", icon: Package },
-  { label: "Bài viết & Tin tức", href: "/dashboard/bai-viet", icon: FileText },
+  { label: "Sản phẩm", href: PATH.DASHBOARD_PRODUCTS, icon: Package },
+  { label: "Bài viết & Tin tức", href: PATH.DASHBOARD_POSTS, icon: FileText },
   {
     label: "Yêu cầu báo giá",
-    href: "/dashboard/lien-he",
+    href: PATH.DASHBOARD_QUOTES,
     icon: MessageSquareQuote,
     badge: "5",
   },
-  { label: "Cài đặt", href: "/dashboard/cai-dat", icon: Settings },
+  { label: "Cài đặt", href: PATH.DASHBOARD_SETTING, icon: Settings },
 ];
 
 const subscribeAccount = (callback: () => void) => {
