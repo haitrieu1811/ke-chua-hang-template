@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import PATH from "@/constants/path";
+import { getAccountFromLS } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -47,6 +48,28 @@ const NAV_ITEMS = [
   { label: "Cài đặt", href: "/dashboard/cai-dat", icon: Settings },
 ];
 
+const subscribeAccount = (callback: () => void) => {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+};
+
+const getAccountSnapshot = () => {
+  const account = getAccountFromLS() as
+    | { name?: string; username?: string }
+    | null
+    | undefined;
+  return account?.name || account?.username || "";
+};
+
+const getServerAccountSnapshot = () => "";
+
+const getInitials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "AD";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
 export default function DashboardShell({
   children,
 }: {
@@ -55,6 +78,13 @@ export default function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const accountName = React.useSyncExternalStore(
+    subscribeAccount,
+    getAccountSnapshot,
+    getServerAccountSnapshot,
+  );
+  const displayName = accountName || "Quản trị viên";
+  const initials = getInitials(displayName);
 
   const logoutMutation = useMutation({
     mutationKey: ["logout"],
@@ -259,10 +289,10 @@ export default function DashboardShell({
 
             <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background px-2.5 py-1.5">
               <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-xs font-black text-primary-foreground">
-                KP
+                {initials}
               </div>
               <div className="hidden md:block leading-tight">
-                <p className="text-xs font-bold text-foreground">Admin Kim Phú</p>
+                <p className="text-xs font-bold text-foreground">{displayName}</p>
                 <p className="text-[11px] text-muted-foreground">Quản trị viên</p>
               </div>
             </div>

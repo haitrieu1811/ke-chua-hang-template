@@ -23,6 +23,7 @@ import bannerApis, { type BannerItem } from "@/apis/banner.api";
 import mediaApis from "@/apis/media.api";
 import FilterTabs from "@/components/filter-tabs";
 import { toast } from "@/components/ui/toast";
+import { HttpError } from "@/lib/http";
 import { cn } from "@/lib/utils";
 
 type HeroSlideItem = {
@@ -149,10 +150,18 @@ export default function BannerManager() {
         description: "Nhấn Lưu thay đổi để áp dụng lên website.",
         type: "success",
       });
-    } catch {
+    } catch (error) {
+      const msg =
+        error instanceof HttpError
+          ? error.status === 413
+            ? "File quá lớn so với giới hạn của máy chủ proxy (413). Hãy tăng client_max_body_size trên Nginx."
+            : typeof error.payload?.message === "string"
+              ? error.payload.message
+              : `Lỗi máy chủ (HTTP ${error.status})`
+          : "Không thể tải ảnh lên (kiểm tra kết nối hoặc giới hạn dung lượng trên máy chủ).";
       toast.add({
         title: "Tải ảnh thất bại",
-        description: "Vui lòng kiểm tra lại định dạng và dung lượng ảnh (tối đa 5MB).",
+        description: msg,
         type: "error",
       });
     } finally {
@@ -216,10 +225,18 @@ export default function BannerManager() {
         description: "Nhấn Lưu thay đổi để cập nhật lên trang.",
         type: "success",
       });
-    } catch {
+    } catch (error) {
+      const msg =
+        error instanceof HttpError
+          ? error.status === 413
+            ? "File quá lớn so với giới hạn của máy chủ proxy (413). Hãy tăng client_max_body_size trên Nginx."
+            : typeof error.payload?.message === "string"
+              ? error.payload.message
+              : `Lỗi máy chủ (HTTP ${error.status})`
+          : "Không thể tải ảnh lên (kiểm tra kết nối hoặc giới hạn dung lượng trên máy chủ).";
       toast.add({
         title: "Tải ảnh thất bại",
-        description: "Vui lòng kiểm tra lại định dạng và dung lượng ảnh (tối đa 5MB).",
+        description: msg,
         type: "error",
       });
     } finally {
