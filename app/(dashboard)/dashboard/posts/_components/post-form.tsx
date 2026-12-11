@@ -23,6 +23,7 @@ import mediaApis from "@/apis/media.api";
 import postApis, { type CreatePostBodyType } from "@/apis/post.api";
 import FilterTabs from "@/components/filter-tabs";
 import RichTextEditor from "@/components/rich-text-editor";
+import SeoScorePanel from "@/components/seo-score-panel";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -335,7 +336,11 @@ export default function PostForm({ postId }: { postId?: number }) {
     },
   );
 
-  const watchedViTitle = form.watch("translations.vi.title");
+  const watchedTranslations = useWatch({
+    control: form.control,
+    name: "translations",
+  });
+  const watchedViTitle = watchedTranslations?.vi?.title ?? "";
 
   if (isEdit && isLoadingDetail) {
     return (
@@ -407,6 +412,18 @@ export default function PostForm({ postId }: { postId?: number }) {
             {formError}
           </div>
         )}
+
+        {/* Chấm điểm SEO thời gian thực */}
+        <SeoScorePanel
+          type="post"
+          title={watchedTranslations?.vi?.title ?? ""}
+          htmlContent={watchedTranslations?.vi?.content ?? ""}
+          hasThumbnail={Boolean(thumbnail)}
+          thumbnailUrl={thumbnail}
+          hasCategory={selectedCategoryId !== "none"}
+          hasEnTranslation={Boolean(watchedTranslations?.en?.title?.trim())}
+          hasZhTranslation={Boolean(watchedTranslations?.zh?.title?.trim())}
+        />
 
         {/* Ảnh bìa */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">

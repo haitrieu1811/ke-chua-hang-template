@@ -16,6 +16,7 @@ const PATH = {
   LOGOUT: '/auth/logout',
 
   DASHBOARD: '/dashboard',
+  DASHBOARD_ANALYTICS: '/dashboard/analytics',
   DASHBOARD_BANNER: '/dashboard/banner',
   DASHBOARD_PRODUCT_CATEGORIES: '/dashboard/product-categories',
   DASHBOARD_PRODUCTS: '/dashboard/products',

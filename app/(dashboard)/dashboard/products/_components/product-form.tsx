@@ -26,6 +26,7 @@ import productApis, { type CreateProductBodyType } from "@/apis/product.api";
 import FilterTabs from "@/components/filter-tabs";
 import NumberInput from "@/components/number-input";
 import RichTextEditor from "@/components/rich-text-editor";
+import SeoScorePanel from "@/components/seo-score-panel";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -421,7 +422,11 @@ export default function ProductForm({ productId }: { productId?: number }) {
     },
   );
 
-  const watchedViName = form.watch("translations.vi.name");
+  const watchedTranslations = useWatch({
+    control: form.control,
+    name: "translations",
+  });
+  const watchedViName = watchedTranslations?.vi?.name ?? "";
 
   if (isEdit && isLoadingDetail) {
     return (
@@ -493,6 +498,19 @@ export default function ProductForm({ productId }: { productId?: number }) {
             {formError}
           </div>
         )}
+
+        {/* Chấm điểm SEO thời gian thực */}
+        <SeoScorePanel
+          type="product"
+          title={watchedTranslations?.vi?.name ?? ""}
+          htmlContent={watchedTranslations?.vi?.description ?? ""}
+          hasThumbnail={Boolean(thumbnail)}
+          thumbnailUrl={thumbnail}
+          galleryCount={galleryImages.length}
+          hasCategory={selectedCategoryId !== "none"}
+          hasEnTranslation={Boolean(watchedTranslations?.en?.name?.trim())}
+          hasZhTranslation={Boolean(watchedTranslations?.zh?.name?.trim())}
+        />
 
         {/* Ảnh đại diện */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">

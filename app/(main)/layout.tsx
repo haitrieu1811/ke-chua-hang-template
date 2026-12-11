@@ -5,6 +5,7 @@ import React from "react";
 import BackToTop from "@/app/(main)/_components/back-to-top";
 import MainFooter from "@/app/(main)/_components/footer";
 import MainHeader from "@/app/(main)/_components/header";
+import PageViewTracker from "@/components/page-view-tracker";
 
 export default function MainLayout({
   children,
@@ -23,6 +24,7 @@ export default function MainLayout({
       <main className="flex-1">{children}</main>
       <MainFooter />
       <BackToTop />
+      <PageViewTracker />
     </div>
   );
 }

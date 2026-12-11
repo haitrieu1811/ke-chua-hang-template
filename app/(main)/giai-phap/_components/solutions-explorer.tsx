@@ -1,22 +1,103 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
+import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import Link from "next/link";
+import * as React from "react";
+
+import { productCategoryApis } from "@/apis/category.api";
+import productApis, { type ProductItem } from "@/apis/product.api";
 import FilterTabs from "@/components/filter-tabs";
 import ScrollReveal from "@/components/scroll-reveal";
+import PATH from "@/constants/path";
 import {
   industrySolutions,
   solutionSectorTabs,
   type SolutionSectorKey,
 } from "@/data/solutions";
-import { AlertCircle, ArrowRight, CheckCircle2 } from "lucide-react";
-import { useTranslations } from "next-intl";
-import Image from "next/image";
-import Link from "next/link";
-import * as React from "react";
+
+const normalize = (str: string) =>
+  str
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const SYSTEM_KEYWORDS: Record<string, string[]> = {
+  "ke-selective-pallet": ["selective", "pallet"],
+  "ke-trung-tai": ["trung tai", "medium"],
+  "ke-v-lo-da-nang": ["v lo", "da nang"],
+  "ke-drive-in": ["drive in", "drive-in", "kho lanh"],
+  "ke-double-deep": ["double deep"],
+  "ke-san-mezzanine": ["mezzanine", "san"],
+  "ke-radio-shuttle": ["shuttle", "radio"],
+};
 
 export default function SolutionsExplorer() {
   const t = useTranslations("SolutionsPage.explorer");
+  const locale = useLocale();
   const [activeSector, setActiveSector] =
     React.useState<SolutionSectorKey>("all");
+
+  const { data: productsData } = useQuery({
+    queryKey: ["public-products-solutions", locale],
+    queryFn: () => productApis.list({ isActive: true, languageId: locale }),
+    staleTime: 60 * 1000,
+  });
+
+  const { data: categoriesData } = useQuery({
+    queryKey: ["public-product-categories", locale],
+    queryFn: () =>
+      productCategoryApis.list({ isActive: true, languageId: locale }),
+    staleTime: 60 * 1000,
+  });
+
+  const products = React.useMemo(
+    () => productsData?.payload?.data ?? [],
+    [productsData],
+  );
+  const categories = React.useMemo(
+    () => categoriesData?.payload?.data ?? [],
+    [categoriesData],
+  );
+
+  const resolveSystemHref = React.useCallback(
+    (sysSlug: string): string => {
+      const keywords = SYSTEM_KEYWORDS[sysSlug] ?? [sysSlug.replace(/-/g, " ")];
+
+      // 1. Ưu tiên khớp sản phẩm thật trong DB
+      const matchedProduct: ProductItem | undefined = products.find((p) => {
+        const name = normalize(p.translations[0]?.name || "");
+        return keywords.some((kw) => name.includes(kw));
+      });
+      if (matchedProduct) {
+        const name = matchedProduct.translations[0]?.name || `#${matchedProduct.id}`;
+        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, matchedProduct.id)}`;
+      }
+
+      // 2. Nếu chưa có sản phẩm khớp tên -> khớp danh mục sản phẩm thật trong DB
+      const matchedCategory = categories.find((c) => {
+        const name = normalize(c.translations[0]?.name || c.slug);
+        return keywords.some((kw) => name.includes(kw));
+      });
+      if (matchedCategory) {
+        return `${PATH.PRODUCT}?categoryId=${matchedCategory.id}`;
+      }
+
+      // 3. Fallback về sản phẩm đầu tiên trong DB hoặc trang danh sách sản phẩm
+      if (products.length > 0) {
+        const first = products[0];
+        const name = first.translations[0]?.name || `#${first.id}`;
+        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, first.id)}`;
+      }
+
+      return PATH.PRODUCT;
+    },
+    [products, categories],
+  );
 
   const filteredSolutions = React.useMemo(() => {
     if (activeSector === "all") return industrySolutions;
@@ -134,7 +215,7 @@ export default function SolutionsExplorer() {
                         {sol.recommendedSystems.map((sys) => (
                           <Link
                             key={sys.slug}
-                            href={`/san-pham/${sys.slug}`}
+                            href={resolveSystemHref(sys.slug)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
                           >
                             <span>{t(`systems.${sys.slug}`)}</span>

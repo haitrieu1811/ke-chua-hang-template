@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
+  BarChart3,
   Bell,
   ChevronRight,
   ExternalLink,
@@ -16,6 +17,8 @@ import {
   Menu,
   MessageSquareQuote,
   Package,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Users,
 } from 'lucide-react'
@@ -25,6 +28,12 @@ import Logo from '@/components/logo'
 import ModeToggle from '@/components/mode-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import PATH from '@/constants/path'
 import { RoleName } from '@/constants/role'
 import { getAccountFromLS } from '@/lib/storage'
@@ -47,6 +56,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: 'Tổng quan', href: PATH.DASHBOARD, icon: LayoutDashboard },
+  { label: 'Lượt truy cập', href: PATH.DASHBOARD_ANALYTICS, icon: BarChart3 },
   { label: 'Banner & Hero', href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
   {
     label: 'Sản phẩm',
@@ -105,6 +115,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [notifOpen, setNotifOpen] = React.useState(false)
 
   const { data: meData } = useQuery({
@@ -236,17 +247,31 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         if (item.children) {
           return (
             <div key={item.href} className="group/nav relative">
-              <Link href={item.href} className={linkClass}>
+              <Link
+                href={item.href}
+                title={sidebarCollapsed ? item.label : undefined}
+                className={cn(
+                  linkClass,
+                  sidebarCollapsed && 'justify-center px-2',
+                )}
+              >
                 <span className="flex items-center gap-3">
                   <Icon className="size-4.5 shrink-0" />
-                  <span>{item.label}</span>
+                  {!sidebarCollapsed && <span>{item.label}</span>}
                 </span>
-                <ChevronRight className="size-4 opacity-70 transition-transform group-hover/nav:translate-x-0.5" />
+                {!sidebarCollapsed && (
+                  <ChevronRight className="size-4 opacity-70 transition-transform group-hover/nav:translate-x-0.5" />
+                )}
               </Link>
 
               {/* Submenu hiện ra khi hover */}
               <div className="invisible opacity-0 pointer-events-none group-hover/nav:visible group-hover/nav:opacity-100 group-hover/nav:pointer-events-auto absolute left-full top-0 z-60 pl-2 transition-all duration-150">
                 <div className="w-56 rounded-2xl border border-border/80 bg-card p-1.5 shadow-xl space-y-0.5">
+                  {sidebarCollapsed && (
+                    <div className="px-3.5 py-1.5 text-xs font-black uppercase tracking-wider text-muted-foreground border-b border-border/60 mb-1">
+                      {item.label}
+                    </div>
+                  )}
                   {item.children.map((sub) => {
                     const subActive = pathname === sub.href
                     return (
@@ -270,24 +295,51 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           )
         }
 
-        return (
-          <Link key={item.href} href={item.href} className={linkClass}>
+        const linkElement = (
+          <Link
+            href={item.href}
+            className={cn(
+              linkClass,
+              sidebarCollapsed && 'relative justify-center px-2',
+            )}
+          >
             <span className="flex items-center gap-3">
               <Icon className="size-4.5 shrink-0" />
-              <span>{item.label}</span>
+              {!sidebarCollapsed && <span>{item.label}</span>}
             </span>
-            {item.badge && (
-              <span
-                className={cn(
-                  'rounded-full px-2 py-0.5 text-xs font-bold',
-                  active ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
-                )}
-              >
-                {item.badge}
-              </span>
-            )}
+            {item.badge &&
+              (sidebarCollapsed ? (
+                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-orange-500" />
+              ) : (
+                <span
+                  className={cn(
+                    'rounded-full px-2 py-0.5 text-xs font-bold',
+                    active ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary',
+                  )}
+                >
+                  {item.badge}
+                </span>
+              ))}
           </Link>
         )
+
+        if (sidebarCollapsed) {
+          return (
+            <Tooltip key={item.href}>
+              <TooltipTrigger render={linkElement} />
+              <TooltipContent side="right" sideOffset={10}>
+                <span>{item.label}</span>
+                {item.badge && (
+                  <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                    {item.badge}
+                  </span>
+                )}
+              </TooltipContent>
+            </Tooltip>
+          )
+        }
+
+        return <React.Fragment key={item.href}>{linkElement}</React.Fragment>
       })}
     </nav>
   )
@@ -295,40 +347,126 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   return (
     <div className="flex min-h-screen bg-muted/30">
       {/* Sidebar Desktop */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r border-border/80 bg-card">
-        <div className="flex h-16 items-center justify-between border-b border-border/60 px-5">
-          <Logo size="sm" href={PATH.DASHBOARD} />
+      <TooltipProvider delay={150}>
+      <aside
+        className={cn(
+          'hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r border-border/80 bg-card transition-all duration-200',
+          sidebarCollapsed ? 'lg:w-20' : 'lg:w-64',
+        )}
+      >
+        <div
+          className={cn(
+            'flex h-16 items-center border-b border-border/60',
+            sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4',
+          )}
+        >
+          {!sidebarCollapsed && <Logo size="sm" href={PATH.DASHBOARD} />}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed((prev) => !prev)}
+                  aria-label={
+                    sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'
+                  }
+                  className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
+                />
+              }
+            >
+              {sidebarCollapsed ? (
+                <PanelLeftOpen className="size-4.5" />
+              ) : (
+                <PanelLeftClose className="size-4.5" />
+              )}
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10}>
+              {sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {renderNavLinks(false)}
 
         <div className="border-t border-border/60 p-3 space-y-1">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          >
-            <ExternalLink className="size-4 shrink-0" />
-            <span>Xem website</span>
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={logoutMutation.isPending}
-            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
-          >
-            {logoutMutation.isPending ? (
-              <Loader2 className="size-4 shrink-0 animate-spin" />
-            ) : (
-              <LogOut className="size-4 shrink-0" />
-            )}
-            <span>{logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
-          </button>
+          {sidebarCollapsed ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    href="/"
+                    target="_blank"
+                    className="flex items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  />
+                }
+              >
+                <ExternalLink className="size-4 shrink-0" />
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10}>
+                Xem website
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <Link
+              href="/"
+              target="_blank"
+              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            >
+              <ExternalLink className="size-4 shrink-0" />
+              <span>Xem website</span>
+            </Link>
+          )}
+
+          {sidebarCollapsed ? (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={logoutMutation.isPending}
+                    className="flex w-full items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
+                  />
+                }
+              >
+                {logoutMutation.isPending ? (
+                  <Loader2 className="size-4 shrink-0 animate-spin" />
+                ) : (
+                  <LogOut className="size-4 shrink-0" />
+                )}
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10}>
+                {logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              {logoutMutation.isPending ? (
+                <Loader2 className="size-4 shrink-0 animate-spin" />
+              ) : (
+                <LogOut className="size-4 shrink-0" />
+              )}
+              <span>
+                {logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}
+              </span>
+            </button>
+          )}
         </div>
       </aside>
+      </TooltipProvider>
 
       {/* Main Column */}
-      <div className="flex flex-1 flex-col lg:pl-64 min-w-0">
+      <div
+        className={cn(
+          'flex flex-1 flex-col min-w-0 transition-all duration-200',
+          sidebarCollapsed ? 'lg:pl-20' : 'lg:pl-64',
+        )}
+      >
         {/* Topbar */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-border/80 bg-card/90 backdrop-blur-md px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 flex-1 min-w-0">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  BarChart3,
   Clock,
   ExternalLink,
   Eye,
@@ -18,14 +19,45 @@ import {
   Package,
   Phone,
   Plus,
+  TrendingUp,
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+} from "recharts";
 
+import analyticsApis from "@/apis/analytics.api";
 import bannerApis from "@/apis/banner.api";
 import { postCategoryApis, productCategoryApis } from "@/apis/category.api";
 import contactApis from "@/apis/contact.api";
 import postApis from "@/apis/post.api";
 import productApis from "@/apis/product.api";
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 import PATH from "@/constants/path";
+
+const trafficChartConfig = {
+  views: {
+    label: "Lượt xem",
+    color: "var(--primary)",
+  },
+} satisfies ChartConfig;
+
+const contentChartConfig = {
+  count: {
+    label: "Số lượng",
+    color: "var(--chart-2)",
+  },
+} satisfies ChartConfig;
 
 const PRODUCT_LABELS: Record<string, string> = {
   "ke-selective": "Kệ Selective",
@@ -91,6 +123,12 @@ export default function DashboardOverview() {
     refetchInterval: 30 * 1000,
   });
 
+  const { data: analyticsData } = useQuery({
+    queryKey: ["overview-analytics"],
+    queryFn: () => analyticsApis.getSummary({ days: 7 }),
+    refetchInterval: 30 * 1000,
+  });
+
   const products = productsData?.payload?.data ?? [];
   const posts = postsData?.payload?.data ?? [];
   const prodCats = prodCatsData?.payload?.data ?? [];
@@ -98,6 +136,15 @@ export default function DashboardOverview() {
   const banners = bannersData?.payload?.data ?? [];
   const contacts = contactsData?.payload?.data ?? [];
   const unreadContacts = contactsData?.payload?.unreadCount ?? 0;
+  const dailyViews = analyticsData?.payload?.dailyViews ?? [];
+  const total7DayViews = analyticsData?.payload?.totalViews ?? 0;
+
+  const contentChartData = [
+    { name: "Sản phẩm", count: products.length },
+    { name: "Bài viết", count: posts.length },
+    { name: "Liên hệ", count: contacts.length },
+    { name: "Banner", count: banners.length },
+  ];
 
   const activeProducts = products.filter((p) => p.isActive).length;
   const homeProducts = products.filter((p) => p.showOnHome).length;
@@ -332,6 +379,135 @@ export default function DashboardOverview() {
           </div>
         )}
       </section>
+
+      {/* Biểu đồ shadcn/ui: Lượt truy cập 7 ngày & Tổng quan dữ liệu */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* AreaChart: Lượt truy cập 7 ngày qua */}
+        <section className="lg:col-span-7 rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <TrendingUp className="size-4.5" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-black uppercase text-foreground">
+                  Lượt truy cập 7 ngày qua
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Tổng cộng {total7DayViews.toLocaleString("vi-VN")} lượt xem trong 7 ngày gần nhất
+                </p>
+              </div>
+            </div>
+            <Link
+              href={PATH.DASHBOARD_ANALYTICS}
+              className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline shrink-0"
+            >
+              <span>Chi tiết</span>
+              <ArrowUpRight className="size-3.5" />
+            </Link>
+          </div>
+
+          <ChartContainer
+            config={trafficChartConfig}
+            className="h-[230px] w-full"
+          >
+            <AreaChart
+              data={dailyViews}
+              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient id="fillViews" x1="0" y1="0" x2="0" y2="1">
+                  <stop
+                    offset="5%"
+                    stopColor="var(--color-views)"
+                    stopOpacity={0.35}
+                  />
+                  <stop
+                    offset="95%"
+                    stopColor="var(--color-views)"
+                    stopOpacity={0.02}
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <YAxis
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <ChartTooltip
+                cursor={false}
+                content={<ChartTooltipContent indicator="line" />}
+              />
+              <Area
+                dataKey="views"
+                type="monotone"
+                fill="url(#fillViews)"
+                stroke="var(--color-views)"
+                strokeWidth={2.5}
+              />
+            </AreaChart>
+          </ChartContainer>
+        </section>
+
+        {/* BarChart: Tổng quan nội dung hệ thống */}
+        <section className="lg:col-span-5 rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400">
+              <BarChart3 className="size-4.5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-black uppercase text-foreground">
+                Phân bổ dữ liệu hệ thống
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Sản phẩm, bài viết, yêu cầu liên hệ và banner
+              </p>
+            </div>
+          </div>
+
+          <ChartContainer
+            config={contentChartConfig}
+            className="h-[230px] w-full"
+          >
+            <BarChart
+              data={contentChartData}
+              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+            >
+              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <XAxis
+                dataKey="name"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <YAxis
+                allowDecimals={false}
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+              />
+              <ChartTooltip
+                cursor={{ fill: "var(--muted)", opacity: 0.4 }}
+                content={<ChartTooltipContent />}
+              />
+              <Bar
+                dataKey="count"
+                fill="var(--color-count)"
+                radius={[8, 8, 0, 0]}
+                maxBarSize={44}
+              />
+            </BarChart>
+          </ChartContainer>
+        </section>
+      </div>
 
       {/* 2 Cột: Sản phẩm mới nhất & Bài viết mới nhất */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

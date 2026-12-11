@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import ImageExtension from "@tiptap/extension-image";
+import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import StarterKit from "@tiptap/starter-kit";
@@ -17,6 +18,7 @@ import {
   Heading3,
   ImagePlus,
   Italic,
+  Link2,
   List,
   ListOrdered,
   Loader2,
@@ -27,9 +29,16 @@ import {
   Redo,
   Strikethrough,
   Undo,
+  Unlink,
 } from "lucide-react";
 
 import mediaApis from "@/apis/media.api";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +50,38 @@ type RichTextEditorProps = {
 };
 
 const CONTENT_STYLES =
-  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60";
+  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2";
+
+function ToolbarBtn({
+  onClick,
+  active,
+  disabled,
+  title,
+  children,
+}: {
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      className={cn(
+        "inline-flex size-8 items-center justify-center rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-40",
+        active
+          ? "bg-primary text-primary-foreground"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
 
 export default function RichTextEditor({
   value,
@@ -52,16 +92,27 @@ export default function RichTextEditor({
   const [uploadingImage, setUploadingImage] = React.useState(false);
   const [isPreview, setIsPreview] = React.useState(false);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
+  const [linkDialogOpen, setLinkDialogOpen] = React.useState(false);
+  const [linkUrl, setLinkUrl] = React.useState("");
+  const [linkOpenInNewTab, setLinkOpenInNewTab] = React.useState(true);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
+        link: false,
       }),
       ImageExtension.configure({
         HTMLAttributes: {
           class: "rounded-xl max-w-full h-auto my-4 border border-border/60",
+        },
+      }),
+      LinkExtension.configure({
+        openOnClick: false,
+        autolink: true,
+        HTMLAttributes: {
+          class: "text-primary underline underline-offset-2",
         },
       }),
       Placeholder.configure({
@@ -104,6 +155,43 @@ export default function RichTextEditor({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullscreen]);
 
+  const handleOpenLinkDialog = () => {
+    if (!editor) return;
+    const attrs = editor.getAttributes("link");
+    setLinkUrl((attrs.href as string) || "");
+    setLinkOpenInNewTab(attrs.target ? attrs.target === "_blank" : true);
+    setLinkDialogOpen(true);
+  };
+
+  const handleSaveLink = () => {
+    if (!editor) return;
+    const trimmed = linkUrl.trim();
+    if (!trimmed) {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      setLinkDialogOpen(false);
+      return;
+    }
+    const normalizedUrl =
+      /^https?:\/\//i.test(trimmed) ||
+      trimmed.startsWith("/") ||
+      trimmed.startsWith("mailto:") ||
+      trimmed.startsWith("tel:")
+        ? trimmed
+        : `https://${trimmed}`;
+
+    editor
+      .chain()
+      .focus()
+      .extendMarkRange("link")
+      .setLink({
+        href: normalizedUrl,
+        target: linkOpenInNewTab ? "_blank" : null,
+        rel: linkOpenInNewTab ? "noopener noreferrer" : null,
+      })
+      .run();
+    setLinkDialogOpen(false);
+  };
+
   const handleInsertImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -123,35 +211,6 @@ export default function RichTextEditor({
       setUploadingImage(false);
     }
   };
-
-  const ToolbarBtn = ({
-    onClick,
-    active,
-    disabled,
-    title,
-    children,
-  }: {
-    onClick: () => void;
-    active?: boolean;
-    disabled?: boolean;
-    title: string;
-    children: React.ReactNode;
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      className={cn(
-        "inline-flex size-8 items-center justify-center rounded-lg text-sm transition-colors cursor-pointer disabled:opacity-40",
-        active
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div
@@ -281,6 +340,24 @@ export default function RichTextEditor({
           <div className="mx-1 h-5 w-px bg-border" />
 
           <ToolbarBtn
+            title="Chèn / sửa liên kết"
+            active={editor?.isActive("link")}
+            disabled={isPreview}
+            onClick={handleOpenLinkDialog}
+          >
+            <Link2 className="size-4" />
+          </ToolbarBtn>
+          {editor?.isActive("link") && (
+            <ToolbarBtn
+              title="Gỡ liên kết"
+              disabled={isPreview}
+              onClick={() => editor?.chain().focus().unsetLink().run()}
+            >
+              <Unlink className="size-4" />
+            </ToolbarBtn>
+          )}
+
+          <ToolbarBtn
             title="Chèn ảnh vào nội dung"
             disabled={isPreview || uploadingImage}
             onClick={() => fileInputRef.current?.click()}
@@ -380,6 +457,65 @@ export default function RichTextEditor({
           />
         )}
       </div>
+
+      {/* Dialog chèn / sửa liên kết */}
+      <Dialog open={linkDialogOpen} onOpenChange={setLinkDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-base font-black uppercase">
+              Chèn liên kết
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-1">
+            <div>
+              <label className="block text-sm font-semibold text-foreground mb-1.5">
+                Đường dẫn (URL)
+              </label>
+              <input
+                type="text"
+                autoFocus
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleSaveLink();
+                  }
+                }}
+                placeholder="https://giakekimphu.com/san-pham/..."
+                className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            <label className="flex items-center gap-2 text-sm text-foreground cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={linkOpenInNewTab}
+                onChange={(e) => setLinkOpenInNewTab(e.target.checked)}
+                className="size-4 accent-primary rounded cursor-pointer"
+              />
+              <span>Mở liên kết trong tab mới</span>
+            </label>
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setLinkDialogOpen(false)}
+                className="rounded-xl border border-border/80 bg-card px-4 py-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveLink}
+                className="rounded-xl bg-primary px-5 py-2 text-sm font-bold text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors cursor-pointer"
+              >
+                Áp dụng
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
