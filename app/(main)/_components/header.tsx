@@ -1,121 +1,104 @@
-"use client";
+'use client'
 
-import {
-  ArrowRight,
-  ChevronDown,
-  MapPin,
-  Menu,
-  PhoneCall,
-  Sparkles,
-  X,
-} from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { type Locale, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import * as React from "react";
+import { ArrowRight, ChevronDown, MapPin, Menu, PhoneCall, Sparkles, X } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { type Locale, useLocale, useTranslations } from 'next-intl'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import * as React from 'react'
 
-import { productCategoryApis } from "@/apis/category.api";
+import { productCategoryApis } from '@/apis/category.api'
 
-import LocaleSwitcher from "@/components/locale-switcher";
-import Logo from "@/components/logo";
-import ModeToggle from "@/components/mode-toggle";
-import HeaderSearch from "./header-search";
-import { Button } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { FacebookIcon, TikTokIcon, YouTubeIcon } from "@/constants/icon";
-import SHOP_INFO from "@/constants/info";
-import PATH from "@/constants/path";
-import { cn } from "@/lib/utils";
+import LocaleSwitcher from '@/components/locale-switcher'
+import Logo from '@/components/logo'
+import ModeToggle from '@/components/mode-toggle'
+import HeaderSearch from './header-search'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { FacebookIcon, TikTokIcon, YouTubeIcon } from '@/constants/icon'
+import SHOP_INFO from '@/constants/info'
+import PATH from '@/constants/path'
+import { cn } from '@/lib/utils'
 
 type MainHeaderProps = {
-  changeLocaleAction: (locale: Locale) => Promise<void>;
-};
+  changeLocaleAction: (locale: Locale) => Promise<void>
+}
 
 export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
-  const t = useTranslations("Header");
-  const locale = useLocale();
-  const pathname = usePathname();
-  const [mounted, setMounted] = React.useState(false);
-  const [isScrolled, setIsScrolled] = React.useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
-  // Hiển thị thanh promo mỗi khi reload lại trang, tắt khi click nút X
-  const [showPromo, setShowPromo] = React.useState(true);
+  const t = useTranslations('Header')
+  const locale = useLocale()
+  const pathname = usePathname()
+  const [mounted, setMounted] = React.useState(false)
+  const [isScrolled, setIsScrolled] = React.useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  // Ẩn thanh promo mặc định (vẫn giữ nguyên mã nguồn & trang landing)
+  const [showPromo, setShowPromo] = React.useState(false)
 
   React.useEffect(() => {
-    setMounted(true);
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true)
+  }, [])
 
   const { data: categoriesData } = useQuery({
-    queryKey: ["public-product-categories", locale],
-    queryFn: () =>
-      productCategoryApis.list({ isActive: true, languageId: locale }),
+    queryKey: ['public-product-categories', locale],
+    queryFn: () => productCategoryApis.list({ isActive: true, languageId: locale }),
     staleTime: 60 * 1000,
-  });
+  })
 
-  const productCategories = (
-    mounted ? (categoriesData?.payload?.data ?? []) : []
-  ).map((cat) => {
-    const tr = cat.translations[0];
+  const productCategories = (mounted ? (categoriesData?.payload?.data ?? []) : []).map((cat) => {
+    const tr = cat.translations[0]
     return {
       title: tr?.name || cat.slug,
-      desc: tr?.description || "",
+      desc: tr?.description || '',
       href: `${PATH.PRODUCT}?categoryId=${cat.id}`,
-    };
-  });
+    }
+  })
 
   const navItems = [
     {
-      title: t("nav.home"),
+      title: t('nav.home'),
       href: PATH.HOME,
     },
     {
-      title: t("nav.introduce"),
+      title: t('nav.introduce'),
       href: PATH.INTRODUCE,
     },
     {
-      title: t("nav.solution"),
+      title: t('nav.solution'),
       href: PATH.SOLUTION,
     },
     {
-      title: t("nav.product"),
+      title: t('nav.product'),
       href: PATH.PRODUCT,
       children: productCategories,
     },
     {
-      title: t("nav.articles"),
+      title: t('nav.articles'),
       href: PATH.ARTICLES,
     },
     {
-      title: t("nav.contact"),
+      title: t('nav.contact'),
       href: PATH.CONTACT,
     },
-  ];
+  ]
 
   const handleDismissPromo = () => {
-    setShowPromo(false);
-  };
+    setShowPromo(false)
+  }
 
   // Lắng nghe scroll để tạo hiệu ứng viền border/shadow sắc nét hơn
   React.useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+      setIsScrolled(window.scrollY > 10)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
 
   const isLinkActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    return pathname.startsWith(href);
-  };
+    if (href === '/') return pathname === '/'
+    return pathname.startsWith(href)
+  }
 
   return (
     <>
@@ -128,10 +111,10 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
             <div className="flex flex-1 items-center justify-center gap-2 text-center overflow-hidden">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 border border-amber-300/40 px-2.5 py-0.5 text-sm font-bold tracking-wide uppercase shrink-0 text-amber-200">
                 <Sparkles className="size-3.5 text-amber-300" />
-                {t("promoBadge")}
+                {t('promoBadge')}
               </span>
               <span className="truncate">
-                {t.rich("promoText", {
+                {t.rich('promoText', {
                   discount: (chunks) => <strong>{chunks}</strong>,
                   gift: (chunks) => <strong>{chunks}</strong>,
                 })}
@@ -142,7 +125,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                 rel="noopener noreferrer"
                 className="hidden md:inline-flex items-center gap-1 font-bold text-amber-300 underline underline-offset-4 hover:text-white transition-colors shrink-0 ml-1.5"
               >
-                <span>{t("promoCta")}</span>
+                <span>{t('promoCta')}</span>
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -152,8 +135,8 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
               type="button"
               onClick={handleDismissPromo}
               className="flex size-7 items-center justify-center rounded-lg bg-black/20 hover:bg-black/40 text-white transition-colors cursor-pointer shrink-0"
-              aria-label={t("dismissPromo")}
-              title={t("dismissPromoTitle")}
+              aria-label={t('dismissPromo')}
+              title={t('dismissPromoTitle')}
             >
               <X className="size-4" />
             </button>
@@ -174,7 +157,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                 href={`tel:${SHOP_INFO.HOTLINE.NUMBER}`}
                 className="font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 transition-colors"
               >
-                {t("hotlineLabel")} {SHOP_INFO.HOTLINE.TEXT}
+                {t('hotlineLabel')} {SHOP_INFO.HOTLINE.TEXT}
               </a>
             </div>
           </div>
@@ -182,7 +165,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
           {/* Bên phải: Kết nối mạng xã hội TikTok, Facebook, YouTube */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <span className="hidden sm:inline-block text-sm font-medium text-muted-foreground">
-              {t("connectLabel")}
+              {t('connectLabel')}
             </span>
 
             {/* Facebook */}
@@ -190,9 +173,9 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
               href={SHOP_INFO.FACEBOOK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("facebookAria")}
+              aria-label={t('facebookAria')}
               className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#1877F2]/40 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"
-              title={t("facebookTitle")}
+              title={t('facebookTitle')}
             >
               <FacebookIcon className="size-4" />
             </a>
@@ -202,9 +185,9 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
               href={SHOP_INFO.TIKTOK_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("tiktokAria")}
+              aria-label={t('tiktokAria')}
               className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground"
-              title={t("tiktokTitle")}
+              title={t('tiktokTitle')}
             >
               <TikTokIcon className="size-4" />
             </a>
@@ -214,9 +197,9 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
               href={SHOP_INFO.YOUTUBE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={t("youtubeAria")}
+              aria-label={t('youtubeAria')}
               className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#FF0000]/40 hover:bg-[#FF0000]/10 hover:text-[#FF0000]"
-              title={t("youtubeTitle")}
+              title={t('youtubeTitle')}
             >
               <YouTubeIcon className="size-4" />
             </a>
@@ -229,11 +212,11 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
       {/* ========================================================================= */}
       <header
         className={cn(
-          "sticky top-0 z-50 w-full transition-all duration-300",
+          'sticky top-0 z-50 w-full transition-all duration-300',
           // Màu background của shadcn kết hợp blur theo yêu cầu
-          "bg-background/90 backdrop-blur-md supports-backdrop-filter:bg-background/75",
-          "border-b",
-          isScrolled ? "shadow-xs border-border" : "border-border/60",
+          'bg-background/90 backdrop-blur-md supports-backdrop-filter:bg-background/75',
+          'border-b',
+          isScrolled ? 'shadow-xs border-border' : 'border-border/60',
         )}
       >
         {/* ========================================================================= */}
@@ -250,10 +233,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
           {/* ========================================================= */}
           {/* PHẦN 2: MENU ĐIỀU HƯỚNG CHÍNH (DESKTOP - RENDER TỪ PATH CONSTANT) */}
           {/* ========================================================= */}
-          <nav
-            className="hidden items-center gap-1 xl:gap-2 lg:flex"
-            aria-label={t("mainNavAria")}
-          >
+          <nav className="hidden items-center gap-1 xl:gap-2 lg:flex" aria-label={t('mainNavAria')}>
             {navItems.map((item) => {
               if (item.children) {
                 return (
@@ -261,10 +241,10 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                     <Link
                       href={item.href}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-md px-3.5 py-2 text-[15px] uppercase font-medium transition-all duration-200",
+                        'inline-flex items-center gap-1 rounded-md px-3.5 py-2 text-[15px] uppercase font-medium transition-all duration-200',
                         isLinkActive(item.href)
-                          ? "bg-accent/80 font-bold text-primary"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                          ? 'bg-accent/80 font-bold text-primary'
+                          : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                       )}
                     >
                       <span>{item.title}</span>
@@ -275,7 +255,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                     <div className="invisible absolute left-0 top-full z-50 w-80 pt-2 opacity-0 translate-y-1 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0">
                       <div className="rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-lg ring-1 ring-black/5">
                         <div className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                          {t("productCategoriesTitle")}
+                          {t('productCategoriesTitle')}
                         </div>
                         <div className="my-1 h-px bg-border" />
                         <div className="flex flex-col gap-1">
@@ -285,12 +265,8 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                               href={sub.href}
                               className="flex flex-col gap-0.5 rounded-lg px-3 py-2.5 transition-colors hover:bg-accent"
                             >
-                              <span className="text-sm font-semibold text-foreground">
-                                {sub.title}
-                              </span>
-                              <span className="text-xs text-muted-foreground line-clamp-1">
-                                {sub.desc}
-                              </span>
+                              <span className="text-sm font-semibold text-foreground">{sub.title}</span>
+                              <span className="text-xs text-muted-foreground line-clamp-1">{sub.desc}</span>
                             </Link>
                           ))}
                         </div>
@@ -299,13 +275,13 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                           href={item.href}
                           className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-primary/10"
                         >
-                          <span>{t("viewAllProducts")}</span>
+                          <span>{t('viewAllProducts')}</span>
                           <ArrowRight className="size-4" />
                         </Link>
                       </div>
                     </div>
                   </div>
-                );
+                )
               }
 
               return (
@@ -313,15 +289,15 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "rounded-md px-3.5 py-2 text-[15px] uppercase font-medium transition-all duration-200",
+                    'rounded-md px-3.5 py-2 text-[15px] uppercase font-medium transition-all duration-200',
                     isLinkActive(item.href)
-                      ? "bg-accent/80 font-bold text-primary"
-                      : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+                      ? 'bg-accent/80 font-bold text-primary'
+                      : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground',
                   )}
                 >
                   {item.title}
                 </Link>
-              );
+              )
             })}
           </nav>
 
@@ -346,7 +322,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                     variant="ghost"
                     size="icon"
                     className="lg:hidden size-9 text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer"
-                    aria-label={t("openMobileMenu")}
+                    aria-label={t('openMobileMenu')}
                   />
                 }
               >
@@ -371,10 +347,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                     <div className="flex items-start gap-2">
                       <MapPin className="size-4 text-primary shrink-0 mt-0.5" />
                       <span>
-                        <strong className="text-foreground">
-                          {t("addressLabel")}
-                        </strong>{" "}
-                        {SHOP_INFO.ADDRESS}
+                        <strong className="text-foreground">{t('addressLabel')}</strong> {SHOP_INFO.ADDRESS}
                       </span>
                     </div>
                   </div>
@@ -388,10 +361,10 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                             <Link
                               href={item.href}
                               className={cn(
-                                "flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors",
+                                'flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
                                 isLinkActive(item.href)
-                                  ? "bg-primary/10 text-primary font-bold"
-                                  : "text-foreground hover:bg-muted",
+                                  ? 'bg-primary/10 text-primary font-bold'
+                                  : 'text-foreground hover:bg-muted',
                               )}
                             />
                           }
@@ -423,21 +396,15 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                   {/* Chuyển đổi giao diện Sáng / Tối trong mobile drawer */}
                   <div className="mt-6 flex items-center justify-between rounded-lg border border-border/80 bg-muted/40 p-3.5">
                     <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-foreground">
-                        {t("themeTitle")}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {t("themeDesc")}
-                      </span>
+                      <span className="text-sm font-semibold text-foreground">{t('themeTitle')}</span>
+                      <span className="text-sm text-muted-foreground">{t('themeDesc')}</span>
                     </div>
                     <ModeToggle />
                   </div>
 
                   {/* Mạng xã hội trong mobile drawer */}
                   <div className="mt-4 rounded-lg border border-border/80 bg-muted/40 p-3.5">
-                    <div className="text-sm font-semibold text-muted-foreground mb-2.5">
-                      {t("officialSocialTitle")}
-                    </div>
+                    <div className="text-sm font-semibold text-muted-foreground mb-2.5">{t('officialSocialTitle')}</div>
                     <div className="flex flex-wrap items-center gap-2.5">
                       <a
                         href={SHOP_INFO.FACEBOOK_URL}
@@ -478,7 +445,7 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
                   >
                     <PhoneCall className="size-4 text-primary" />
                     <span>
-                      {t("consultationHotline")} {SHOP_INFO.HOTLINE.TEXT}
+                      {t('consultationHotline')} {SHOP_INFO.HOTLINE.TEXT}
                     </span>
                   </a>
                 </div>
@@ -488,5 +455,5 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
         </div>
       </header>
     </>
-  );
+  )
 }
