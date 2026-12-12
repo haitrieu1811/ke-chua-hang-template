@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
-import { Inter as FontSans } from 'next/font/google'
+import { Chivo as FontSans } from 'next/font/google'
 import NextTopLoader from 'nextjs-toploader'
 import { Suspense } from 'react'
 
@@ -11,16 +11,44 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/toast'
 import { cn } from '@/lib/utils'
 import './globals.css'
+import ENV_CONFIG from '@/config'
 
 const fontSans = FontSans({
   subsets: ['latin'],
   weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
 })
 
+const SITE_URL = ENV_CONFIG.NEXT_PUBLIC_BASE_URL
+
 export const metadata: Metadata = {
-  title: 'Kệ Chứa Hàng - Giải Pháp Lưu Trữ Kho Bãi Công Nghiệp',
+  metadataBase: new URL(SITE_URL),
+  title: 'Kệ Kim Phú - Giải Pháp Lưu Trữ Kho Bãi Công Nghiệp',
   description:
     'Chuyên sản xuất và lắp đặt giá kệ kho hàng công nghiệp, kệ Selective, kệ Drive-In, kệ trung tải, sàn Mezzanine đạt chuẩn ISO 9001.',
+  openGraph: {
+    type: 'website',
+    locale: 'vi_VN',
+    siteName: 'Kệ Kim Phú',
+    url: SITE_URL,
+    title: 'Kệ Kim Phú - Giải Pháp Lưu Trữ Kho Bãi Công Nghiệp',
+    description:
+      'Chuyên sản xuất và lắp đặt giá kệ kho hàng công nghiệp, kệ Selective, kệ Drive-In, kệ trung tải, sàn Mezzanine đạt chuẩn ISO 9001.',
+    images: [
+      {
+        url: '/images/logo.png',
+        width: 851,
+        height: 315,
+        alt: 'Kệ Kim Phú - Giải Pháp Lưu Trữ Kho Bãi Công Nghiệp',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Kệ Kim Phú - Giải Pháp Lưu Trữ Kho Bãi Công Nghiệp',
+    description:
+      'Chuyên sản xuất và lắp đặt giá kệ kho hàng công nghiệp, kệ Selective, kệ Drive-In, kệ trung tải, sàn Mezzanine đạt chuẩn ISO 9001.',
+    images: ['/images/logo.png'],
+  },
 }
 
 async function IntlProvider({ children }: { children: React.ReactNode }) {

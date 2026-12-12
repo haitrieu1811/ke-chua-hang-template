@@ -30,7 +30,6 @@ function wrapLines(
     lines.push(current);
   }
 
-  // Nếu còn dư chữ, thêm dấu "..." ở dòng cuối
   const usedWords = lines.join(" ").split(/\s+/).length;
   if (usedWords < words.length && lines.length > 0) {
     let last = lines[lines.length - 1];
@@ -41,6 +40,16 @@ function wrapLines(
   }
 
   return lines;
+}
+
+function loadImage(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
 }
 
 export async function generateThumbnailFromTitle({
@@ -59,22 +68,18 @@ export async function generateThumbnailFromTitle({
     throw new Error("Trình duyệt không hỗ trợ tạo ảnh Canvas");
   }
 
-  // 1. Nền gradient công nghiệp Kệ Kim Phú (navy -> slate đậm)
+  const logoImg = await loadImage("/images/logo.png");
+
+  // 1. Nền gradient đỏ - trắng sáng hiện đại
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  if (type === "product") {
-    bgGrad.addColorStop(0, "#0f172a");
-    bgGrad.addColorStop(0.55, "#1e293b");
-    bgGrad.addColorStop(1, "#0c192c");
-  } else {
-    bgGrad.addColorStop(0, "#111827");
-    bgGrad.addColorStop(0.55, "#1f2937");
-    bgGrad.addColorStop(1, "#1e1b4b");
-  }
+  bgGrad.addColorStop(0, "#ffffff");
+  bgGrad.addColorStop(0.55, "#fef2f2");
+  bgGrad.addColorStop(1, "#fecaca");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // 2. Lưới kỹ thuật mờ
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+  // 2. Lưới kỹ thuật mờ tông đỏ nhạt
+  ctx.strokeStyle = "rgba(185, 28, 28, 0.06)";
   ctx.lineWidth = 1;
   for (let x = 0; x <= width; x += 48) {
     ctx.beginPath();
@@ -89,115 +94,139 @@ export async function generateThumbnailFromTitle({
     ctx.stroke();
   }
 
-  // 3. Điểm nhấn ánh sáng cam góc phải trên
-  const glow = ctx.createRadialGradient(
-    width - 140,
-    90,
-    20,
-    width - 140,
-    90,
-    420,
+  // 3. Điểm nhấn ánh sáng đỏ mềm góc phải dưới & góc trái trên
+  const glowBottomRight = ctx.createRadialGradient(
+    width - 100,
+    height - 80,
+    30,
+    width - 100,
+    height - 80,
+    460,
   );
-  glow.addColorStop(0, "rgba(234, 88, 12, 0.38)");
-  glow.addColorStop(1, "rgba(234, 88, 12, 0)");
-  ctx.fillStyle = glow;
+  glowBottomRight.addColorStop(0, "rgba(220, 38, 38, 0.22)");
+  glowBottomRight.addColorStop(1, "rgba(220, 38, 38, 0)");
+  ctx.fillStyle = glowBottomRight;
   ctx.fillRect(0, 0, width, height);
 
-  // Viền nhấn cam bên trái
-  ctx.fillStyle = "#ea580c";
-  ctx.fillRect(0, 0, 14, height);
+  // Viền nhấn đỏ trên cùng
+  ctx.fillStyle = "#dc2626";
+  ctx.fillRect(0, 0, width, 10);
 
   const paddingX = 96;
   const maxTextWidth = width - paddingX * 2;
   const centerX = width / 2;
 
-  // 4. Chuẩn bị tiêu đề trước để căn giữa theo cả chiều ngang & dọc
+  // 4. Tính toán chiều cao khối trung tâm (Logo -> Badge -> Tiêu đề -> Thanh nhấn)
   const cleanTitle = title.trim();
-  const fontSize = cleanTitle.length > 70 ? 46 : cleanTitle.length > 42 ? 54 : 62;
-  const lineHeight = Math.round(fontSize * 1.25);
+  const fontSize =
+    cleanTitle.length > 70 ? 44 : cleanTitle.length > 42 ? 52 : 60;
+  const lineHeight = Math.round(fontSize * 1.24);
 
   ctx.font = `900 ${fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-  const lines = wrapLines(ctx, cleanTitle, maxTextWidth, 4);
+  const lines = wrapLines(ctx, cleanTitle, maxTextWidth, 3);
 
-  const badgeHeight = 46;
-  const gapBadgeToTitle = 28;
+  const logoH = logoImg ? 64 : 0;
+  const gapLogoToBadge = logoImg ? 22 : 0;
+  const badgeHeight = 42;
+  const gapBadgeToTitle = 24;
   const titleBlockHeight = lines.length * lineHeight;
-  const gapTitleToBar = 24;
-  const barHeight = 7;
+  const gapTitleToBar = 22;
+  const barHeight = 6;
+
   const totalBlockHeight =
-    badgeHeight + gapBadgeToTitle + titleBlockHeight + gapTitleToBar + barHeight;
+    logoH +
+    gapLogoToBadge +
+    badgeHeight +
+    gapBadgeToTitle +
+    titleBlockHeight +
+    gapTitleToBar +
+    barHeight;
 
-  const usableHeight = height - 96; // trừ thanh footer
-  const blockStartY = Math.max(48, Math.round((usableHeight - totalBlockHeight) / 2));
+  const usableHeight = height - 86;
+  let cursorY = Math.max(36, Math.round((usableHeight - totalBlockHeight) / 2));
 
-  // Badge danh mục / loại nội dung (căn giữa)
+  // Logo light mode nằm căn giữa phía trên tên danh mục
+  if (logoImg) {
+    const logoW = Math.round(
+      (logoImg.naturalWidth / logoImg.naturalHeight) * logoH,
+    );
+    ctx.drawImage(
+      logoImg,
+      Math.round(centerX - logoW / 2),
+      cursorY,
+      logoW,
+      logoH,
+    );
+    cursorY += logoH + gapLogoToBadge;
+  }
+
+  // Badge tên danh mục (căn giữa)
   const badgeText = (
     badge?.trim() ||
     (type === "product" ? "SẢN PHẨM KỆ KIM PHÚ" : "CẨM NANG KHO VẬN")
   ).toUpperCase();
 
-  ctx.font = "700 22px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.font = "800 20px system-ui, -apple-system, 'Segoe UI', sans-serif";
   const badgeWidth = ctx.measureText(badgeText).width + 44;
   const badgeX = Math.round(centerX - badgeWidth / 2);
-  const badgeY = blockStartY;
 
-  ctx.fillStyle = "rgba(234, 88, 12, 0.2)";
-  ctx.strokeStyle = "rgba(251, 146, 60, 0.65)";
+  ctx.fillStyle = "rgba(220, 38, 38, 0.1)";
+  ctx.strokeStyle = "rgba(220, 38, 38, 0.45)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, 23);
+  ctx.roundRect(badgeX, cursorY, badgeWidth, badgeHeight, 21);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "#fdba74";
+  ctx.fillStyle = "#b91c1c";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(badgeText, centerX, badgeY + badgeHeight / 2 + 1);
+  ctx.fillText(badgeText, centerX, cursorY + badgeHeight / 2 + 1);
+  cursorY += badgeHeight + gapBadgeToTitle;
 
-  // 5. Tiêu đề chính (căn giữa)
+  // 5. Tiêu đề chính (căn giữa, chữ đậm nổi bật trên nền sáng)
   ctx.font = `900 ${fontSize}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#18181b";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
 
-  const startY = badgeY + badgeHeight + gapBadgeToTitle;
   lines.forEach((line, idx) => {
-    ctx.fillText(line, centerX, startY + idx * lineHeight);
+    ctx.fillText(line, centerX, cursorY + idx * lineHeight);
   });
+  cursorY += titleBlockHeight + gapTitleToBar;
 
-  // Thanh gạch chân cam dưới tiêu đề (căn giữa)
-  const barY = startY + titleBlockHeight + gapTitleToBar;
+  // Thanh gạch nhấn đỏ căn giữa
   const barWidth = 120;
-  ctx.fillStyle = "#ea580c";
+  ctx.fillStyle = "#dc2626";
   ctx.beginPath();
-  ctx.roundRect(Math.round(centerX - barWidth / 2), barY, barWidth, barHeight, 4);
+  ctx.roundRect(
+    Math.round(centerX - barWidth / 2),
+    cursorY,
+    barWidth,
+    barHeight,
+    3,
+  );
   ctx.fill();
 
-  // Reset textAlign về left cho footer
+  // 6. Chân ảnh (Website + Hotline)
   ctx.textAlign = "left";
-
-  // 6. Chân ảnh (Thương hiệu + Hotline)
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.strokeStyle = "rgba(185, 28, 28, 0.16)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(paddingX, height - 96);
-  ctx.lineTo(width - paddingX, height - 96);
+  ctx.moveTo(paddingX, height - 76);
+  ctx.lineTo(width - paddingX, height - 76);
   ctx.stroke();
 
-  ctx.font = "800 24px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.fillStyle = "#52525b";
   ctx.textBaseline = "middle";
-  ctx.fillText("KỆ KIM PHÚ", paddingX, height - 50);
-
-  ctx.font = "500 20px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("·  giakekimphu.com", paddingX + 160, height - 50);
+  ctx.fillText("giakekimphu.com", paddingX, height - 38);
 
   const hotlineText = `Hotline: ${SHOP_INFO.HOTLINE.TEXT}`;
-  ctx.font = "700 22px system-ui, -apple-system, 'Segoe UI', sans-serif";
-  ctx.fillStyle = "#fb923c";
+  ctx.font = "800 22px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  ctx.fillStyle = "#b91c1c";
   const hotlineWidth = ctx.measureText(hotlineText).width;
-  ctx.fillText(hotlineText, width - paddingX - hotlineWidth, height - 50);
+  ctx.fillText(hotlineText, width - paddingX - hotlineWidth, height - 38);
 
   // Xuất ra File PNG
   const blob = await new Promise<Blob>((resolve, reject) => {

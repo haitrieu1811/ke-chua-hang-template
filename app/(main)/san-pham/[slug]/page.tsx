@@ -65,9 +65,33 @@ export async function generateMetadata({
     const tr =
       prod.translations.find((t) => t.languageId === "vi") ||
       prod.translations[0];
+    const title = tr?.name || "Sản phẩm";
+    const plainDesc = (tr?.seoDescription || tr?.description || "")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 160);
+    const ogImages = prod.thumbnail
+      ? [{ url: prod.thumbnail, width: 1200, height: 630, alt: title }]
+      : undefined;
+
     return {
-      title: `${tr?.name || "Sản phẩm"} | Kệ Kim Phú`,
-      description: tr?.seoDescription || undefined,
+      title: `${title} | Kệ Kim Phú`,
+      description: plainDesc || title,
+      openGraph: {
+        type: "website",
+        siteName: "Kệ Kim Phú",
+        url: `/san-pham/${prod.slug || slug}`,
+        title: `${title} | Kệ Kim Phú`,
+        description: plainDesc || title,
+        images: ogImages,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${title} | Kệ Kim Phú`,
+        description: plainDesc || title,
+        images: prod.thumbnail ? [prod.thumbnail] : undefined,
+      },
     };
   } catch {
     return { title: "Không tìm thấy sản phẩm | Kệ Kim Phú" };

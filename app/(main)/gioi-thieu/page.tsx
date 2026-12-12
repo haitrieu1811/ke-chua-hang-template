@@ -32,6 +32,14 @@ export const metadata: Metadata = {
   title: "Giới Thiệu Về Kim Phú | Chuyên Cung Cấp Kệ Sắt Kho Hàng Công Nghiệp",
   description:
     "Kim Phú chuyên cung cấp các dòng kệ Selective, kệ trung tải và kệ V lỗ, đáp ứng nhu cầu lưu trữ hàng hóa tại kho xưởng, nhà máy, cửa hàng và doanh nghiệp.",
+  openGraph: {
+    type: "website",
+    siteName: "Kệ Kim Phú",
+    url: "/gioi-thieu",
+    title: "Giới Thiệu Về Kim Phú | Chuyên Cung Cấp Kệ Sắt Kho Hàng Công Nghiệp",
+    description:
+      "Kim Phú chuyên cung cấp các dòng kệ Selective, kệ trung tải và kệ V lỗ, đáp ứng nhu cầu lưu trữ hàng hóa tại kho xưởng, nhà máy, cửa hàng và doanh nghiệp.",
+  },
 };
 
 export default async function AboutPage() {

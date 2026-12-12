@@ -9,6 +9,14 @@ export const metadata: Metadata = {
   title: "Giải Pháp Kệ Sắt Tối Ưu Không Gian Lưu Trữ | Kệ Kim Phú",
   description:
     "Từ kho hàng, nhà xưởng đến cửa hàng kinh doanh, Kim Phú cung cấp đa dạng kệ Selective, kệ trung tải và kệ V lỗ. Hỗ trợ tư vấn quy cách và báo giá theo nhu cầu thực tế.",
+  openGraph: {
+    type: "website",
+    siteName: "Kệ Kim Phú",
+    url: "/giai-phap",
+    title: "Giải Pháp Kệ Sắt Tối Ưu Không Gian Lưu Trữ | Kệ Kim Phú",
+    description:
+      "Từ kho hàng, nhà xưởng đến cửa hàng kinh doanh, Kim Phú cung cấp đa dạng kệ Selective, kệ trung tải và kệ V lỗ. Hỗ trợ tư vấn quy cách và báo giá theo nhu cầu thực tế.",
+  },
 };
 
 export default async function SolutionsPage() {

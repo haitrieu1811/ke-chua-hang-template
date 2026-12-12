@@ -13,6 +13,14 @@ export const metadata: Metadata = {
   title: "Hệ Thống Giá Kệ Chứa Hàng Nhà Kho Chuyên Dụng | Kệ Kim Phú",
   description:
     "Kim Phú cung cấp đa dạng kệ Selective, kệ trung tải và kệ V lỗ. Giải pháp tối ưu hóa không gian kho bãi từ kệ tải trọng 300 - 4000 kg/pallet.",
+  openGraph: {
+    type: "website",
+    siteName: "Kệ Kim Phú",
+    url: "/san-pham",
+    title: "Hệ Thống Giá Kệ Chứa Hàng Nhà Kho Chuyên Dụng | Kệ Kim Phú",
+    description:
+      "Kim Phú cung cấp đa dạng kệ Selective, kệ trung tải và kệ V lỗ. Giải pháp tối ưu hóa không gian kho bãi từ kệ tải trọng 300 - 4000 kg/pallet.",
+  },
 };
 
 async function ProductsServerSection() {

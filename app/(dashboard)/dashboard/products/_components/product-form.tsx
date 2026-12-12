@@ -29,6 +29,7 @@ import ProductImageDialog from "@/components/product-image-dialog";
 import FilterTabs from "@/components/filter-tabs";
 import ItemAnalyticsPanel from "@/components/item-analytics-panel";
 import NumberInput from "@/components/number-input";
+import QuickCreateCategoryDialog from "@/components/quick-create-category-dialog";
 import RichTextEditor from "@/components/rich-text-editor";
 import SeoScorePanel from "@/components/seo-score-panel";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -844,7 +845,13 @@ export default function ProductForm({ productId }: { productId?: number }) {
                 name="categoryId"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel>Danh mục sản phẩm</FieldLabel>
+                    <div className="flex items-center justify-between gap-2">
+                      <FieldLabel>Danh mục sản phẩm</FieldLabel>
+                      <QuickCreateCategoryDialog
+                        type="product"
+                        onCreated={(id) => field.onChange(String(id))}
+                      />
+                    </div>
                     <Select
                       value={field.value}
                       onValueChange={(val) => field.onChange(val ?? "none")}

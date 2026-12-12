@@ -17,6 +17,14 @@ export const metadata: Metadata = {
   title: "Liên Hệ Tư Vấn & Báo Giá | Kệ Kim Phú",
   description:
     "Kim Phú sẵn sàng hỗ trợ quý khách tìm hiểu sản phẩm, lựa chọn quy cách phù hợp và cung cấp thông tin báo giá kệ sắt theo nhu cầu sử dụng.",
+  openGraph: {
+    type: "website",
+    siteName: "Kệ Kim Phú",
+    url: "/lien-he",
+    title: "Liên Hệ Tư Vấn & Báo Giá | Kệ Kim Phú",
+    description:
+      "Kim Phú sẵn sàng hỗ trợ quý khách tìm hiểu sản phẩm, lựa chọn quy cách phù hợp và cung cấp thông tin báo giá kệ sắt theo nhu cầu sử dụng.",
+  },
 };
 
 export default async function ContactPage() {

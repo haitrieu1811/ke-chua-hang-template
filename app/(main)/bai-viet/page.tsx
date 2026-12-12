@@ -13,6 +13,14 @@ export const metadata: Metadata = {
   title: "Kiến Thức, Tin Tức & Câu Chuyện Kim Phú | Kệ Kim Phú",
   description:
     "Nơi cập nhật kiến thức về kệ sắt và vật tư công nghiệp, tin tức thị trường, xu hướng ngành cùng những câu chuyện thực tế trong hành trình phục vụ khách hàng của Kim Phú.",
+  openGraph: {
+    type: "website",
+    siteName: "Kệ Kim Phú",
+    url: "/bai-viet",
+    title: "Kiến Thức, Tin Tức & Câu Chuyện Kim Phú | Kệ Kim Phú",
+    description:
+      "Nơi cập nhật kiến thức về kệ sắt và vật tư công nghiệp, tin tức thị trường, xu hướng ngành cùng những câu chuyện thực tế trong hành trình phục vụ khách hàng của Kim Phú.",
+  },
 };
 
 async function ArticlesServerSection() {
