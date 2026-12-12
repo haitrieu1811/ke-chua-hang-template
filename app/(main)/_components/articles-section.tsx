@@ -18,6 +18,12 @@ import {
 import { type CategoryItem, postCategoryApis } from "@/apis/category.api";
 import postApis, { type PostItem } from "@/apis/post.api";
 import ScrollReveal from "@/components/scroll-reveal";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import PATH from "@/constants/path";
 
 const stripHtml = (html: string | null) =>
@@ -119,18 +125,20 @@ export default function ArticlesSection({
             <span>{t("loading")}</span>
           </div>
         ) : posts.length === 0 ? (
-          <div className="mt-10 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-card py-14 text-center">
-            <FileText className="size-10 text-muted-foreground/40" />
-            <p className="text-sm font-semibold text-muted-foreground">
-              {t("empty")}
-            </p>
-          </div>
+          <Empty className="mt-10 border border-border bg-card py-14">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <FileText />
+              </EmptyMedia>
+              <EmptyTitle>{t("empty")}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
             {posts.map((item, index) => {
               const tr = item.translations[0];
               const title = tr?.title || `#${item.id}`;
-              const detailHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(title, item.id)}`;
+              const detailHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(item.slug || String(item.id))}`;
               const excerpt = stripHtml(tr?.content ?? null);
               const catName = item.categoryId
                 ? categoryMap.get(item.categoryId)

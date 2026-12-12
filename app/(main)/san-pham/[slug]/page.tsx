@@ -17,7 +17,6 @@ import { productCategoryApis } from "@/apis/category.api";
 import productApis from "@/apis/product.api";
 import SHOP_INFO from "@/constants/info";
 import PATH from "@/constants/path";
-import { getIdFromNameId } from "@/lib/utils";
 import ProductGallery from "./_components/product-gallery";
 
 interface ProductDetailPageProps {
@@ -53,13 +52,12 @@ export async function generateMetadata({
   params,
 }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const id = Number(getIdFromNameId(slug));
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!slug?.trim()) {
     return { title: "Chi tiết sản phẩm | Kệ Kim Phú" };
   }
 
   try {
-    const res = await productApis.getById(id);
+    const res = await productApis.getBySlug(slug);
     const prod = res.payload;
     const tr =
       prod.translations.find((t) => t.languageId === "vi") ||
@@ -80,14 +78,13 @@ async function ProductDetailContent({ slug }: { slug: string }) {
     getTranslations("ProductsPage.filter"),
   ]);
 
-  const id = Number(getIdFromNameId(slug));
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!slug?.trim()) {
     notFound();
   }
 
   let product;
   try {
-    const res = await productApis.getById(id);
+    const res = await productApis.getBySlug(slug);
     product = res.payload;
   } catch {
     notFound();
@@ -244,7 +241,7 @@ async function ProductDetailContent({ slug }: { slug: string }) {
               <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
                 {relatedProducts.map((rel) => {
                   const rName = rel.translations[0]?.name || `#${rel.id}`;
-                  const rHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(rName, rel.id)}`;
+                  const rHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(rel.slug || String(rel.id))}`;
                   return (
                     <article
                       key={rel.id}

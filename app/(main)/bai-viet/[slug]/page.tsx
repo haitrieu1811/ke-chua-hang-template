@@ -17,7 +17,6 @@ import { postCategoryApis } from "@/apis/category.api";
 import postApis, { type PostItem } from "@/apis/post.api";
 import SHOP_INFO from "@/constants/info";
 import PATH from "@/constants/path";
-import { getIdFromNameId } from "@/lib/utils";
 import ArticleShare from "./_components/article-share";
 
 interface ArticleDetailPageProps {
@@ -40,12 +39,10 @@ const formatDate = (iso: string) => {
 };
 
 async function fetchPostBySlug(slug: string) {
-  const idStr = getIdFromNameId(slug);
-  const id = Number(idStr);
-  if (!Number.isInteger(id) || id <= 0) return null;
+  if (!slug?.trim()) return null;
 
   try {
-    const res = await postApis.getById(id);
+    const res = await postApis.getBySlug(slug);
     if (!res.payload || !res.payload.isPublished) return null;
     return res.payload;
   } catch {
@@ -263,7 +260,7 @@ export default async function ArticleDetailPage({
                 {relatedPosts.map((rel) => {
                   const rTr = pickTranslation(rel, locale);
                   const rTitle = rTr?.title || `#${rel.id}`;
-                  const rHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(rTitle, rel.id)}`;
+                  const rHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(rel.slug || String(rel.id))}`;
                   return (
                     <article
                       key={rel.id}

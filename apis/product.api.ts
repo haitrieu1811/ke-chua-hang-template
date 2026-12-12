@@ -17,6 +17,7 @@ export type ProductTranslationItem = {
 
 export type ProductItem = {
   id: number
+  slug: string | null
   thumbnail: string | null
   images: string | null
   basePrice: number | null
@@ -46,6 +47,7 @@ export type ProductTranslationInput = {
 }
 
 export type CreateProductBodyType = {
+  slug?: string | null
   thumbnail?: string | null
   images?: string | null
   basePrice?: number | null
@@ -80,6 +82,10 @@ const productApis = {
 
   getById(id: number) {
     return http.get<ProductItem>(`products/${id}`)
+  },
+
+  getBySlug(slug: string) {
+    return http.get<ProductItem>(`products/slug/${encodeURIComponent(slug)}`)
   },
 
   create(body: CreateProductBodyType) {

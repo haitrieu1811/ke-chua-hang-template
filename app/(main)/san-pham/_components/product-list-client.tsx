@@ -21,6 +21,13 @@ import {
 import { type CategoryItem, productCategoryApis } from "@/apis/category.api";
 import productApis, { type ProductItem } from "@/apis/product.api";
 import ScrollReveal from "@/components/scroll-reveal";
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import PATH from "@/constants/path";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -237,27 +244,31 @@ export default function ProductListClient({
             <span>{t("loading")}</span>
           </div>
         ) : products.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card py-20 text-center">
-            <Package className="size-12 text-muted-foreground/40" />
-            <p className="text-base font-bold text-foreground">
-              {t("emptyTitle")}
-            </p>
+          <Empty className="border border-border bg-card py-16">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Package />
+              </EmptyMedia>
+              <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            </EmptyHeader>
             {isFiltered && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 cursor-pointer"
-              >
-                {t("reset")}
-              </button>
+              <EmptyContent>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 cursor-pointer"
+                >
+                  {t("reset")}
+                </button>
+              </EmptyContent>
             )}
-          </div>
+          </Empty>
         ) : (
           <div className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
             {products.map((prod, idx) => {
               const tr = prod.translations[0];
               const name = tr?.name || `#${prod.id}`;
-              const detailHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, prod.id)}`;
+              const detailHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(prod.slug || String(prod.id))}`;
               const desc = stripHtml(tr?.description ?? null);
               const catName = prod.categoryId
                 ? categoryMap.get(prod.categoryId)

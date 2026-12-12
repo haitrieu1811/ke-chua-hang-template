@@ -26,6 +26,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { toast } from "@/components/ui/toast";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
@@ -202,15 +209,17 @@ export default function ContactManager() {
             <span>Đang tải danh sách liên hệ...</span>
           </div>
         ) : contacts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-            <Inbox className="size-12 text-muted-foreground/40" />
-            <p className="text-base font-bold text-foreground">
-              Chưa có yêu cầu liên hệ nào
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Thông tin khách hàng gửi từ trang Liên hệ sẽ hiển thị tại đây.
-            </p>
-          </div>
+          <Empty className="py-16">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Inbox />
+              </EmptyMedia>
+              <EmptyTitle>Chưa có yêu cầu liên hệ nào</EmptyTitle>
+              <EmptyDescription>
+                Thông tin khách hàng gửi từ trang Liên hệ sẽ hiển thị tại đây.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="divide-y divide-border/60">
             {contacts.map((item) => (

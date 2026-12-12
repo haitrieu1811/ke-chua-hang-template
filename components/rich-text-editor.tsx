@@ -1,10 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { Color } from "@tiptap/extension-color";
 import ImageExtension from "@tiptap/extension-image";
 import LinkExtension from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Table } from "@tiptap/extension-table";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
+import { TableRow } from "@tiptap/extension-table-row";
 import TextAlign from "@tiptap/extension-text-align";
+import { TextStyle } from "@tiptap/extension-text-style";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor } from "@tiptap/react";
 import {
@@ -13,6 +19,7 @@ import {
   AlignLeft,
   AlignRight,
   Bold,
+  Columns3,
   Eye,
   Heading2,
   Heading3,
@@ -24,10 +31,14 @@ import {
   Loader2,
   Maximize2,
   Minimize2,
+  Palette,
   Pencil,
   Quote,
   Redo,
+  Rows3,
   Strikethrough,
+  Table2,
+  Trash2,
   Undo,
   Unlink,
 } from "lucide-react";
@@ -50,7 +61,7 @@ type RichTextEditorProps = {
 };
 
 const CONTENT_STYLES =
-  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2";
+  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-border [&_th]:bg-muted/60 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_td]:border [&_td]:border-border [&_td]:px-3 [&_td]:py-2";
 
 function ToolbarBtn({
   onClick,
@@ -121,6 +132,14 @@ export default function RichTextEditor({
       TextAlign.configure({
         types: ["heading", "paragraph"],
       }),
+      TextStyle,
+      Color,
+      Table.configure({
+        resizable: true,
+      }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: value,
     immediatelyRender: false,
@@ -250,6 +269,45 @@ export default function RichTextEditor({
             <Strikethrough className="size-4" />
           </ToolbarBtn>
 
+          {/* Chọn màu chữ */}
+          <label
+            title="Chọn màu chữ"
+            className={cn(
+              "relative inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer",
+              isPreview && "pointer-events-none opacity-40",
+            )}
+          >
+            <Palette
+              className="size-4"
+              style={{
+                color:
+                  (editor?.getAttributes("textStyle")?.color as string) ||
+                  undefined,
+              }}
+            />
+            <input
+              type="color"
+              disabled={isPreview}
+              value={
+                (editor?.getAttributes("textStyle")?.color as string) ||
+                "#000000"
+              }
+              onChange={(e) =>
+                editor?.chain().focus().setColor(e.target.value).run()
+              }
+              className="sr-only"
+            />
+          </label>
+          {editor?.getAttributes("textStyle")?.color && (
+            <ToolbarBtn
+              title="Xóa màu chữ (về mặc định)"
+              disabled={isPreview}
+              onClick={() => editor?.chain().focus().unsetColor().run()}
+            >
+              <span className="text-[11px] font-black leading-none">A×</span>
+            </ToolbarBtn>
+          )}
+
           <div className="mx-1 h-5 w-px bg-border" />
 
           <ToolbarBtn
@@ -375,6 +433,49 @@ export default function RichTextEditor({
             className="hidden"
             onChange={handleInsertImage}
           />
+
+          <div className="mx-1 h-5 w-px bg-border" />
+
+          {/* Tạo & quản lý bảng */}
+          <ToolbarBtn
+            title="Chèn bảng (3×3)"
+            active={editor?.isActive("table")}
+            disabled={isPreview}
+            onClick={() =>
+              editor
+                ?.chain()
+                .focus()
+                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                .run()
+            }
+          >
+            <Table2 className="size-4" />
+          </ToolbarBtn>
+          {editor?.isActive("table") && (
+            <>
+              <ToolbarBtn
+                title="Thêm cột bên phải"
+                disabled={isPreview}
+                onClick={() => editor?.chain().focus().addColumnAfter().run()}
+              >
+                <Columns3 className="size-4" />
+              </ToolbarBtn>
+              <ToolbarBtn
+                title="Thêm dòng bên dưới"
+                disabled={isPreview}
+                onClick={() => editor?.chain().focus().addRowAfter().run()}
+              >
+                <Rows3 className="size-4" />
+              </ToolbarBtn>
+              <ToolbarBtn
+                title="Xóa bảng"
+                disabled={isPreview}
+                onClick={() => editor?.chain().focus().deleteTable().run()}
+              >
+                <Trash2 className="size-4 text-destructive" />
+              </ToolbarBtn>
+            </>
+          )}
 
           <div className="mx-1 h-5 w-px bg-border" />
 

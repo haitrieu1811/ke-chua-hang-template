@@ -1,13 +1,11 @@
-import { generateNameId } from '@/lib/utils'
-
 const PATH = {
   HOME: '/',
   INTRODUCE: '/gioi-thieu',
   SOLUTION: '/giai-phap',
   PRODUCT: '/san-pham',
-  PRODUCT_DETAIL: (name: string, id: number) => generateNameId(name, id),
+  PRODUCT_DETAIL: (slug: string) => slug,
   ARTICLES: '/bai-viet',
-  ARTICLE_DETAIL: (name: string, id: number) => generateNameId(name, id),
+  ARTICLE_DETAIL: (slug: string) => slug,
   CONTACT: '/lien-he',
   CHRISTMAS_PROMO: '/landing/khuyen-mai-giang-sinh',
 

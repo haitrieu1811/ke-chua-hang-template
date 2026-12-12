@@ -42,6 +42,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
@@ -306,12 +313,17 @@ export default function UserManager() {
             <span>Đang tải danh sách người dùng...</span>
           </div>
         ) : users.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-            <Users className="size-12 text-muted-foreground/40" />
-            <p className="text-base font-bold text-foreground">
-              Không tìm thấy tài khoản nào
-            </p>
-          </div>
+          <Empty className="py-16">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Users />
+              </EmptyMedia>
+              <EmptyTitle>Không tìm thấy tài khoản nào</EmptyTitle>
+              <EmptyDescription>
+                Nhấn &quot;Thêm người dùng&quot; để tạo tài khoản quản trị mới.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

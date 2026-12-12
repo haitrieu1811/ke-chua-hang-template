@@ -145,7 +145,7 @@ export default function BestSellingProducts({
             {products.map((prod, index) => {
               const tr = prod.translations[0];
               const name = tr?.name || `#${prod.id}`;
-              const detailHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, prod.id)}`;
+              const detailHref = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(prod.slug || String(prod.id))}`;
               const desc = stripHtml(tr?.description ?? null);
               const catName = prod.categoryId
                 ? categoryMap.get(prod.categoryId)

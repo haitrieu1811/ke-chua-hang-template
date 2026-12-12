@@ -14,6 +14,7 @@ export type PostTranslationItem = {
 
 export type PostItem = {
   id: number
+  slug: string | null
   thumbnail: string | null
   isPublished: boolean
   showOnHome: boolean
@@ -38,6 +39,7 @@ export type PostTranslationInput = {
 }
 
 export type CreatePostBodyType = {
+  slug?: string | null
   thumbnail?: string | null
   isPublished?: boolean
   showOnHome?: boolean
@@ -69,6 +71,10 @@ const postApis = {
 
   getById(id: number) {
     return http.get<PostItem>(`posts/${id}`)
+  },
+
+  getBySlug(slug: string) {
+    return http.get<PostItem>(`posts/slug/${encodeURIComponent(slug)}`)
   },
 
   create(body: CreatePostBodyType) {

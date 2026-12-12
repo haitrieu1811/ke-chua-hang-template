@@ -74,8 +74,7 @@ export default function SolutionsExplorer() {
         return keywords.some((kw) => name.includes(kw));
       });
       if (matchedProduct) {
-        const name = matchedProduct.translations[0]?.name || `#${matchedProduct.id}`;
-        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, matchedProduct.id)}`;
+        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(matchedProduct.slug || String(matchedProduct.id))}`;
       }
 
       // 2. Nếu chưa có sản phẩm khớp tên -> khớp danh mục sản phẩm thật trong DB
@@ -90,8 +89,7 @@ export default function SolutionsExplorer() {
       // 3. Fallback về sản phẩm đầu tiên trong DB hoặc trang danh sách sản phẩm
       if (products.length > 0) {
         const first = products[0];
-        const name = first.translations[0]?.name || `#${first.id}`;
-        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, first.id)}`;
+        return `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(first.slug || String(first.id))}`;
       }
 
       return PATH.PRODUCT;

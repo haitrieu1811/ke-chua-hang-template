@@ -153,7 +153,7 @@ export default function HeaderSearch() {
                       {products.map((prod) => {
                         const name =
                           prod.translations[0]?.name || `#${prod.id}`;
-                        const href = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(name, prod.id)}`;
+                        const href = `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(prod.slug || String(prod.id))}`;
                         return (
                           <Link
                             key={prod.id}
@@ -201,7 +201,7 @@ export default function HeaderSearch() {
                       {posts.map((post) => {
                         const title =
                           post.translations[0]?.title || `#${post.id}`;
-                        const href = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(title, post.id)}`;
+                        const href = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(post.slug || String(post.id))}`;
                         return (
                           <Link
                             key={post.id}

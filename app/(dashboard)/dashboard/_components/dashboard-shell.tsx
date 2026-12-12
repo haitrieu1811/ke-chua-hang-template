@@ -118,6 +118,27 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [notifOpen, setNotifOpen] = React.useState(false)
 
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem('kkp_dashboard_sidebar_collapsed')
+      if (saved === 'true') setSidebarCollapsed(true)
+    } catch {
+      // Bỏ qua nếu không truy cập được localStorage
+    }
+  }, [])
+
+  const handleToggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('kkp_dashboard_sidebar_collapsed', String(next))
+      } catch {
+        // Bỏ qua nếu không lưu được
+      }
+      return next
+    })
+  }
+
   const { data: meData } = useQuery({
     queryKey: ['dashboard-me'],
     queryFn: () => authApis.getProfile(),
@@ -366,7 +387,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               render={
                 <button
                   type="button"
-                  onClick={() => setSidebarCollapsed((prev) => !prev)}
+                  onClick={handleToggleSidebar}
                   aria-label={
                     sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'
                   }

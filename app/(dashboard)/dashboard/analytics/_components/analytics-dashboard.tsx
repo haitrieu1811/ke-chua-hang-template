@@ -22,6 +22,13 @@ import {
 } from "lucide-react";
 
 import analyticsApis from "@/apis/analytics.api";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 
@@ -213,9 +220,17 @@ export default function AnalyticsDashboard() {
             <span>Đang tải dữ liệu...</span>
           </div>
         ) : topPages.length === 0 ? (
-          <div className="py-12 text-center text-sm text-muted-foreground">
-            Chưa có dữ liệu lượt xem trong khoảng thời gian này.
-          </div>
+          <Empty className="py-12">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BarChart3 />
+              </EmptyMedia>
+              <EmptyTitle>Chưa có dữ liệu lượt xem</EmptyTitle>
+              <EmptyDescription>
+                Chưa có lượt truy cập nào trong khoảng thời gian này.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="divide-y divide-border/60">
             {topPages.map((page, idx) => {
@@ -301,9 +316,17 @@ export default function AnalyticsDashboard() {
             <span>Đang tải nhật ký truy cập...</span>
           </div>
         ) : recentViews.length === 0 ? (
-          <div className="py-14 text-center text-sm text-muted-foreground">
-            Chưa có lượt truy cập nào khớp bộ lọc.
-          </div>
+          <Empty className="py-12">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Globe />
+              </EmptyMedia>
+              <EmptyTitle>Chưa có lượt truy cập nào</EmptyTitle>
+              <EmptyDescription>
+                Không tìm thấy lượt truy cập nào khớp với bộ lọc hiện tại.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

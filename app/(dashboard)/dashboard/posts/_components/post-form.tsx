@@ -46,6 +46,7 @@ const LANGUAGES = [
 type LangCode = (typeof LANGUAGES)[number]["id"];
 
 const PostFormSchema = z.object({
+  slug: z.string(),
   categoryId: z.string(),
   isPublished: z.boolean(),
   showOnHome: z.boolean(),
@@ -76,6 +77,7 @@ const PostFormSchema = z.object({
 type PostFormValues = z.infer<typeof PostFormSchema>;
 
 const DEFAULT_VALUES: PostFormValues = {
+  slug: "",
   categoryId: "none",
   isPublished: true,
   showOnHome: false,
@@ -148,6 +150,7 @@ export default function PostForm({ postId }: { postId?: number }) {
     }
 
     form.reset({
+      slug: item.slug ?? "",
       categoryId: item.categoryId ? String(item.categoryId) : "none",
       isPublished: item.isPublished,
       showOnHome: item.showOnHome,
@@ -321,6 +324,7 @@ export default function PostForm({ postId }: { postId?: number }) {
       }
 
       saveMutation.mutate({
+        slug: values.slug.trim() || null,
         thumbnail: finalThumbnail,
         categoryId:
           values.categoryId && values.categoryId !== "none"
@@ -405,7 +409,7 @@ export default function PostForm({ postId }: { postId?: number }) {
       <form
         id="post-form"
         onSubmit={onSubmit}
-        className="rounded-2xl border border-border/80 bg-card p-6 sm:p-8 shadow-xs space-y-6"
+        className="space-y-6"
       >
         {formError && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
@@ -425,188 +429,271 @@ export default function PostForm({ postId }: { postId?: number }) {
           hasZhTranslation={Boolean(watchedTranslations?.zh?.title?.trim())}
         />
 
-        {/* Ảnh bìa */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center">
-            {thumbnail ? (
-              <Image
-                src={thumbnail}
-                alt="Thumbnail"
-                fill
-                unoptimized={thumbnail.startsWith("blob:")}
-                sizes="160px"
-                className="object-cover"
-              />
-            ) : (
-              <ImageIcon className="size-8 text-muted-foreground/40" />
-            )}
-          </div>
-          <div className="space-y-2">
-            <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
-              <Upload className="size-3.5" />
-              <span>Chọn ảnh bìa</span>
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleSelectThumbnail}
-              />
-            </label>
-            {thumbnail && (
-              <button
-                type="button"
-                onClick={() => {
-                  setThumbnail(null);
-                  setThumbnailFile(null);
-                }}
-                className="ml-3 text-xs font-semibold text-destructive hover:underline cursor-pointer"
-              >
-                Gỡ ảnh
-              </button>
-            )}
-            <p className="text-xs text-muted-foreground">
-              Chỉ hiển thị xem trước khi chọn, ảnh sẽ được tải lên khi bạn bấm lưu (tối đa 10MB).
-            </p>
-          </div>
-        </div>
-
-        {/* Tabs ngôn ngữ + Tự động dịch */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <FilterTabs
-            value={activeLang}
-            onChange={setActiveLang}
-            items={LANGUAGES.map((l) => ({ value: l.id, label: l.label }))}
-          />
-          <button
-            type="button"
-            onClick={handleAutoTranslate}
-            disabled={translating || !viTitleValue?.trim()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            {translating ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Languages className="size-3.5" />
-            )}
-            <span>{translating ? "Đang dịch..." : "Tự động dịch EN & ZH"}</span>
-          </button>
-        </div>
-
-        {/* Nội dung đa ngôn ngữ */}
-        <div className="space-y-4 rounded-2xl border border-border/80 bg-muted/20 p-5">
-          <Controller
-            key={`title-${activeLang}`}
-            control={form.control}
-            name={`translations.${activeLang}.title`}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel>
-                  Tiêu đề ({LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
-                  {activeLang === "vi" && <span className="text-destructive">*</span>}
-                </FieldLabel>
-                <input
-                  {...field}
-                  aria-invalid={fieldState.invalid}
-                  placeholder={`Nhập tiêu đề bài viết (${activeLang.toUpperCase()})`}
-                  className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-
-          <Controller
-            key={`content-${activeLang}`}
-            control={form.control}
-            name={`translations.${activeLang}.content`}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel>
-                  Nội dung ({LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
-                  {activeLang === "vi" && <span className="text-destructive">*</span>}
-                </FieldLabel>
-                <RichTextEditor
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder="Soạn thảo nội dung bài viết, có thể chèn ảnh minh họa trực tiếp..."
-                />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
-
-          <p className="flex items-start gap-1.5 text-xs text-muted-foreground leading-relaxed">
-            <Sparkles className="size-3.5 text-orange-500 shrink-0 mt-0.5" />
-            <span>
-              Bạn chỉ cần nhập <strong>Tiếng Việt</strong> — không bắt buộc nhập cả 3 ngôn ngữ. Hệ thống sẽ tự động dịch sang <strong>Tiếng Anh</strong> &amp; <strong>Tiếng Trung</strong> khi bạn bấm <em>Tự động dịch</em> hoặc khi bấm lưu.
-            </span>
-          </p>
-        </div>
-
-        {/* Danh mục */}
-        <Controller
-          control={form.control}
-          name="categoryId"
-          render={({ field }) => (
-            <Field>
-              <FieldLabel>Danh mục bài viết</FieldLabel>
-              <Select
-                value={field.value}
-                onValueChange={(val) => field.onChange(val ?? "none")}
-              >
-                <SelectTrigger className="w-full rounded-xl">
-                  <SelectValue>{selectedCategoryLabel}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Không chọn danh mục</SelectItem>
-                  {categories.map((cat) => (
-                    <SelectItem key={cat.id} value={String(cat.id)}>
-                      {cat.translations[0]?.name || cat.slug}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          )}
-        />
-
-        {/* Switch hiển thị */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Controller
-            control={form.control}
-            name="isPublished"
-            render={({ field }) => (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-4 py-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
+          {/* CỘT TRÁI (8 cột): Nội dung & Ảnh bìa */}
+          <div className="lg:col-span-8 space-y-6">
+            {/* Nhóm 1: Nội dung bài viết */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
                 <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    Hiển thị trên website
-                  </p>
+                  <h2 className="text-base font-black uppercase text-foreground">
+                    1. Nội dung bài viết
+                  </h2>
                   <p className="text-xs text-muted-foreground">
-                    Xuất bản bài viết công khai
+                    Nhập tiêu đề và nội dung chi tiết theo từng ngôn ngữ
                   </p>
                 </div>
-                <Switch checked={field.value} onCheckedChange={field.onChange} />
+                <button
+                  type="button"
+                  onClick={handleAutoTranslate}
+                  disabled={translating || !viTitleValue?.trim()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  {translating ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <Languages className="size-3.5" />
+                  )}
+                  <span>
+                    {translating ? "Đang dịch..." : "Tự động dịch EN & ZH"}
+                  </span>
+                </button>
               </div>
-            )}
-          />
 
-          <Controller
-            control={form.control}
-            name="showOnHome"
-            render={({ field }) => (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-4 py-3">
-                <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    Hiển thị ở trang chủ
-                  </p>
+              <FilterTabs
+                value={activeLang}
+                onChange={setActiveLang}
+                items={LANGUAGES.map((l) => ({ value: l.id, label: l.label }))}
+              />
+
+              <div className="space-y-4">
+                <Controller
+                  key={`title-${activeLang}`}
+                  control={form.control}
+                  name={`translations.${activeLang}.title`}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel>
+                        Tiêu đề (
+                        {LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
+                        {activeLang === "vi" && (
+                          <span className="text-destructive">*</span>
+                        )}
+                      </FieldLabel>
+                      <input
+                        {...field}
+                        aria-invalid={fieldState.invalid}
+                        placeholder={`Nhập tiêu đề bài viết (${activeLang.toUpperCase()})`}
+                        className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <Controller
+                  key={`content-${activeLang}`}
+                  control={form.control}
+                  name={`translations.${activeLang}.content`}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel>
+                        Nội dung (
+                        {LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
+                        {activeLang === "vi" && (
+                          <span className="text-destructive">*</span>
+                        )}
+                      </FieldLabel>
+                      <RichTextEditor
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Soạn thảo nội dung bài viết, có thể chèn ảnh minh họa trực tiếp..."
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <p className="flex items-start gap-1.5 text-xs text-muted-foreground leading-relaxed">
+                  <Sparkles className="size-3.5 text-orange-500 shrink-0 mt-0.5" />
+                  <span>
+                    Bạn chỉ cần nhập <strong>Tiếng Việt</strong> — không bắt
+                    buộc nhập cả 3 ngôn ngữ. Hệ thống sẽ tự động dịch sang{" "}
+                    <strong>Tiếng Anh</strong> &amp;{" "}
+                    <strong>Tiếng Trung</strong> khi bạn bấm{" "}
+                    <em>Tự động dịch</em> hoặc khi bấm lưu.
+                  </span>
+                </p>
+              </div>
+            </section>
+
+            {/* Nhóm 2: Ảnh bìa bài viết */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="border-b border-border/60 pb-4">
+                <h2 className="text-base font-black uppercase text-foreground">
+                  2. Ảnh bìa bài viết
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Ảnh đại diện hiển thị trên danh sách tin tức và kết quả tìm kiếm (tải lên khi bấm lưu)
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center">
+                  {thumbnail ? (
+                    <Image
+                      src={thumbnail}
+                      alt="Thumbnail"
+                      fill
+                      unoptimized={thumbnail.startsWith("blob:")}
+                      sizes="160px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="size-8 text-muted-foreground/40" />
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
+                    <Upload className="size-3.5" />
+                    <span>Chọn ảnh bìa</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleSelectThumbnail}
+                    />
+                  </label>
+                  {thumbnail && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setThumbnail(null);
+                        setThumbnailFile(null);
+                      }}
+                      className="ml-3 text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                    >
+                      Gỡ ảnh
+                    </button>
+                  )}
                   <p className="text-xs text-muted-foreground">
-                    Đưa bài viết ra mục tin tức trang chủ
+                    Dung lượng tối đa 10MB.
                   </p>
                 </div>
-                <Switch checked={field.value} onCheckedChange={field.onChange} />
               </div>
-            )}
-          />
+            </section>
+          </div>
+
+          {/* CỘT PHẢI (4 cột): Phân loại, Đường dẫn & Trạng thái */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Nhóm 3: Phân loại & Đường dẫn */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
+              <div className="border-b border-border/60 pb-3">
+                <h2 className="text-sm font-black uppercase text-foreground">
+                  3. Phân loại &amp; Đường dẫn
+                </h2>
+              </div>
+
+              <Controller
+                control={form.control}
+                name="categoryId"
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel>Danh mục bài viết</FieldLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={(val) => field.onChange(val ?? "none")}
+                    >
+                      <SelectTrigger className="w-full rounded-xl">
+                        <SelectValue>{selectedCategoryLabel}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Không chọn danh mục</SelectItem>
+                        {categories.map((cat) => (
+                          <SelectItem key={cat.id} value={String(cat.id)}>
+                            {cat.translations[0]?.name || cat.slug}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              />
+
+              <Controller
+                control={form.control}
+                name="slug"
+                render={({ field }) => (
+                  <Field>
+                    <FieldLabel>Đường dẫn bài viết (Slug)</FieldLabel>
+                    <input
+                      {...field}
+                      placeholder="VD: bi-quyet-thiet-ke-layout-kho-bai"
+                      className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm font-mono text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    />
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Tùy chọn. Nếu để trống, hệ thống sẽ tự động tạo slug từ tiêu đề bài viết tiếng Việt.
+                    </p>
+                  </Field>
+                )}
+              />
+            </section>
+
+            {/* Nhóm 4: Trạng thái hiển thị */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
+              <div className="border-b border-border/60 pb-3">
+                <h2 className="text-sm font-black uppercase text-foreground">
+                  4. Trạng thái hiển thị
+                </h2>
+              </div>
+
+              <Controller
+                control={form.control}
+                name="isPublished"
+                render={({ field }) => (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-3.5 py-3">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        Hiển thị trên website
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Xuất bản bài viết công khai
+                      </p>
+                    </div>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </div>
+                )}
+              />
+
+              <Controller
+                control={form.control}
+                name="showOnHome"
+                render={({ field }) => (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-3.5 py-3">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        Hiển thị ở trang chủ
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Đưa bài viết ra mục tin tức
+                      </p>
+                    </div>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </div>
+                )}
+              />
+            </section>
+          </div>
         </div>
       </form>
     </div>

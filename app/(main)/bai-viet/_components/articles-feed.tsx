@@ -11,6 +11,13 @@ import { type CategoryItem, postCategoryApis } from "@/apis/category.api";
 import postApis, { type PostItem } from "@/apis/post.api";
 import FilterTabs from "@/components/filter-tabs";
 import ScrollReveal from "@/components/scroll-reveal";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import PATH from "@/constants/path";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -135,19 +142,21 @@ export default function ArticlesFeed({
           <span>Đang tải bài viết...</span>
         </div>
       ) : posts.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border p-12 text-center">
-          <BookOpen className="mx-auto size-12 text-muted-foreground/40 mb-3" />
-          <p className="text-base font-bold text-foreground">
-            {t("emptyTitle")}
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">{t("emptyDesc")}</p>
-        </div>
+        <Empty className="border border-border bg-card py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <BookOpen />
+            </EmptyMedia>
+            <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("emptyDesc")}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {posts.map((article, index) => {
             const tr = article.translations[0];
             const title = tr?.title || `#${article.id}`;
-            const detailHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(title, article.id)}`;
+            const detailHref = `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(article.slug || String(article.id))}`;
             const excerpt = stripHtml(tr?.content ?? null);
             const date = new Date(article.createdAt);
             const day = String(date.getDate()).padStart(2, "0");
