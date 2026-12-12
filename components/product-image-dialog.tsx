@@ -16,6 +16,7 @@ interface ProductImageDialogProps {
   images: string[];
   productName: string;
   tag: string;
+  description?: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   currentIndex: number;
@@ -26,6 +27,7 @@ export default function ProductImageDialog({
   images,
   productName,
   tag,
+  description,
   isOpen,
   onOpenChange,
   currentIndex,
@@ -78,7 +80,7 @@ export default function ProductImageDialog({
             {productName}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
-            {t("dialogDesc")}
+            {description ?? t("dialogDesc")}
           </DialogDescription>
         </DialogHeader>
 
@@ -88,8 +90,9 @@ export default function ProductImageDialog({
             src={currentImage}
             alt={`${productName} - Ảnh phóng to ${safeIndex + 1}`}
             fill
+            unoptimized={currentImage.startsWith("blob:")}
             sizes="(max-width: 1024px) 100vw, 80vw"
-            className="object-cover object-center select-none"
+            className="object-contain object-center select-none"
           />
 
           {/* Nút lùi ảnh trước */}
@@ -142,6 +145,7 @@ export default function ProductImageDialog({
                     src={img}
                     alt={`Thumbnail ${idx + 1}`}
                     fill
+                    unoptimized={img.startsWith("blob:")}
                     sizes="96px"
                     className="object-cover object-center"
                   />

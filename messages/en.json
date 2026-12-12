@@ -1015,5 +1015,12 @@
       "viewAll": "View all articles",
       "readMore": "Read more"
     }
+  },
+  "NotFoundPage": {
+    "badge": "Error 404 · Page Not Found",
+    "title": "Oops! This rack is empty",
+    "description": "The page you are looking for does not exist, has been moved, or is currently unavailable. Return to the homepage to explore Kệ Kim Phú's warehouse racking solutions!",
+    "backHome": "Back to Homepage",
+    "imageAlt": "404 empty warehouse racking illustration"
   }
 }

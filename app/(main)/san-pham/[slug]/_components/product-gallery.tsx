@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { ZoomIn } from "lucide-react";
 import { useTranslations } from "next-intl";
-import ProductImageDialog from "./product-image-dialog";
+import ProductImageDialog from "@/components/product-image-dialog";
 
 interface ProductGalleryProps {
   images: string[];

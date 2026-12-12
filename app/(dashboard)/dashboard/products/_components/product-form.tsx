@@ -8,6 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
+  ExternalLink,
   ImageIcon,
   Languages,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Save,
   Sparkles,
   Upload,
+  Wand2,
   X,
 } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -23,7 +25,9 @@ import z from "zod";
 import { productCategoryApis } from "@/apis/category.api";
 import mediaApis from "@/apis/media.api";
 import productApis, { type CreateProductBodyType } from "@/apis/product.api";
+import ProductImageDialog from "@/components/product-image-dialog";
 import FilterTabs from "@/components/filter-tabs";
+import ItemAnalyticsPanel from "@/components/item-analytics-panel";
 import NumberInput from "@/components/number-input";
 import RichTextEditor from "@/components/rich-text-editor";
 import SeoScorePanel from "@/components/seo-score-panel";
@@ -39,6 +43,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import PATH from "@/constants/path";
 import { HttpError } from "@/lib/http";
+import { generateThumbnailFromTitle } from "@/lib/thumbnail-generator";
 
 const LANGUAGES = [
   { id: "vi", label: "Tiếng Việt" },
@@ -100,12 +105,32 @@ export default function ProductForm({ productId }: { productId?: number }) {
   const queryClient = useQueryClient();
   const isEdit = Boolean(productId);
 
+  const [activeTab, setActiveTab] = React.useState<"editor" | "analytics">(
+    "editor",
+  );
   const [activeLang, setActiveLang] = React.useState<LangCode>("vi");
   const [thumbnail, setThumbnail] = React.useState<string | null>(null);
   const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null);
   const [galleryImages, setGalleryImages] = React.useState<GalleryImageItem[]>(
     [],
   );
+  const [previewOpen, setPreviewOpen] = React.useState(false);
+  const [previewIndex, setPreviewIndex] = React.useState(0);
+
+  const previewImages = React.useMemo(() => {
+    const list: string[] = [];
+    if (thumbnail) list.push(thumbnail);
+    for (const img of galleryImages) {
+      if (img.url && !list.includes(img.url)) list.push(img.url);
+    }
+    return list;
+  }, [thumbnail, galleryImages]);
+
+  const openImagePreview = (url: string) => {
+    const idx = previewImages.indexOf(url);
+    setPreviewIndex(idx >= 0 ? idx : 0);
+    setPreviewOpen(true);
+  };
   const [uploading, setUploading] = React.useState(false);
   const [translating, setTranslating] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -199,6 +224,30 @@ export default function ProductForm({ productId }: { productId?: number }) {
           ?.translations[0]?.name ||
         categories.find((c) => String(c.id) === selectedCategoryId)?.slug ||
         "Chọn danh mục sản phẩm";
+
+  const handleGenerateThumbnail = async () => {
+    const title = form.getValues("translations.vi.name")?.trim();
+    if (!title) return;
+    try {
+      const { file, previewUrl } = await generateThumbnailFromTitle({
+        title,
+        badge:
+          selectedCategoryId !== "none" ? selectedCategoryLabel : undefined,
+        type: "product",
+      });
+      setThumbnailFile(file);
+      setThumbnail(previewUrl);
+      toast.add({
+        title: "Đã tạo ảnh đại diện từ tên sản phẩm",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Không thể tạo ảnh tự động",
+        type: "error",
+      });
+    }
+  };
 
   const handleSelectThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -462,6 +511,17 @@ export default function ProductForm({ productId }: { productId?: number }) {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {isEdit && productData?.payload?.slug && (
+            <Link
+              href={`${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(productData.payload.slug)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+            >
+              <ExternalLink className="size-4 text-orange-500" />
+              <span className="hidden sm:inline">Xem trên web</span>
+            </Link>
+          )}
           <Link
             href={PATH.DASHBOARD_PRODUCTS}
             className="rounded-xl border border-border/80 bg-card px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
@@ -492,10 +552,31 @@ export default function ProductForm({ productId }: { productId?: number }) {
         </div>
       </div>
 
+      {/* Tabs: Thông tin & Nội dung / Phân tích truy cập */}
+      <FilterTabs
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { value: "editor", label: "Thông tin & Nội dung" },
+          { value: "analytics", label: "Phân tích truy cập" },
+        ]}
+      />
+
+      {activeTab === "analytics" && (
+        <ItemAnalyticsPanel
+          path={
+            isEdit && productData?.payload?.slug
+              ? `${PATH.PRODUCT}/${PATH.PRODUCT_DETAIL(productData.payload.slug)}`
+              : null
+          }
+          itemLabel="sản phẩm"
+        />
+      )}
+
       <form
         id="product-form"
         onSubmit={onSubmit}
-        className="space-y-6"
+        className={activeTab === "analytics" ? "hidden" : "space-y-6"}
       >
         {formError && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
@@ -517,14 +598,149 @@ export default function ProductForm({ productId }: { productId?: number }) {
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-          {/* CỘT TRÁI (8 cột): Nội dung & Hình ảnh */}
+          {/* CỘT TRÁI (8 cột): Hình ảnh & Nội dung */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Nhóm 1: Thông tin chung & Nội dung đa ngôn ngữ */}
+            {/* Nhóm 1: Hình ảnh sản phẩm */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="border-b border-border/60 pb-4">
+                <h2 className="text-base font-black uppercase text-foreground">
+                  1. Hình ảnh sản phẩm
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Ảnh đại diện và bộ sưu tập ảnh chi tiết (ảnh sẽ được tải lên khi bấm lưu)
+                </p>
+              </div>
+
+              {/* Ảnh đại diện */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div
+                  role={thumbnail ? "button" : undefined}
+                  tabIndex={thumbnail ? 0 : undefined}
+                  onClick={() => thumbnail && openImagePreview(thumbnail)}
+                  title={thumbnail ? "Nhấn để xem phóng to ảnh" : undefined}
+                  className={`relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center ${
+                    thumbnail ? "cursor-zoom-in hover:border-primary/60 transition-colors" : ""
+                  }`}
+                >
+                  {thumbnail ? (
+                    <Image
+                      src={thumbnail}
+                      alt="Thumbnail"
+                      fill
+                      unoptimized={thumbnail.startsWith("blob:")}
+                      sizes="160px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="size-8 text-muted-foreground/40" />
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
+                      <Upload className="size-3.5" />
+                      <span>Chọn ảnh đại diện</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleSelectThumbnail}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleGenerateThumbnail}
+                      disabled={!viNameValue?.trim()}
+                      title={
+                        viNameValue?.trim()
+                          ? "Tự động tạo ảnh thumbnail từ tên sản phẩm"
+                          : "Nhập tên sản phẩm (Tiếng Việt) trước để tạo ảnh"
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3.5 py-2 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <Wand2 className="size-3.5" />
+                      <span>Tự tạo ảnh từ tiêu đề</span>
+                    </button>
+                    {thumbnail && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setThumbnail(null);
+                          setThumbnailFile(null);
+                        }}
+                        className="ml-1 text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                      >
+                        Gỡ ảnh
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Dung lượng tối đa 10MB. Nhập tên sản phẩm tiếng Việt để dùng nút tự tạo ảnh.
+                  </p>
+                </div>
+              </div>
+
+              {/* Danh sách hình ảnh sản phẩm (Gallery) */}
+              <div className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">
+                      Bộ sưu tập ảnh chi tiết ({galleryImages.length})
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Chọn nhiều ảnh để hiển thị ở trang chi tiết sản phẩm.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer">
+                    <Plus className="size-3.5" />
+                    <span>Thêm ảnh</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={handleSelectGalleryImages}
+                    />
+                  </label>
+                </div>
+
+                {galleryImages.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {galleryImages.map((img) => (
+                      <div
+                        key={img.id}
+                        className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border/80 bg-background"
+                      >
+                        <Image
+                          src={img.url}
+                          alt="Ảnh sản phẩm"
+                          fill
+                          unoptimized={img.url.startsWith("blob:")}
+                          sizes="160px"
+                          onClick={() => openImagePreview(img.url)}
+                          className="object-cover cursor-zoom-in"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveGalleryImage(img.id)}
+                          aria-label="Xóa ảnh này"
+                          className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-destructive transition-colors cursor-pointer"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Nhóm 2: Thông tin chung & Nội dung đa ngôn ngữ */}
             <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
                 <div>
                   <h2 className="text-base font-black uppercase text-foreground">
-                    1. Thông tin sản phẩm
+                    2. Thông tin sản phẩm
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Nhập tên và mô tả chi tiết theo từng ngôn ngữ
@@ -609,116 +825,6 @@ export default function ProductForm({ productId }: { productId?: number }) {
                     <em>Tự động dịch</em> hoặc khi bấm lưu.
                   </span>
                 </p>
-              </div>
-            </section>
-
-            {/* Nhóm 2: Hình ảnh sản phẩm */}
-            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
-              <div className="border-b border-border/60 pb-4">
-                <h2 className="text-base font-black uppercase text-foreground">
-                  2. Hình ảnh sản phẩm
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Ảnh đại diện và bộ sưu tập ảnh chi tiết (ảnh sẽ được tải lên khi bấm lưu)
-                </p>
-              </div>
-
-              {/* Ảnh đại diện */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center">
-                  {thumbnail ? (
-                    <Image
-                      src={thumbnail}
-                      alt="Thumbnail"
-                      fill
-                      unoptimized={thumbnail.startsWith("blob:")}
-                      sizes="160px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <ImageIcon className="size-8 text-muted-foreground/40" />
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
-                    <Upload className="size-3.5" />
-                    <span>Chọn ảnh đại diện</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleSelectThumbnail}
-                    />
-                  </label>
-                  {thumbnail && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setThumbnail(null);
-                        setThumbnailFile(null);
-                      }}
-                      className="ml-3 text-xs font-semibold text-destructive hover:underline cursor-pointer"
-                    >
-                      Gỡ ảnh
-                    </button>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Dung lượng tối đa 10MB.
-                  </p>
-                </div>
-              </div>
-
-              {/* Danh sách hình ảnh sản phẩm (Gallery) */}
-              <div className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      Bộ sưu tập ảnh chi tiết ({galleryImages.length})
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Chọn nhiều ảnh để hiển thị ở trang chi tiết sản phẩm.
-                    </p>
-                  </div>
-                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-colors cursor-pointer">
-                    <Plus className="size-3.5" />
-                    <span>Thêm ảnh</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      className="hidden"
-                      onChange={handleSelectGalleryImages}
-                    />
-                  </label>
-                </div>
-
-                {galleryImages.length > 0 && (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {galleryImages.map((img) => (
-                      <div
-                        key={img.id}
-                        className="group relative aspect-4/3 overflow-hidden rounded-xl border border-border/80 bg-background"
-                      >
-                        <Image
-                          src={img.url}
-                          alt="Ảnh sản phẩm"
-                          fill
-                          unoptimized={img.url.startsWith("blob:")}
-                          sizes="160px"
-                          className="object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveGalleryImage(img.id)}
-                          aria-label="Xóa ảnh này"
-                          className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-destructive transition-colors cursor-pointer"
-                        >
-                          <X className="size-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
             </section>
           </div>
@@ -899,6 +1005,18 @@ export default function ProductForm({ productId }: { productId?: number }) {
           </div>
         </div>
       </form>
+
+      {/* Dialog xem trước phóng to ảnh đã chọn */}
+      <ProductImageDialog
+        images={previewImages}
+        productName={watchedViName?.trim() || "Xem trước hình ảnh sản phẩm"}
+        tag="Xem trước ảnh"
+        description="Xem phóng to ảnh đại diện và bộ sưu tập hình ảnh sản phẩm trước khi lưu."
+        isOpen={previewOpen}
+        onOpenChange={setPreviewOpen}
+        currentIndex={previewIndex}
+        onIndexChange={setPreviewIndex}
+      />
     </div>
   );
 }

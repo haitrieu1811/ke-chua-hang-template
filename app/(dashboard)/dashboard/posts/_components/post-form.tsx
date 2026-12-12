@@ -8,12 +8,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
+  ExternalLink,
   ImageIcon,
   Languages,
   Loader2,
   Save,
   Sparkles,
   Upload,
+  Wand2,
 } from "lucide-react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import z from "zod";
@@ -21,7 +23,9 @@ import z from "zod";
 import { postCategoryApis } from "@/apis/category.api";
 import mediaApis from "@/apis/media.api";
 import postApis, { type CreatePostBodyType } from "@/apis/post.api";
+import ProductImageDialog from "@/components/product-image-dialog";
 import FilterTabs from "@/components/filter-tabs";
+import ItemAnalyticsPanel from "@/components/item-analytics-panel";
 import RichTextEditor from "@/components/rich-text-editor";
 import SeoScorePanel from "@/components/seo-score-panel";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -36,6 +40,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/toast";
 import PATH from "@/constants/path";
 import { HttpError } from "@/lib/http";
+import { generateThumbnailFromTitle } from "@/lib/thumbnail-generator";
 
 const LANGUAGES = [
   { id: "vi", label: "Tiếng Việt" },
@@ -93,9 +98,14 @@ export default function PostForm({ postId }: { postId?: number }) {
   const queryClient = useQueryClient();
   const isEdit = Boolean(postId);
 
+  const [activeTab, setActiveTab] = React.useState<"editor" | "analytics">(
+    "editor",
+  );
   const [activeLang, setActiveLang] = React.useState<LangCode>("vi");
   const [thumbnail, setThumbnail] = React.useState<string | null>(null);
   const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
+  const [previewIndex, setPreviewIndex] = React.useState(0);
   const [uploading, setUploading] = React.useState(false);
   const [translating, setTranslating] = React.useState(false);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -166,6 +176,30 @@ export default function PostForm({ postId }: { postId?: number }) {
           ?.translations[0]?.name ||
         categories.find((c) => String(c.id) === selectedCategoryId)?.slug ||
         "Chọn danh mục bài viết";
+
+  const handleGenerateThumbnail = async () => {
+    const title = form.getValues("translations.vi.title")?.trim();
+    if (!title) return;
+    try {
+      const { file, previewUrl } = await generateThumbnailFromTitle({
+        title,
+        badge:
+          selectedCategoryId !== "none" ? selectedCategoryLabel : undefined,
+        type: "post",
+      });
+      setThumbnailFile(file);
+      setThumbnail(previewUrl);
+      toast.add({
+        title: "Đã tạo ảnh bìa từ tiêu đề bài viết",
+        type: "success",
+      });
+    } catch {
+      toast.add({
+        title: "Không thể tạo ảnh tự động",
+        type: "error",
+      });
+    }
+  };
 
   const handleSelectThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -376,6 +410,17 @@ export default function PostForm({ postId }: { postId?: number }) {
         </div>
 
         <div className="flex items-center gap-2.5">
+          {isEdit && postData?.payload?.slug && (
+            <Link
+              href={`${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(postData.payload.slug)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-sm font-bold text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+            >
+              <ExternalLink className="size-4 text-orange-500" />
+              <span className="hidden sm:inline">Xem trên web</span>
+            </Link>
+          )}
           <Link
             href={PATH.DASHBOARD_POSTS}
             className="rounded-xl border border-border/80 bg-card px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
@@ -406,10 +451,31 @@ export default function PostForm({ postId }: { postId?: number }) {
         </div>
       </div>
 
+      {/* Tabs: Nội dung bài viết / Phân tích truy cập */}
+      <FilterTabs
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { value: "editor", label: "Nội dung bài viết" },
+          { value: "analytics", label: "Phân tích truy cập" },
+        ]}
+      />
+
+      {activeTab === "analytics" && (
+        <ItemAnalyticsPanel
+          path={
+            isEdit && postData?.payload?.slug
+              ? `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(postData.payload.slug)}`
+              : null
+          }
+          itemLabel="bài viết"
+        />
+      )}
+
       <form
         id="post-form"
         onSubmit={onSubmit}
-        className="space-y-6"
+        className={activeTab === "analytics" ? "hidden" : "space-y-6"}
       >
         {formError && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
@@ -430,14 +496,99 @@ export default function PostForm({ postId }: { postId?: number }) {
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-          {/* CỘT TRÁI (8 cột): Nội dung & Ảnh bìa */}
+          {/* CỘT TRÁI (8 cột): Ảnh bìa & Nội dung */}
           <div className="lg:col-span-8 space-y-6">
-            {/* Nhóm 1: Nội dung bài viết */}
+            {/* Nhóm 1: Ảnh bìa bài viết */}
+            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
+              <div className="border-b border-border/60 pb-4">
+                <h2 className="text-base font-black uppercase text-foreground">
+                  1. Ảnh bìa bài viết
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Ảnh đại diện hiển thị trên danh sách tin tức và kết quả tìm kiếm (tải lên khi bấm lưu)
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div
+                  role={thumbnail ? "button" : undefined}
+                  tabIndex={thumbnail ? 0 : undefined}
+                  onClick={() => {
+                    if (thumbnail) {
+                      setPreviewIndex(0);
+                      setPreviewOpen(true);
+                    }
+                  }}
+                  title={thumbnail ? "Nhấn để xem phóng to ảnh" : undefined}
+                  className={`relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center ${
+                    thumbnail ? "cursor-zoom-in hover:border-primary/60 transition-colors" : ""
+                  }`}
+                >
+                  {thumbnail ? (
+                    <Image
+                      src={thumbnail}
+                      alt="Thumbnail"
+                      fill
+                      unoptimized={thumbnail.startsWith("blob:")}
+                      sizes="160px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <ImageIcon className="size-8 text-muted-foreground/40" />
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
+                      <Upload className="size-3.5" />
+                      <span>Chọn ảnh bìa</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleSelectThumbnail}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleGenerateThumbnail}
+                      disabled={!viTitleValue?.trim()}
+                      title={
+                        viTitleValue?.trim()
+                          ? "Tự động tạo ảnh bìa từ tiêu đề bài viết"
+                          : "Nhập tiêu đề bài viết (Tiếng Việt) trước để tạo ảnh"
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3.5 py-2 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <Wand2 className="size-3.5" />
+                      <span>Tự tạo ảnh từ tiêu đề</span>
+                    </button>
+                    {thumbnail && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setThumbnail(null);
+                          setThumbnailFile(null);
+                        }}
+                        className="ml-1 text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                      >
+                        Gỡ ảnh
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Dung lượng tối đa 10MB. Nhập tiêu đề bài viết tiếng Việt để dùng nút tự tạo ảnh.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Nhóm 2: Nội dung bài viết */}
             <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
                 <div>
                   <h2 className="text-base font-black uppercase text-foreground">
-                    1. Nội dung bài viết
+                    2. Nội dung bài viết
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Nhập tiêu đề và nội dung chi tiết theo từng ngôn ngữ
@@ -528,62 +679,6 @@ export default function PostForm({ postId }: { postId?: number }) {
                     <em>Tự động dịch</em> hoặc khi bấm lưu.
                   </span>
                 </p>
-              </div>
-            </section>
-
-            {/* Nhóm 2: Ảnh bìa bài viết */}
-            <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
-              <div className="border-b border-border/60 pb-4">
-                <h2 className="text-base font-black uppercase text-foreground">
-                  2. Ảnh bìa bài viết
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Ảnh đại diện hiển thị trên danh sách tin tức và kết quả tìm kiếm (tải lên khi bấm lưu)
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                <div className="relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center">
-                  {thumbnail ? (
-                    <Image
-                      src={thumbnail}
-                      alt="Thumbnail"
-                      fill
-                      unoptimized={thumbnail.startsWith("blob:")}
-                      sizes="160px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <ImageIcon className="size-8 text-muted-foreground/40" />
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
-                    <Upload className="size-3.5" />
-                    <span>Chọn ảnh bìa</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleSelectThumbnail}
-                    />
-                  </label>
-                  {thumbnail && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setThumbnail(null);
-                        setThumbnailFile(null);
-                      }}
-                      className="ml-3 text-xs font-semibold text-destructive hover:underline cursor-pointer"
-                    >
-                      Gỡ ảnh
-                    </button>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Dung lượng tối đa 10MB.
-                  </p>
-                </div>
               </div>
             </section>
           </div>
@@ -696,6 +791,20 @@ export default function PostForm({ postId }: { postId?: number }) {
           </div>
         </div>
       </form>
+
+      {/* Dialog xem trước phóng to ảnh bìa */}
+      {thumbnail && (
+        <ProductImageDialog
+          images={[thumbnail]}
+          productName={watchedViTitle?.trim() || "Xem trước ảnh bìa bài viết"}
+          tag="Xem trước ảnh"
+          description="Xem phóng to ảnh bìa bài viết trước khi lưu."
+          isOpen={previewOpen}
+          onOpenChange={setPreviewOpen}
+          currentIndex={previewIndex}
+          onIndexChange={setPreviewIndex}
+        />
+      )}
     </div>
   );
 }

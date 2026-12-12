@@ -61,7 +61,7 @@ type RichTextEditorProps = {
 };
 
 const CONTENT_STYLES =
-  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_th]:border [&_th]:border-border [&_th]:bg-muted/60 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_td]:border [&_td]:border-border [&_td]:px-3 [&_td]:py-2";
+  "text-sm text-foreground [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-4 [&_h2]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:mt-3 [&_h3]:mb-1.5 [&_p]:mb-2.5 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-2.5 [&_blockquote]:border-l-4 [&_blockquote]:border-primary/40 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_img]:rounded-xl [&_img]:max-w-full [&_img]:h-auto [&_img]:my-4 [&_img]:border [&_img]:border-border/60 [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_table]:w-full [&_table]:border-collapse [&_table]:my-4 [&_table]:border [&_table]:border-zinc-400 dark:[&_table]:border-zinc-600 [&_th]:border [&_th]:border-zinc-400 dark:[&_th]:border-zinc-600 [&_th]:bg-muted [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_td]:border [&_td]:border-zinc-400 dark:[&_td]:border-zinc-600 [&_td]:px-3 [&_td]:py-2";
 
 function ToolbarBtn({
   onClick,
@@ -461,11 +461,29 @@ export default function RichTextEditor({
                 <Columns3 className="size-4" />
               </ToolbarBtn>
               <ToolbarBtn
+                title="Xóa cột hiện tại"
+                disabled={isPreview}
+                onClick={() => editor?.chain().focus().deleteColumn().run()}
+              >
+                <span className="text-[11px] font-black leading-none text-destructive">
+                  C−
+                </span>
+              </ToolbarBtn>
+              <ToolbarBtn
                 title="Thêm dòng bên dưới"
                 disabled={isPreview}
                 onClick={() => editor?.chain().focus().addRowAfter().run()}
               >
                 <Rows3 className="size-4" />
+              </ToolbarBtn>
+              <ToolbarBtn
+                title="Xóa dòng hiện tại"
+                disabled={isPreview}
+                onClick={() => editor?.chain().focus().deleteRow().run()}
+              >
+                <span className="text-[11px] font-black leading-none text-destructive">
+                  R−
+                </span>
               </ToolbarBtn>
               <ToolbarBtn
                 title="Xóa bảng"

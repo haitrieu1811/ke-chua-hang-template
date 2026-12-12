@@ -1012,5 +1012,12 @@
       "viewAll": "Xem tất cả bài viết",
       "readMore": "Đọc tiếp"
     }
+  },
+  "NotFoundPage": {
+    "badge": "Lỗi 404 · Không tìm thấy trang",
+    "title": "Ôi! Kho hàng này đang trống",
+    "description": "Đường dẫn bạn truy cập không tồn tại, đã được di chuyển hoặc sản phẩm/bài viết hiện đang tạm ẩn. Hãy quay về trang chủ để tiếp tục khám phá các giải pháp kệ chứa hàng của Kệ Kim Phú nhé!",
+    "backHome": "Quay về trang chủ",
+    "imageAlt": "Minh họa kho hàng trống không tìm thấy trang 404"
   }
 }

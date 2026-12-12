@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -258,6 +259,18 @@ export default function PostManager() {
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+                          {item.slug && (
+                            <Link
+                              href={`${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(item.slug)}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Xem trên website"
+                              aria-label="Xem bài viết trên website"
+                              className="inline-flex size-8 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground hover:text-orange-500 hover:border-orange-500/40 transition-colors"
+                            >
+                              <ExternalLink className="size-3.5" />
+                            </Link>
+                          )}
                           <Link
                             href={`${PATH.DASHBOARD_POSTS}/${item.id}/edit`}
                             aria-label="Sửa bài viết"
