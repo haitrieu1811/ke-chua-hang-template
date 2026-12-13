@@ -31,15 +31,29 @@ export default function PageBanner({ pageKey, alt }: PageBannerProps) {
   if (!data?.imageUrl) return null
 
   return (
-    <section className="relative w-full aspect-3/2 overflow-hidden bg-white">
+    <section className="relative w-full aspect-3/2 overflow-hidden bg-white dark:bg-zinc-950">
       <Image
         src={data.imageUrl}
         alt={data.title || alt}
         fill
         priority
         sizes="100vw"
-        className="object-contain object-center"
+        className={
+          data.darkImageUrl
+            ? 'object-contain object-center dark:hidden'
+            : 'object-contain object-center'
+        }
       />
+      {data.darkImageUrl && (
+        <Image
+          src={data.darkImageUrl}
+          alt={`${data.title || alt} (Dark)`}
+          fill
+          priority
+          sizes="100vw"
+          className="hidden dark:block object-contain object-center"
+        />
+      )}
     </section>
   )
 }

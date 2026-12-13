@@ -8,6 +8,7 @@ export type BannerItem = {
   pageKey: string | null
   title: string | null
   imageUrl: string
+  darkImageUrl?: string | null
   isActive: boolean
   sortOrder: number
   createdAt: string
@@ -24,6 +25,7 @@ export type CreateBannerBodyType = {
   pageKey?: string | null
   title?: string | null
   imageUrl: string
+  darkImageUrl?: string | null
   isActive?: boolean
   sortOrder?: number
 }

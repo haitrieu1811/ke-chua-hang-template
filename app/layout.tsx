@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
-import { Chivo as FontSans } from 'next/font/google'
+import { Geist as FontSans } from 'next/font/google'
 import NextTopLoader from 'nextjs-toploader'
 import { Suspense } from 'react'
 
@@ -9,9 +9,9 @@ import RefreshToken from '@/components/refresh-token'
 import TanstackQueryProvider from '@/components/tanstack-query-provider'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/toast'
+import ENV_CONFIG from '@/config'
 import { cn } from '@/lib/utils'
 import './globals.css'
-import ENV_CONFIG from '@/config'
 
 const fontSans = FontSans({
   subsets: ['latin'],

@@ -426,7 +426,10 @@ export default function ChristmasDecor() {
           {Array.from({ length: 20 }).map((_, idx) => (
             <span
               key={idx}
-              className={cn('mt-0.5 size-2 rounded-full shadow-md animate-pulse', BULB_COLORS[idx % BULB_COLORS.length])}
+              className={cn(
+                'mt-0.5 size-2 rounded-full shadow-md animate-pulse',
+                BULB_COLORS[idx % BULB_COLORS.length],
+              )}
               style={{
                 animationDelay: `${(idx % 4) * 350}ms`,
                 animationDuration: '2.2s',
@@ -437,7 +440,9 @@ export default function ChristmasDecor() {
       )}
 
       {/* 2. Hiệu ứng tuyết rơi toàn màn hình */}
-      {snowEnabled && <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />}
+      {snowEnabled && (
+        <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />
+      )}
 
       {/* 3. Decor cố định 2 bên trái/phải (hiển thị cả mobile & desktop, không che nút liên hệ) */}
       {visualsEnabled && (

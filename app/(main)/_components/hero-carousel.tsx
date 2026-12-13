@@ -36,6 +36,7 @@ export default function HomeCarousel() {
   const slides = (apiSlides ?? []).map((b) => ({
     id: b.id,
     image: b.imageUrl,
+    darkImage: b.darkImageUrl ?? null,
     alt: b.title || "Kệ Kim Phú",
   }));
 
@@ -87,15 +88,29 @@ export default function HomeCarousel() {
         <CarouselContent className="-ml-0 items-stretch">
           {slides.map((slide) => (
             <CarouselItem key={slide.id} className="pl-0">
-              <div className="relative w-full aspect-3/2 overflow-hidden bg-white">
+              <div className="relative w-full aspect-3/2 overflow-hidden bg-white dark:bg-zinc-950">
                 <Image
                   src={slide.image}
                   alt={slide.alt}
                   fill
                   priority
                   sizes="100vw"
-                  className="object-contain object-center"
+                  className={
+                    slide.darkImage
+                      ? "object-contain object-center dark:hidden"
+                      : "object-contain object-center"
+                  }
                 />
+                {slide.darkImage && (
+                  <Image
+                    src={slide.darkImage}
+                    alt={`${slide.alt} (Dark)`}
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="hidden dark:block object-contain object-center"
+                  />
+                )}
               </div>
             </CarouselItem>
           ))}

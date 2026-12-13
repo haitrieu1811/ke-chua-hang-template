@@ -62,11 +62,7 @@ function BirthdayBalloonsCorner({ side }: { side: 'left' | 'right' }) {
           : 'pointer-events-none fixed top-2 right-1.5 sm:right-2.5 z-50'
       }
     >
-      <svg
-        viewBox="0 0 110 110"
-        className="w-10 sm:w-16 lg:w-20 h-auto drop-shadow-md select-none"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 110 110" className="w-10 sm:w-16 lg:w-20 h-auto drop-shadow-md select-none" aria-hidden="true">
         {/* Dây bóng bay */}
         <path d="M32 60 Q36 84 48 104" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
         <path d="M58 56 Q56 80 52 104" fill="none" stroke="#ef4444" strokeWidth="1.5" />
@@ -105,10 +101,7 @@ function BirthdayCakeSvg() {
 
       {/* Tầng bánh trên */}
       <rect x="38" y="40" width="64" height="26" rx="6" fill="#fda4af" stroke="#e11d48" strokeWidth="1.5" />
-      <path
-        d="M38 46 Q46 54 54 46 Q62 54 70 46 Q78 54 86 46 Q94 54 102 46 L102 40 L38 40 Z"
-        fill="#fff1f2"
-      />
+      <path d="M38 46 Q46 54 54 46 Q62 54 70 46 Q78 54 86 46 Q94 54 102 46 L102 40 L38 40 Z" fill="#fff1f2" />
 
       {/* Tầng bánh dưới */}
       <rect x="20" y="66" width="100" height="34" rx="8" fill="#dc2626" stroke="#991b1b" strokeWidth="1.5" />
@@ -214,6 +207,7 @@ export default function KimPhuBirthdayDecor() {
       const nextFx = localStorage.getItem(DECOR_LS_KEYS.FX) !== 'false'
       const nextVisuals = localStorage.getItem(DECOR_LS_KEYS.VISUALS) !== 'false'
       const nextMusic = nextOn && localStorage.getItem(DECOR_LS_KEYS.MUSIC) !== 'false'
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEnabled(nextOn)
       setFxEnabled(nextFx)
       setVisualsEnabled(nextVisuals)
@@ -313,8 +307,7 @@ export default function KimPhuBirthdayDecor() {
       return
     }
     const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
 
     const ctx = new AudioCtx()
