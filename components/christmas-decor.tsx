@@ -1,7 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { Snowflake, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { Snowflake, Sparkles } from 'lucide-react'
+import { DECOR_LS_KEYS, DecorControlBar } from '@/components/decor-control-bar'
 import { cn } from '@/lib/utils'
 
 // Giai điệu "We Wish You a Merry Christmas" nhẹ nhàng theo kiểu hộp nhạc (tần số Hz, thời lượng giây)
@@ -116,9 +117,9 @@ function ReindeerGiftIllustration() {
   )
 }
 
-const LS_CHRISTMAS_KEY = 'kkp_christmas_enabled'
-const LS_SNOW_KEY = 'kkp_christmas_snow'
-const LS_MUSIC_KEY = 'kkp_christmas_music'
+const LS_CHRISTMAS_KEY = DECOR_LS_KEYS.ENABLED
+const LS_SNOW_KEY = DECOR_LS_KEYS.FX
+const LS_MUSIC_KEY = DECOR_LS_KEYS.MUSIC
 
 export default function ChristmasDecor() {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
@@ -130,6 +131,7 @@ export default function ChristmasDecor() {
   const [hydrated, setHydrated] = React.useState(false)
   const [christmasEnabled, setChristmasEnabled] = React.useState(true)
   const [snowEnabled, setSnowEnabled] = React.useState(true)
+  const [visualsEnabled, setVisualsEnabled] = React.useState(true)
   const [musicEnabled, setMusicEnabled] = React.useState(true)
 
   // Đọc trạng thái đã lưu từ localStorage sau khi mount (tránh lỗi Hydration)
@@ -137,15 +139,18 @@ export default function ChristmasDecor() {
     try {
       const savedChristmas = localStorage.getItem(LS_CHRISTMAS_KEY)
       const savedSnow = localStorage.getItem(LS_SNOW_KEY)
+      const savedVisuals = localStorage.getItem(DECOR_LS_KEYS.VISUALS)
       const savedMusic = localStorage.getItem(LS_MUSIC_KEY)
 
       const nextChristmas = savedChristmas !== 'false'
       const nextSnow = savedSnow !== 'false'
+      const nextVisuals = savedVisuals !== 'false'
       const nextMusic = nextChristmas && savedMusic !== 'false'
 
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setChristmasEnabled(nextChristmas)
       setSnowEnabled(nextSnow)
+      setVisualsEnabled(nextVisuals)
       setMusicEnabled(nextMusic)
       userMutedRef.current = !nextMusic
     } catch {
@@ -343,6 +348,16 @@ export default function ChristmasDecor() {
     })
   }
 
+  const handleToggleVisuals = () => {
+    setVisualsEnabled((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(DECOR_LS_KEYS.VISUALS, String(next))
+      } catch {}
+      return next
+    })
+  }
+
   const handleToggleMusic = () => {
     if (musicEnabled) {
       userMutedRef.current = true
@@ -383,113 +398,85 @@ export default function ChristmasDecor() {
 
   if (!christmasEnabled) {
     return (
-      <button
-        type="button"
-        onClick={handleToggleChristmas}
-        title="Bật chế độ Giáng Sinh"
-        aria-label="Bật chế độ Giáng Sinh"
-        className="fixed bottom-5 left-5 z-50 inline-flex items-center gap-1.5 rounded-full border border-red-500/35 bg-card/95 px-3 py-2 text-xs font-bold text-red-600 dark:text-red-400 shadow-lg backdrop-blur-md hover:bg-red-500/10 transition-colors cursor-pointer"
-      >
-        <Sparkles className="size-3.5 text-amber-500" />
-        <span>Bật Noel</span>
-      </button>
+      <DecorControlBar
+        enabled={false}
+        fxEnabled={snowEnabled}
+        visualsEnabled={visualsEnabled}
+        musicEnabled={musicEnabled}
+        modeLabel="Giáng Sinh"
+        modeIcon={<Sparkles className="size-4 text-amber-300" />}
+        fxIcon={<Snowflake className="size-4" />}
+        containerClassName="border-2 border-red-400/80 bg-linear-to-r from-red-700 to-emerald-700 text-white"
+        onToggleFx={handleToggleSnow}
+        onToggleVisuals={handleToggleVisuals}
+        onToggleMusic={handleToggleMusic}
+        onToggleMode={handleToggleChristmas}
+      />
     )
   }
 
   return (
     <>
       {/* 1. Dây đèn Noel lung linh mỏng ở mép trên cùng */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 inset-x-0 z-60 flex justify-around overflow-hidden px-2"
-      >
-        {Array.from({ length: 20 }).map((_, idx) => (
-          <span
-            key={idx}
-            className={cn('mt-0.5 size-2 rounded-full shadow-md animate-pulse', BULB_COLORS[idx % BULB_COLORS.length])}
-            style={{
-              animationDelay: `${(idx % 4) * 350}ms`,
-              animationDuration: '2.2s',
-            }}
-          />
-        ))}
-      </div>
+      {visualsEnabled && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed top-0 inset-x-0 z-60 flex justify-around overflow-hidden px-2"
+        >
+          {Array.from({ length: 20 }).map((_, idx) => (
+            <span
+              key={idx}
+              className={cn('mt-0.5 size-2 rounded-full shadow-md animate-pulse', BULB_COLORS[idx % BULB_COLORS.length])}
+              style={{
+                animationDelay: `${(idx % 4) * 350}ms`,
+                animationDuration: '2.2s',
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* 2. Hiệu ứng tuyết rơi toàn màn hình */}
-      {snowEnabled && <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-40" />}
+      {snowEnabled && <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />}
 
       {/* 3. Decor cố định 2 bên trái/phải (hiển thị cả mobile & desktop, không che nút liên hệ) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-20 left-2 sm:left-3 z-40 flex flex-col items-center animate-bounce"
-        style={{ animationDuration: '3.8s' }}
-      >
-        <SantaGiftIllustration />
-      </div>
+      {visualsEnabled && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed bottom-20 left-2 sm:left-3 z-40 flex flex-col items-center animate-bounce"
+            style={{ animationDuration: '3.8s' }}
+          >
+            <SantaGiftIllustration />
+          </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed bottom-64 sm:bottom-72 right-2 sm:right-3 z-40 flex flex-col items-center animate-bounce"
-        style={{ animationDuration: '4.2s', animationDelay: '400ms' }}
-      >
-        <ReindeerGiftIllustration />
-      </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed bottom-64 sm:bottom-72 right-2 sm:right-3 z-40 flex flex-col items-center animate-bounce"
+            style={{ animationDuration: '4.2s', animationDelay: '400ms' }}
+          >
+            <ReindeerGiftIllustration />
+          </div>
+        </>
+      )}
 
-      {/* 4. Thanh điều khiển Noel gọn đẹp góc dưới bên trái */}
-      <div className="fixed bottom-5 left-5 z-50 flex items-center gap-1.5 rounded-full border border-red-500/35 bg-card/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
-        <span className="inline-flex items-center gap-1 pr-1 text-xs font-extrabold text-red-600 dark:text-red-400">
-          <Sparkles className="size-3.5 text-amber-500" />
-          <span className="hidden sm:inline">Giáng Sinh</span>
-        </span>
-
-        <button
-          type="button"
-          onClick={handleToggleSnow}
-          title={snowEnabled ? 'Tắt tuyết rơi' : 'Bật tuyết rơi'}
-          aria-label={snowEnabled ? 'Tắt tuyết rơi' : 'Bật tuyết rơi'}
-          className={cn(
-            'inline-flex size-8 items-center justify-center rounded-full transition-colors cursor-pointer',
-            snowEnabled ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400' : 'text-muted-foreground hover:bg-muted',
-          )}
-        >
-          <Snowflake className="size-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={handleToggleMusic}
-          title={musicEnabled ? 'Tắt nhạc Noel' : 'Bật nhạc Noel'}
-          aria-label={musicEnabled ? 'Tắt nhạc Noel' : 'Bật nhạc Noel'}
-          className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
-            musicEnabled
-              ? 'bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/25'
-              : 'bg-muted text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {musicEnabled ? (
-            <>
-              <Volume2 className="size-3.5" />
-              <span className="hidden sm:inline">Tắt nhạc</span>
-            </>
-          ) : (
-            <>
-              <VolumeX className="size-3.5" />
-              <span className="hidden sm:inline">Bật nhạc</span>
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleToggleChristmas}
-          title="Tắt chế độ Giáng Sinh"
-          aria-label="Tắt chế độ Giáng Sinh"
-          className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/15 hover:text-destructive transition-colors cursor-pointer"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
+      {/* 4. Thanh điều khiển Noel gọn đẹp (chỉ icon + tooltip + nút thu gọn) */}
+      <DecorControlBar
+        enabled={christmasEnabled}
+        fxEnabled={snowEnabled}
+        visualsEnabled={visualsEnabled}
+        musicEnabled={musicEnabled}
+        modeLabel="Giáng Sinh"
+        modeIcon={<Sparkles className="size-4 text-amber-300" />}
+        fxIcon={<Snowflake className="size-4" />}
+        containerClassName="border-2 border-red-400/80 bg-linear-to-r from-red-700 to-emerald-700 text-white"
+        fxActiveClassName="bg-sky-400/25 text-sky-200"
+        musicActiveClassName="bg-amber-300 text-red-950 hover:bg-amber-200"
+        onToggleFx={handleToggleSnow}
+        onToggleVisuals={handleToggleVisuals}
+        onToggleMusic={handleToggleMusic}
+        onToggleMode={handleToggleChristmas}
+      />
     </>
   )
 }

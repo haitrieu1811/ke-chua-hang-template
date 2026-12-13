@@ -1022,5 +1022,25 @@
     "description": "您访问的页面不存在、已被移动或暂时隐藏。请返回首页继续浏览金富货架的仓储解决方案！",
     "backHome": "返回首页",
     "imageAlt": "404 空仓库货架插图"
+  },
+  "DecorControl": {
+    "hideFx": "隐藏特效",
+    "showFx": "显示特效",
+    "hideVisuals": "隐藏装饰",
+    "showVisuals": "显示装饰",
+    "muteMusic": "关闭音乐",
+    "unmuteMusic": "开启音乐",
+    "turnOffMode": "关闭模式",
+    "turnOnMode": "开启{mode}模式",
+    "collapseMenu": "收起菜单",
+    "expandMenu": "展开{mode}菜单",
+    "modes": {
+      "christmas": "圣诞节",
+      "tet": "农历新年",
+      "reunification": "4/30 统一日",
+      "midAutumn": "中秋节",
+      "nationalDay": "9/2 国庆节",
+      "kimPhuBirthday": "金富生日"
+    }
   }
 }

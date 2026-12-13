@@ -1019,5 +1019,25 @@
     "description": "Đường dẫn bạn truy cập không tồn tại, đã được di chuyển hoặc sản phẩm/bài viết hiện đang tạm ẩn. Hãy quay về trang chủ để tiếp tục khám phá các giải pháp kệ chứa hàng của Kệ Kim Phú nhé!",
     "backHome": "Quay về trang chủ",
     "imageAlt": "Minh họa kho hàng trống không tìm thấy trang 404"
+  },
+  "DecorControl": {
+    "hideFx": "Ẩn hiệu ứng",
+    "showFx": "Hiện hiệu ứng",
+    "hideVisuals": "Ẩn trang trí",
+    "showVisuals": "Hiện trang trí",
+    "muteMusic": "Tắt nhạc",
+    "unmuteMusic": "Bật nhạc",
+    "turnOffMode": "Tắt chế độ",
+    "turnOnMode": "Bật chế độ {mode}",
+    "collapseMenu": "Thu gọn menu",
+    "expandMenu": "Mở rộng menu {mode}",
+    "modes": {
+      "christmas": "Giáng Sinh",
+      "tet": "Tết Nguyên Đán",
+      "reunification": "30/4 Giải Phóng",
+      "midAutumn": "Trung Thu",
+      "nationalDay": "Quốc Khánh 2/9",
+      "kimPhuBirthday": "Sinh nhật Kim Phú"
+    }
   }
 }

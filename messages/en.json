@@ -1022,5 +1022,25 @@
     "description": "The page you are looking for does not exist, has been moved, or is currently unavailable. Return to the homepage to explore Kệ Kim Phú's warehouse racking solutions!",
     "backHome": "Back to Homepage",
     "imageAlt": "404 empty warehouse racking illustration"
+  },
+  "DecorControl": {
+    "hideFx": "Hide effects",
+    "showFx": "Show effects",
+    "hideVisuals": "Hide decorations",
+    "showVisuals": "Show decorations",
+    "muteMusic": "Mute music",
+    "unmuteMusic": "Play music",
+    "turnOffMode": "Turn off mode",
+    "turnOnMode": "Turn on {mode}",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand {mode} menu",
+    "modes": {
+      "christmas": "Christmas",
+      "tet": "Lunar New Year",
+      "reunification": "Reunification Day",
+      "midAutumn": "Mid-Autumn",
+      "nationalDay": "National Day 2/9",
+      "kimPhuBirthday": "Kim Phu Birthday"
+    }
   }
 }

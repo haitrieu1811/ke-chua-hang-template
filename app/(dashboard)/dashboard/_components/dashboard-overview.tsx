@@ -19,6 +19,7 @@ import {
   Package,
   Phone,
   Plus,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import {
@@ -37,6 +38,8 @@ import { postCategoryApis, productCategoryApis } from "@/apis/category.api";
 import contactApis from "@/apis/contact.api";
 import postApis from "@/apis/post.api";
 import productApis from "@/apis/product.api";
+import siteSettingApis from "@/apis/site-setting.api";
+import { DecorMode } from "@/constants/decor";
 import {
   type ChartConfig,
   ChartContainer,
@@ -128,6 +131,23 @@ export default function DashboardOverview() {
     queryFn: () => analyticsApis.getSummary({ days: 7 }),
     refetchInterval: 30 * 1000,
   });
+
+  const { data: siteSettingData } = useQuery({
+    queryKey: ["dashboard-site-settings"],
+    queryFn: () => siteSettingApis.get(),
+    staleTime: 30 * 1000,
+  });
+
+  const currentDecorMode = siteSettingData?.payload?.decorMode ?? DecorMode.NONE;
+  const decorModeLabel: Record<DecorMode, string> = {
+    [DecorMode.NONE]: "Đang tắt",
+    [DecorMode.CHRISTMAS]: "Giáng Sinh (Noel)",
+    [DecorMode.TET]: "Tết Nguyên Đán",
+    [DecorMode.REUNIFICATION_30_4]: "Giải phóng miền Nam 30/4",
+    [DecorMode.MID_AUTUMN]: "Tết Trung Thu",
+    [DecorMode.NATIONAL_DAY_2_9]: "Quốc khánh 2/9",
+    [DecorMode.KIM_PHU_BIRTHDAY]: "Sinh nhật Kim Phú",
+  };
 
   const products = productsData?.payload?.data ?? [];
   const posts = postsData?.payload?.data ?? [];
@@ -239,6 +259,35 @@ export default function DashboardOverview() {
             <span>Thêm sản phẩm</span>
           </Link>
         </div>
+      </div>
+
+      {/* Alert thông báo tính năng trang trí website theo lễ hội */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-linear-to-r from-amber-500/10 via-primary/5 to-card px-5 py-3.5 shadow-xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            <Sparkles className="size-4.5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-foreground">
+              Trang trí website theo lễ hội · Hiện tại:{" "}
+              <span className="text-primary">
+                {decorModeLabel[currentDecorMode]}
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Bạn có thể chủ động bật/tắt chế độ Giáng Sinh (Noel) hoặc Tết
+              Nguyên Đán cho toàn bộ website trong phần Cài đặt.
+            </p>
+          </div>
+        </div>
+
+        <Link
+          href={PATH.DASHBOARD_SETTING}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition-colors shrink-0"
+        >
+          <span>Thay đổi chế độ</span>
+          <ArrowUpRight className="size-3.5" />
+        </Link>
       </div>
 
       {/* 4 Thẻ KPI thật */}
