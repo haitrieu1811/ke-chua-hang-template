@@ -35,6 +35,8 @@ interface DecorControlBarProps {
   fxActiveClassName?: string
   /** Class nút nhạc khi đang bật */
   musicActiveClassName?: string
+  /** Class vị trí thanh điều khiển (mặc định góc dưới trái, ở dashboard đặt góc dưới phải để tránh sidebar) */
+  positionClassName?: string
   onToggleFx: () => void
   onToggleVisuals: () => void
   onToggleMusic: () => void
@@ -63,6 +65,7 @@ export function DecorControlBar({
   fxIcon,
   containerClassName,
   musicActiveClassName = 'bg-white text-zinc-900',
+  positionClassName = 'bottom-3 left-3 sm:bottom-5 sm:left-5',
   onToggleFx,
   onToggleVisuals,
   onToggleMusic,
@@ -95,7 +98,7 @@ export function DecorControlBar({
   if (!enabled) {
     return (
       <TooltipProvider delay={150}>
-        <div className="fixed bottom-5 left-5 z-50">
+        <div className={cn('fixed z-50', positionClassName)}>
           <Tooltip>
             <TooltipTrigger
               render={
@@ -125,7 +128,7 @@ export function DecorControlBar({
   if (collapsed) {
     return (
       <TooltipProvider delay={150}>
-        <div className="fixed bottom-5 left-5 z-50">
+        <div className={cn('fixed z-50', positionClassName)}>
           <Tooltip>
             <TooltipTrigger
               render={
@@ -157,7 +160,8 @@ export function DecorControlBar({
     <TooltipProvider delay={150}>
       <div
         className={cn(
-          'fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-50 flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-1.5 shadow-xl max-w-[calc(100vw-1.5rem)]',
+          'fixed z-50 flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-1.5 shadow-xl max-w-[calc(100vw-1.5rem)]',
+          positionClassName,
           containerClassName,
         )}
       >

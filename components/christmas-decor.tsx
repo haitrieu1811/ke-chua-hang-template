@@ -121,7 +121,7 @@ const LS_CHRISTMAS_KEY = DECOR_LS_KEYS.ENABLED
 const LS_SNOW_KEY = DECOR_LS_KEYS.FX
 const LS_MUSIC_KEY = DECOR_LS_KEYS.MUSIC
 
-export default function ChristmasDecor() {
+export default function ChristmasDecor({ isDashboard = false }: { isDashboard?: boolean }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const audioCtxRef = React.useRef<AudioContext | null>(null)
   const musicTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -407,6 +407,7 @@ export default function ChristmasDecor() {
         modeIcon={<Sparkles className="size-4 text-amber-300" />}
         fxIcon={<Snowflake className="size-4" />}
         containerClassName="border-2 border-red-400/80 bg-linear-to-r from-red-700 to-emerald-700 text-white"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={handleToggleSnow}
         onToggleVisuals={handleToggleVisuals}
         onToggleMusic={handleToggleMusic}
@@ -444,8 +445,8 @@ export default function ChristmasDecor() {
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />
       )}
 
-      {/* 3. Decor cố định 2 bên trái/phải (hiển thị cả mobile & desktop, không che nút liên hệ) */}
-      {visualsEnabled && (
+      {/* 3. Decor cố định 2 bên trái/phải (chỉ hiện ở trang khách, không che giao diện Dashboard) */}
+      {visualsEnabled && !isDashboard && (
         <>
           <div
             aria-hidden="true"
@@ -477,6 +478,7 @@ export default function ChristmasDecor() {
         containerClassName="border-2 border-red-400/80 bg-linear-to-r from-red-700 to-emerald-700 text-white"
         fxActiveClassName="bg-sky-400/25 text-sky-200"
         musicActiveClassName="bg-amber-300 text-red-950 hover:bg-amber-200"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={handleToggleSnow}
         onToggleVisuals={handleToggleVisuals}
         onToggleMusic={handleToggleMusic}

@@ -168,7 +168,7 @@ const LS_TET_KEY = DECOR_LS_KEYS.ENABLED
 const LS_TET_PETALS_KEY = DECOR_LS_KEYS.FX
 const LS_TET_MUSIC_KEY = DECOR_LS_KEYS.MUSIC
 
-export default function TetDecor() {
+export default function TetDecor({ isDashboard = false }: { isDashboard?: boolean }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const audioCtxRef = React.useRef<AudioContext | null>(null)
   const musicTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -465,6 +465,7 @@ export default function TetDecor() {
         modeIcon={<Sparkles className="size-4 text-amber-300" />}
         fxIcon={<Flower2 className="size-4" />}
         containerClassName="border-2 border-amber-400/80 bg-linear-to-r from-red-800 via-red-700 to-red-800 text-amber-100"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={handleTogglePetals}
         onToggleVisuals={handleToggleVisuals}
         onToggleMusic={handleToggleMusic}
@@ -475,25 +476,31 @@ export default function TetDecor() {
 
   return (
     <>
-      {/* 1. Cành hoa mai vàng (góc trên trái) & hoa đào hồng (góc trên phải) */}
-      {visualsEnabled && (
-        <>
-          <div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 z-50">
-            <ApricotBranchCorner />
-          </div>
-          <div aria-hidden="true" className="pointer-events-none fixed top-0 right-0 z-50">
-            <PeachBranchCorner />
-          </div>
-        </>
-      )}
+      {/* 1. Viền Tết mảnh ở Dashboard hoặc cành mai/đào ở trang khách */}
+      {visualsEnabled &&
+        (isDashboard ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 inset-x-0 z-60 h-1 bg-linear-to-r from-red-700 via-amber-400 to-pink-500"
+          />
+        ) : (
+          <>
+            <div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 z-50">
+              <ApricotBranchCorner />
+            </div>
+            <div aria-hidden="true" className="pointer-events-none fixed top-0 right-0 z-50">
+              <PeachBranchCorner />
+            </div>
+          </>
+        ))}
 
       {/* 2. Hiệu ứng hoa mai 5 cánh & cánh hoa đào bay chéo theo gió xuân */}
       {petalsEnabled && (
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />
       )}
 
-      {/* 3. Câu đối & lồng đèn đỏ 2 bên (hiển thị cả mobile & desktop, tự thu gọn trên màn hình nhỏ) */}
-      {visualsEnabled && (
+      {/* 3. Câu đối & lồng đèn đỏ 2 bên (chỉ hiện ở trang khách) */}
+      {visualsEnabled && !isDashboard && (
         <>
           <div
             aria-hidden="true"
@@ -523,6 +530,7 @@ export default function TetDecor() {
         containerClassName="border-2 border-amber-400/80 bg-linear-to-r from-red-800 via-red-700 to-red-800 text-amber-100"
         fxActiveClassName="bg-amber-400/25 text-amber-200"
         musicActiveClassName="bg-amber-400 text-red-950 hover:bg-amber-300"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={handleTogglePetals}
         onToggleVisuals={handleToggleVisuals}
         onToggleMusic={handleToggleMusic}

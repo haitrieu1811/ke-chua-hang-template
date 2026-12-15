@@ -1,52 +1,107 @@
-"use client";
+'use client'
 
-import * as React from "react";
-import { Flag, Star } from "lucide-react";
-import { DECOR_LS_KEYS, DecorControlBar } from "@/components/decor-control-bar";
+import * as React from 'react'
+import { Flag, Star } from 'lucide-react'
+import { DECOR_LS_KEYS, DecorControlBar } from '@/components/decor-control-bar'
 
 // Giai điệu chuẩn Quốc ca Việt Nam ("Tiến Quân Ca" - giọng Đô trưởng)
 const NATIONAL_ANTHEM_MELODY: Array<[number, number]> = [
   // Đoàn quân Việt Nam đi
-  [392.0, 0.28], [440.0, 0.28], [392.0, 0.28], [523.25, 0.42], [523.25, 0.55],
+  [392.0, 0.28],
+  [440.0, 0.28],
+  [392.0, 0.28],
+  [523.25, 0.42],
+  [523.25, 0.55],
   // Chung lòng cứu quốc
-  [587.33, 0.28], [523.25, 0.28], [659.25, 0.42], [659.25, 0.65],
+  [587.33, 0.28],
+  [523.25, 0.28],
+  [659.25, 0.42],
+  [659.25, 0.65],
   // Bước chân dồn vang trên đường gập ghềnh xa
-  [587.33, 0.26], [523.25, 0.26], [440.0, 0.26], [523.25, 0.35],
-  [523.25, 0.26], [440.0, 0.26], [392.0, 0.26], [329.63, 0.32], [392.0, 0.65],
+  [587.33, 0.26],
+  [523.25, 0.26],
+  [440.0, 0.26],
+  [523.25, 0.35],
+  [523.25, 0.26],
+  [440.0, 0.26],
+  [392.0, 0.26],
+  [329.63, 0.32],
+  [392.0, 0.65],
   // Cờ in máu chiến thắng mang hồn nước
-  [523.25, 0.28], [587.33, 0.28], [659.25, 0.36], [659.25, 0.28],
-  [659.25, 0.35], [587.33, 0.28], [523.25, 0.32], [783.99, 0.65],
+  [523.25, 0.28],
+  [587.33, 0.28],
+  [659.25, 0.36],
+  [659.25, 0.28],
+  [659.25, 0.35],
+  [587.33, 0.28],
+  [523.25, 0.32],
+  [783.99, 0.65],
   // Súng ngoài xa chen khúc quân hành ca
-  [659.25, 0.28], [523.25, 0.28], [587.33, 0.36], [587.33, 0.28],
-  [659.25, 0.32], [493.88, 0.28], [392.0, 0.32], [523.25, 0.7],
+  [659.25, 0.28],
+  [523.25, 0.28],
+  [587.33, 0.36],
+  [587.33, 0.28],
+  [659.25, 0.32],
+  [493.88, 0.28],
+  [392.0, 0.32],
+  [523.25, 0.7],
   // Đường vinh quang xây xác quân thù
-  [659.25, 0.28], [698.46, 0.28], [783.99, 0.4], [783.99, 0.28],
-  [880.0, 0.38], [783.99, 0.28], [659.25, 0.65],
+  [659.25, 0.28],
+  [698.46, 0.28],
+  [783.99, 0.4],
+  [783.99, 0.28],
+  [880.0, 0.38],
+  [783.99, 0.28],
+  [659.25, 0.65],
   // Thắng gian lao cùng nhau lập chiến khu
-  [659.25, 0.26], [587.33, 0.26], [523.25, 0.35], [392.0, 0.28],
-  [493.88, 0.28], [493.88, 0.28], [587.33, 0.35], [523.25, 0.65],
+  [659.25, 0.26],
+  [587.33, 0.26],
+  [523.25, 0.35],
+  [392.0, 0.28],
+  [493.88, 0.28],
+  [493.88, 0.28],
+  [587.33, 0.35],
+  [523.25, 0.65],
   // Vì nhân dân chiến đấu không ngừng
-  [659.25, 0.28], [698.46, 0.28], [783.99, 0.4], [783.99, 0.28],
-  [880.0, 0.38], [783.99, 0.28], [587.33, 0.65],
+  [659.25, 0.28],
+  [698.46, 0.28],
+  [783.99, 0.4],
+  [783.99, 0.28],
+  [880.0, 0.38],
+  [783.99, 0.28],
+  [587.33, 0.65],
   // Tiến mau ra sa trường
-  [659.25, 0.28], [587.33, 0.28], [523.25, 0.32], [523.25, 0.32], [392.0, 0.6],
+  [659.25, 0.28],
+  [587.33, 0.28],
+  [523.25, 0.32],
+  [523.25, 0.32],
+  [392.0, 0.6],
   // Tiến lên! Cùng tiến lên!
-  [783.99, 0.36], [659.25, 0.5], [523.25, 0.28], [880.0, 0.38], [783.99, 0.65],
+  [783.99, 0.36],
+  [659.25, 0.5],
+  [523.25, 0.28],
+  [880.0, 0.38],
+  [783.99, 0.65],
   // Nước non Việt Nam ta vững bền
-  [659.25, 0.28], [587.33, 0.28], [392.0, 0.28], [587.33, 0.35],
-  [587.33, 0.28], [659.25, 0.35], [523.25, 0.95],
-];
+  [659.25, 0.28],
+  [587.33, 0.28],
+  [392.0, 0.28],
+  [587.33, 0.35],
+  [587.33, 0.28],
+  [659.25, 0.35],
+  [523.25, 0.95],
+]
 
 type PeaceParticle = {
-  x: number;
-  y: number;
-  size: number;
-  speedX: number;
-  speedY: number;
-  wing: number;
-  opacity: number;
-  isDove: boolean; // chim bồ câu hòa bình hoặc cánh hoa phượng đỏ
-};
+  x: number
+  y: number
+  size: number
+  speedX: number
+  speedY: number
+  wing: number
+  opacity: number
+  isDove: boolean // chim bồ câu hòa bình hoặc cánh hoa phượng đỏ
+}
 
 /** Cờ Tổ quốc góc trên trái */
 function VietnamFlagCorner() {
@@ -55,7 +110,7 @@ function VietnamFlagCorner() {
       <path d="M8 8 Q45 0 80 10 T142 12 L138 78 Q100 84 68 74 T10 76 Z" fill="#da251d" />
       <polygon points="74,22 79,37 95,37 82,46 87,61 74,52 61,61 66,46 53,37 69,37" fill="#ffff00" />
     </svg>
-  );
+  )
 }
 
 /** Cờ Giải phóng miền Nam (đỏ - xanh dương - sao vàng) góc trên phải */
@@ -66,7 +121,7 @@ function LiberationFlagCorner() {
       <path d="M8 44 Q45 48 80 44 T140 44 L138 78 Q100 84 68 74 T10 76 Z" fill="#0066b3" />
       <polygon points="74,22 79,37 95,37 82,46 87,61 74,52 61,61 66,46 53,37 69,37" fill="#ffff00" />
     </svg>
-  );
+  )
 }
 
 /** Minh họa Dinh Độc Lập lịch sử (góc phải trên nút liên hệ) */
@@ -92,9 +147,7 @@ function IndependencePalaceSvg() {
 
       {/* Mặt tiền rèm trúc / lam đá dọc đặc trưng Dinh Độc Lập */}
       <rect x="24" y="45" width="132" height="28" fill="#374151" />
-      {[
-        28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116, 124, 132, 140, 148,
-      ].map((x) => (
+      {[28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116, 124, 132, 140, 148].map((x) => (
         <rect key={x} x={x} y="45" width="3.8" height="28" rx="0.8" fill="#f9fafb" />
       ))}
 
@@ -113,7 +166,7 @@ function IndependencePalaceSvg() {
       <ellipse cx="90" cy="100" rx="26" ry="4.5" fill="#e5e7eb" />
       <ellipse cx="90" cy="100" rx="12" ry="2.2" fill="#38bdf8" />
     </svg>
-  );
+  )
 }
 
 /** Minh họa Xe tăng 390 lịch sử húc đổ cổng Dinh Độc Lập */
@@ -139,34 +192,16 @@ function Tank390Svg() {
       <rect x="116" y="45.5" width="14" height="9.5" rx="2.5" fill="#3f6212" />
 
       {/* Tháp pháo (Turret) */}
-      <path
-        d="M46 64 C46 46 62 39 82 39 C100 39 112 48 112 64 Z"
-        fill="#365314"
-        stroke="#1a2e05"
-        strokeWidth="2"
-      />
+      <path d="M46 64 C46 46 62 39 82 39 C100 39 112 48 112 64 Z" fill="#365314" stroke="#1a2e05" strokeWidth="2" />
       {/* Nắp tháp pháo */}
       <rect x="66" y="34" width="22" height="5" rx="2.5" fill="#4d7c0f" />
       {/* Số hiệu 390 */}
-      <text
-        x="79"
-        y="57"
-        textAnchor="middle"
-        fill="#fef08a"
-        fontSize="12"
-        fontWeight="900"
-        fontFamily="sans-serif"
-      >
+      <text x="79" y="57" textAnchor="middle" fill="#fef08a" fontSize="12" fontWeight="900" fontFamily="sans-serif">
         390
       </text>
 
       {/* Thân xe tăng */}
-      <path
-        d="M22 64 L132 64 L144 76 L136 84 L18 84 L14 74 Z"
-        fill="#3f6212"
-        stroke="#1a2e05"
-        strokeWidth="2"
-      />
+      <path d="M22 64 L132 64 L144 76 L136 84 L18 84 L14 74 Z" fill="#3f6212" stroke="#1a2e05" strokeWidth="2" />
       {/* Chắn bùn & đèn pha */}
       <circle cx="136" cy="70" r="3.5" fill="#fef08a" />
       <rect x="26" y="68" width="22" height="6" rx="2" fill="#4d7c0f" />
@@ -181,25 +216,25 @@ function Tank390Svg() {
         </g>
       ))}
     </svg>
-  );
+  )
 }
 
-const LS_KEY = DECOR_LS_KEYS.ENABLED;
-const LS_FX_KEY = DECOR_LS_KEYS.FX;
-const LS_MUSIC_KEY = DECOR_LS_KEYS.MUSIC;
+const LS_KEY = DECOR_LS_KEYS.ENABLED
+const LS_FX_KEY = DECOR_LS_KEYS.FX
+const LS_MUSIC_KEY = DECOR_LS_KEYS.MUSIC
 
-export default function ReunificationDecor() {
-  const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const audioCtxRef = React.useRef<AudioContext | null>(null);
-  const musicTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isPlayingRef = React.useRef(false);
-  const userMutedRef = React.useRef(false);
+export default function ReunificationDecor({ isDashboard = false }: { isDashboard?: boolean }) {
+  const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
+  const audioCtxRef = React.useRef<AudioContext | null>(null)
+  const musicTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const isPlayingRef = React.useRef(false)
+  const userMutedRef = React.useRef(false)
 
-  const [hydrated, setHydrated] = React.useState(false);
-  const [enabled, setEnabled] = React.useState(true);
-  const [fxEnabled, setFxEnabled] = React.useState(true);
-  const [visualsEnabled, setVisualsEnabled] = React.useState(true);
-  const [musicEnabled, setMusicEnabled] = React.useState(true);
+  const [hydrated, setHydrated] = React.useState(false)
+  const [enabled, setEnabled] = React.useState(true)
+  const [fxEnabled, setFxEnabled] = React.useState(true)
+  const [visualsEnabled, setVisualsEnabled] = React.useState(true)
+  const [musicEnabled, setMusicEnabled] = React.useState(true)
 
   React.useEffect(() => {
     try {
@@ -207,6 +242,7 @@ export default function ReunificationDecor() {
       const nextFx = localStorage.getItem(LS_FX_KEY) !== "false";
       const nextVisuals = localStorage.getItem(DECOR_LS_KEYS.VISUALS) !== "false";
       const nextMusic = nextOn && localStorage.getItem(LS_MUSIC_KEY) !== "false";
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEnabled(nextOn);
       setFxEnabled(nextFx);
       setVisualsEnabled(nextVisuals);
@@ -214,23 +250,23 @@ export default function ReunificationDecor() {
       userMutedRef.current = !nextMusic;
     } catch {
     } finally {
-      setHydrated(true);
+      setHydrated(true)
     }
-  }, []);
+  }, [])
 
   // Hiệu ứng chim bồ câu trắng hòa bình bay ngang + cánh hoa phượng đỏ
   React.useEffect(() => {
-    if (!enabled || !fxEnabled) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!enabled || !fxEnabled) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
-    let animId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let animId = 0
+    let width = (canvas.width = window.innerWidth)
+    let height = (canvas.height = window.innerHeight)
 
-    const count = width < 768 ? 18 : 30;
+    const count = width < 768 ? 18 : 30
     const items: PeaceParticle[] = Array.from({ length: count }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -240,221 +276,226 @@ export default function ReunificationDecor() {
       wing: Math.random() * Math.PI * 2,
       opacity: 0.7 + Math.random() * 0.28,
       isDove: i % 4 === 0,
-    }));
+    }))
 
     const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener("resize", handleResize);
+      width = canvas.width = window.innerWidth
+      height = canvas.height = window.innerHeight
+    }
+    window.addEventListener('resize', handleResize)
 
     const render = () => {
-      ctx.clearRect(0, 0, width, height);
-      const isDark = document.documentElement.classList.contains("dark");
+      ctx.clearRect(0, 0, width, height)
+      const isDark = document.documentElement.classList.contains('dark')
       for (const p of items) {
-        p.wing += 0.08;
-        p.x += p.speedX;
-        p.y += p.speedY + Math.sin(p.wing * 0.4) * 0.25;
+        p.wing += 0.08
+        p.x += p.speedX
+        p.y += p.speedY + Math.sin(p.wing * 0.4) * 0.25
 
-        if (p.x > width + 24) p.x = -24;
+        if (p.x > width + 24) p.x = -24
         if (p.y > height + 24) {
-          p.y = -24;
-          p.x = Math.random() * width;
+          p.y = -24
+          p.x = Math.random() * width
         }
-        if (p.y < -24) p.y = height + 24;
+        if (p.y < -24) p.y = height + 24
 
-        ctx.save();
-        ctx.translate(p.x, p.y);
+        ctx.save()
+        ctx.translate(p.x, p.y)
         if (p.isDove) {
           // Vẽ chim bồ câu trắng vỗ cánh nhẹ
-          const flap = Math.sin(p.wing) * 4;
-          ctx.strokeStyle = isDark
-            ? `rgba(255, 255, 255, ${p.opacity})`
-            : `rgba(30, 64, 175, ${p.opacity * 0.75})`;
-          ctx.lineWidth = 2.2;
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(-p.size, -flap);
-          ctx.quadraticCurveTo(-p.size * 0.4, -p.size * 0.6 - flap, 0, 0);
-          ctx.quadraticCurveTo(p.size * 0.4, -p.size * 0.6 - flap, p.size, -flap);
-          ctx.stroke();
+          const flap = Math.sin(p.wing) * 4
+          ctx.strokeStyle = isDark ? `rgba(255, 255, 255, ${p.opacity})` : `rgba(30, 64, 175, ${p.opacity * 0.75})`
+          ctx.lineWidth = 2.2
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.moveTo(-p.size, -flap)
+          ctx.quadraticCurveTo(-p.size * 0.4, -p.size * 0.6 - flap, 0, 0)
+          ctx.quadraticCurveTo(p.size * 0.4, -p.size * 0.6 - flap, p.size, -flap)
+          ctx.stroke()
         } else {
           // Cánh hoa phượng đỏ thắm
-          ctx.rotate(p.wing * 0.3);
-          ctx.beginPath();
-          ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(220, 38, 38, ${p.opacity})`;
-          ctx.fill();
+          ctx.rotate(p.wing * 0.3)
+          ctx.beginPath()
+          ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2)
+          ctx.fillStyle = `rgba(220, 38, 38, ${p.opacity})`
+          ctx.fill()
         }
-        ctx.restore();
+        ctx.restore()
       }
-      animId = requestAnimationFrame(render);
-    };
+      animId = requestAnimationFrame(render)
+    }
 
-    animId = requestAnimationFrame(render);
+    animId = requestAnimationFrame(render)
     return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener("resize", handleResize);
-      ctx.clearRect(0, 0, width, height);
-    };
-  }, [enabled, fxEnabled]);
+      cancelAnimationFrame(animId)
+      window.removeEventListener('resize', handleResize)
+      ctx.clearRect(0, 0, width, height)
+    }
+  }, [enabled, fxEnabled])
 
   const stopMusic = React.useCallback(() => {
-    isPlayingRef.current = false;
+    isPlayingRef.current = false
     if (musicTimerRef.current) {
-      clearTimeout(musicTimerRef.current);
-      musicTimerRef.current = null;
+      clearTimeout(musicTimerRef.current)
+      musicTimerRef.current = null
     }
     if (audioCtxRef.current) {
-      audioCtxRef.current.close().catch(() => {});
-      audioCtxRef.current = null;
+      audioCtxRef.current.close().catch(() => {})
+      audioCtxRef.current = null
     }
-  }, []);
+  }, [])
 
   const startMusic = React.useCallback(() => {
     if (isPlayingRef.current) {
-      if (audioCtxRef.current?.state === "suspended") {
-        audioCtxRef.current.resume().catch(() => {});
+      if (audioCtxRef.current?.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {})
       }
-      return;
+      return
     }
     const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+      window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
 
-    const ctx = new AudioCtx();
-    audioCtxRef.current = ctx;
-    isPlayingRef.current = true;
-    let noteIdx = 0;
+    const ctx = new AudioCtx()
+    audioCtxRef.current = ctx
+    isPlayingRef.current = true
+    let noteIdx = 0
 
     const playNext = () => {
-      if (!isPlayingRef.current || !audioCtxRef.current) return;
-      if (ctx.state !== "running") {
-        musicTimerRef.current = setTimeout(playNext, 150);
-        return;
+      if (!isPlayingRef.current || !audioCtxRef.current) return
+      if (ctx.state !== 'running') {
+        musicTimerRef.current = setTimeout(playNext, 150)
+        return
       }
-      const [freq, dur] = NATIONAL_ANTHEM_MELODY[noteIdx];
-      noteIdx = (noteIdx + 1) % NATIONAL_ANTHEM_MELODY.length;
+      const [freq, dur] = NATIONAL_ANTHEM_MELODY[noteIdx]
+      noteIdx = (noteIdx + 1) % NATIONAL_ANTHEM_MELODY.length
 
       // Âm sắc Quốc ca trang trọng (triangle + quãng 8 trầm tạo độ dày)
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc1.type = "triangle";
-      osc2.type = "sine";
-      osc1.frequency.setValueAtTime(freq, ctx.currentTime);
-      osc2.frequency.setValueAtTime(freq / 2, ctx.currentTime);
+      const osc1 = ctx.createOscillator()
+      const osc2 = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc1.type = 'triangle'
+      osc2.type = 'sine'
+      osc1.frequency.setValueAtTime(freq, ctx.currentTime)
+      osc2.frequency.setValueAtTime(freq / 2, ctx.currentTime)
 
-      gain.gain.setValueAtTime(0.001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 0.94);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime)
+      gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.025)
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur * 0.94)
 
-      const gain2 = ctx.createGain();
-      gain2.gain.setValueAtTime(0.025, ctx.currentTime);
+      const gain2 = ctx.createGain()
+      gain2.gain.setValueAtTime(0.025, ctx.currentTime)
 
-      osc1.connect(gain);
-      osc2.connect(gain2);
-      gain2.connect(gain);
-      gain.connect(ctx.destination);
+      osc1.connect(gain)
+      osc2.connect(gain2)
+      gain2.connect(gain)
+      gain.connect(ctx.destination)
 
-      osc1.start();
-      osc2.start();
-      osc1.stop(ctx.currentTime + dur);
-      osc2.stop(ctx.currentTime + dur);
+      osc1.start()
+      osc2.start()
+      osc1.stop(ctx.currentTime + dur)
+      osc2.stop(ctx.currentTime + dur)
 
-      musicTimerRef.current = setTimeout(playNext, dur * 1000 + 40);
-    };
+      musicTimerRef.current = setTimeout(playNext, dur * 1000 + 40)
+    }
 
-    ctx.resume().catch(() => {});
-    playNext();
-  }, []);
+    ctx.resume().catch(() => {})
+    playNext()
+  }, [])
 
   React.useEffect(() => {
     if (!hydrated || !enabled || !musicEnabled) {
-      stopMusic();
-      return;
+      stopMusic()
+      return
     }
-    startMusic();
+    startMusic()
     const removeListeners = () => {
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("click", unlock, true);
-      window.removeEventListener("touchstart", unlock, true);
-      window.removeEventListener("keydown", unlock, true);
-    };
+      window.removeEventListener('pointerdown', unlock, true)
+      window.removeEventListener('click', unlock, true)
+      window.removeEventListener('touchstart', unlock, true)
+      window.removeEventListener('keydown', unlock, true)
+    }
     const unlock = () => {
       if (userMutedRef.current) {
-        removeListeners();
-        return;
+        removeListeners()
+        return
       }
-      if (audioCtxRef.current?.state === "running") {
-        removeListeners();
-        return;
+      if (audioCtxRef.current?.state === 'running') {
+        removeListeners()
+        return
       }
-      stopMusic();
-      startMusic();
-      const updatedCtx: AudioContext | null = audioCtxRef.current;
-      if (updatedCtx?.state === "running") removeListeners();
-    };
-    window.addEventListener("pointerdown", unlock, true);
-    window.addEventListener("click", unlock, true);
-    window.addEventListener("touchstart", unlock, true);
-    window.addEventListener("keydown", unlock, true);
+      stopMusic()
+      startMusic()
+      const updatedCtx: AudioContext | null = audioCtxRef.current
+      if (updatedCtx?.state === 'running') removeListeners()
+    }
+    window.addEventListener('pointerdown', unlock, true)
+    window.addEventListener('click', unlock, true)
+    window.addEventListener('touchstart', unlock, true)
+    window.addEventListener('keydown', unlock, true)
     return () => {
-      removeListeners();
-      stopMusic();
-    };
-  }, [hydrated, enabled, musicEnabled, startMusic, stopMusic]);
+      removeListeners()
+      stopMusic()
+    }
+  }, [hydrated, enabled, musicEnabled, startMusic, stopMusic])
 
   const toggleFx = () => {
     setFxEnabled((prev) => {
-      const next = !prev;
-      try { localStorage.setItem(LS_FX_KEY, String(next)); } catch {}
-      return next;
-    });
-  };
+      const next = !prev
+      try {
+        localStorage.setItem(LS_FX_KEY, String(next))
+      } catch {}
+      return next
+    })
+  }
 
   const toggleVisuals = () => {
     setVisualsEnabled((prev) => {
-      const next = !prev;
-      try { localStorage.setItem(DECOR_LS_KEYS.VISUALS, String(next)); } catch {}
-      return next;
-    });
-  };
+      const next = !prev
+      try {
+        localStorage.setItem(DECOR_LS_KEYS.VISUALS, String(next))
+      } catch {}
+      return next
+    })
+  }
 
   const toggleMusic = () => {
     if (musicEnabled) {
-      userMutedRef.current = true;
-      stopMusic();
-      setMusicEnabled(false);
-      try { localStorage.setItem(LS_MUSIC_KEY, "false"); } catch {}
+      userMutedRef.current = true
+      stopMusic()
+      setMusicEnabled(false)
+      try {
+        localStorage.setItem(LS_MUSIC_KEY, 'false')
+      } catch {}
     } else {
-      userMutedRef.current = false;
-      startMusic();
-      setMusicEnabled(true);
-      try { localStorage.setItem(LS_MUSIC_KEY, "true"); } catch {}
+      userMutedRef.current = false
+      startMusic()
+      setMusicEnabled(true)
+      try {
+        localStorage.setItem(LS_MUSIC_KEY, 'true')
+      } catch {}
     }
-  };
+  }
 
   const toggleMode = () => {
     if (enabled) {
-      userMutedRef.current = true;
-      stopMusic();
-      setMusicEnabled(false);
-      setEnabled(false);
+      userMutedRef.current = true
+      stopMusic()
+      setMusicEnabled(false)
+      setEnabled(false)
       try {
-        localStorage.setItem(LS_KEY, "false");
-        localStorage.setItem(LS_MUSIC_KEY, "false");
+        localStorage.setItem(LS_KEY, 'false')
+        localStorage.setItem(LS_MUSIC_KEY, 'false')
       } catch {}
     } else {
-      setEnabled(true);
-      setFxEnabled(true);
+      setEnabled(true)
+      setFxEnabled(true)
       try {
-        localStorage.setItem(LS_KEY, "true");
-        localStorage.setItem(LS_FX_KEY, "true");
+        localStorage.setItem(LS_KEY, 'true')
+        localStorage.setItem(LS_FX_KEY, 'true')
       } catch {}
     }
-  };
+  }
 
   if (!enabled) {
     return (
@@ -467,32 +508,39 @@ export default function ReunificationDecor() {
         modeIcon={<Flag className="size-4 text-yellow-300" />}
         fxIcon={<Star className="size-4" />}
         containerClassName="border-2 border-yellow-400/80 bg-linear-to-r from-red-700 via-red-600 to-blue-700 text-yellow-100"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={toggleFx}
         onToggleVisuals={toggleVisuals}
         onToggleMusic={toggleMusic}
         onToggleMode={toggleMode}
       />
-    );
+    )
   }
 
   return (
     <>
-      {visualsEnabled && (
-        <>
-          <div aria-hidden="true" className="pointer-events-none fixed top-2 left-2 z-50">
-            <VietnamFlagCorner />
-          </div>
-          <div aria-hidden="true" className="pointer-events-none fixed top-2 right-2 z-50">
-            <LiberationFlagCorner />
-          </div>
-        </>
-      )}
+      {visualsEnabled &&
+        (isDashboard ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 inset-x-0 z-60 h-1 bg-linear-to-r from-red-600 via-yellow-400 to-blue-600"
+          />
+        ) : (
+          <>
+            <div aria-hidden="true" className="pointer-events-none fixed top-2 left-2 z-50">
+              <VietnamFlagCorner />
+            </div>
+            <div aria-hidden="true" className="pointer-events-none fixed top-2 right-2 z-50">
+              <LiberationFlagCorner />
+            </div>
+          </>
+        ))}
 
       {fxEnabled && (
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />
       )}
 
-      {visualsEnabled && (
+      {visualsEnabled && !isDashboard && (
         <>
           {/* Xe tăng 390 góc dưới bên trái (trên thanh điều khiển) */}
           <div aria-hidden="true" className="pointer-events-none fixed bottom-16 sm:bottom-20 left-2 sm:left-3 z-40">
@@ -517,11 +565,12 @@ export default function ReunificationDecor() {
         containerClassName="border-2 border-yellow-400/80 bg-linear-to-r from-red-700 via-red-600 to-blue-700 text-yellow-100"
         fxActiveClassName="bg-yellow-400/25 text-yellow-200"
         musicActiveClassName="bg-yellow-400 text-red-950 hover:bg-yellow-300"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={toggleFx}
         onToggleVisuals={toggleVisuals}
         onToggleMusic={toggleMusic}
         onToggleMode={toggleMode}
       />
     </>
-  );
+  )
 }

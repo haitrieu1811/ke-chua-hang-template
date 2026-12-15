@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import RefreshToken from "@/components/refresh-token";
+import SiteDecor from "@/components/site-decor";
 import DashboardShell from "./_components/dashboard-shell";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function DashboardLayout({
   return (
     <DashboardShell>
       <RefreshToken />
+      <SiteDecor isDashboard />
       {children}
     </DashboardShell>
   );

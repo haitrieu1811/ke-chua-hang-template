@@ -89,12 +89,23 @@ export default function DecorSettings() {
   });
 
   const currentMode = data?.payload?.decorMode ?? DecorMode.NONE;
+  const showDecorInDashboard = data?.payload?.showDecorInDashboard ?? false;
 
   const updateMutation = useMutation({
-    mutationFn: (mode: DecorMode) => siteSettingApis.updateDecorMode(mode),
-    onSuccess: (res) => {
+    mutationFn: (body: { decorMode?: DecorMode; showDecorInDashboard?: boolean }) =>
+      siteSettingApis.updateDecorMode(body),
+    onSuccess: (res, variables) => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-site-settings"] });
       queryClient.invalidateQueries({ queryKey: ["public-site-settings"] });
+      if (variables.showDecorInDashboard !== undefined && variables.decorMode === undefined) {
+        toast.add({
+          title: res.payload.showDecorInDashboard
+            ? "Đã bật hiển thị trang trí trên trang Dashboard"
+            : "Đã tắt hiển thị trang trí trên trang Dashboard",
+          type: "success",
+        });
+        return;
+      }
       const label =
         DECOR_OPTIONS.find((o) => o.mode === res.payload.decorMode)?.title ??
         res.payload.decorMode;
@@ -133,6 +144,42 @@ export default function DecorSettings() {
         )}
       </div>
 
+      {/* Tùy chọn hiển thị cả trên trang Dashboard */}
+      {!isLoading && (
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-border/80 bg-muted/30 px-4 py-3.5">
+          <div>
+            <p className="text-sm font-bold text-foreground">
+              Hiển thị trên trang Dashboard
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Bật nếu muốn hiển thị hiệu ứng và trang trí lễ hội ngay trong trang quản trị Dashboard.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showDecorInDashboard}
+            disabled={updateMutation.isPending}
+            onClick={() =>
+              updateMutation.mutate({
+                showDecorInDashboard: !showDecorInDashboard,
+              })
+            }
+            className={cn(
+              "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-60",
+              showDecorInDashboard ? "bg-primary" : "bg-muted-foreground/30",
+            )}
+          >
+            <span
+              className={cn(
+                "inline-block size-5 transform rounded-full bg-white shadow transition-transform",
+                showDecorInDashboard ? "translate-x-5.5" : "translate-x-0.5",
+              )}
+            />
+          </button>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-primary" />
@@ -149,7 +196,7 @@ export default function DecorSettings() {
                 type="button"
                 disabled={updateMutation.isPending}
                 onClick={() => {
-                  if (!active) updateMutation.mutate(opt.mode);
+                  if (!active) updateMutation.mutate({ decorMode: opt.mode });
                 }}
                 className={cn(
                   "relative flex flex-col items-start gap-3 rounded-2xl border p-4 text-left transition-all cursor-pointer disabled:opacity-60",

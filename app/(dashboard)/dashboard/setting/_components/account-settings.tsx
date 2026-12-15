@@ -94,14 +94,21 @@ export default function AccountSettings() {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
-          Cài đặt tài khoản
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Cập nhật thông tin hiển thị và thay đổi mật khẩu đăng nhập hệ thống quản trị.
-        </p>
+    <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
+      <div className="flex items-start justify-between gap-3 border-b border-border/60 pb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <UserCog className="size-5" />
+          </div>
+          <div>
+            <h2 className="text-base sm:text-lg font-black uppercase text-foreground">
+              Tài khoản & Bảo mật
+            </h2>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Cập nhật thông tin hiển thị và thay đổi mật khẩu đăng nhập hệ thống quản trị.
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -298,6 +305,6 @@ export default function AccountSettings() {
           </form>
         </section>
       </div>
-    </div>
+    </section>
   );
 }

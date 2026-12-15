@@ -188,7 +188,7 @@ function BirthdayBadge() {
   )
 }
 
-export default function KimPhuBirthdayDecor() {
+export default function KimPhuBirthdayDecor({ isDashboard = false }: { isDashboard?: boolean }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const audioCtxRef = React.useRef<AudioContext | null>(null)
   const musicTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -451,6 +451,7 @@ export default function KimPhuBirthdayDecor() {
         modeIcon={<Cake className="size-4 text-yellow-200" />}
         fxIcon={<PartyPopper className="size-4" />}
         containerClassName="border-2 border-amber-300/85 bg-linear-to-r from-rose-600 via-red-600 to-amber-600 text-white"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={toggleFx}
         onToggleVisuals={toggleVisuals}
         onToggleMusic={toggleMusic}
@@ -461,18 +462,24 @@ export default function KimPhuBirthdayDecor() {
 
   return (
     <>
-      {visualsEnabled && (
-        <>
-          <BirthdayBalloonsCorner side="left" />
-          <BirthdayBalloonsCorner side="right" />
-        </>
-      )}
+      {visualsEnabled &&
+        (isDashboard ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed top-0 inset-x-0 z-60 h-1 bg-linear-to-r from-rose-500 via-amber-400 to-pink-500"
+          />
+        ) : (
+          <>
+            <BirthdayBalloonsCorner side="left" />
+            <BirthdayBalloonsCorner side="right" />
+          </>
+        ))}
 
       {fxEnabled && (
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[9999]" />
       )}
 
-      {visualsEnabled && (
+      {visualsEnabled && !isDashboard && (
         <>
           {/* Bánh kem sinh nhật góc dưới bên trái */}
           <div aria-hidden="true" className="pointer-events-none fixed bottom-20 left-2 sm:left-3 z-40">
@@ -496,6 +503,7 @@ export default function KimPhuBirthdayDecor() {
         fxIcon={<PartyPopper className="size-4" />}
         containerClassName="border-2 border-amber-300/85 bg-linear-to-r from-rose-600 via-red-600 to-amber-600 text-white"
         musicActiveClassName="bg-amber-300 text-red-950 hover:bg-amber-200"
+        positionClassName={isDashboard ? 'bottom-4 right-4' : undefined}
         onToggleFx={toggleFx}
         onToggleVisuals={toggleVisuals}
         onToggleMusic={toggleMusic}
