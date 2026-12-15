@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
+  HelpCircle,
   ImageIcon,
   LayoutDashboard,
   Loader2,
@@ -28,16 +29,12 @@ import Logo from '@/components/logo'
 import ModeToggle from '@/components/mode-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { toast } from '@/components/ui/toast'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import PATH from '@/constants/path'
 import { RoleName } from '@/constants/role'
 import { getAccountFromLS } from '@/lib/storage'
 import DashboardSearch from './dashboard-search'
+import { DashboardTour, shouldAutoStartDashboardTour } from './dashboard-tour'
 import { cn } from '@/lib/utils'
 
 type NavChild = {
@@ -117,13 +114,19 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const [mobileOpen, setMobileOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [notifOpen, setNotifOpen] = React.useState(false)
+  const [tourOpen, setTourOpen] = React.useState(false)
 
   React.useEffect(() => {
     try {
       const saved = localStorage.getItem('kkp_dashboard_sidebar_collapsed')
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved === 'true') setSidebarCollapsed(true)
     } catch {
       // Bỏ qua nếu không truy cập được localStorage
+    }
+    if (shouldAutoStartDashboardTour()) {
+      const timer = setTimeout(() => setTourOpen(true), 600)
+      return () => clearTimeout(timer)
     }
   }, [])
 
@@ -271,10 +274,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               <Link
                 href={item.href}
                 title={sidebarCollapsed ? item.label : undefined}
-                className={cn(
-                  linkClass,
-                  sidebarCollapsed && 'justify-center px-2',
-                )}
+                className={cn(linkClass, sidebarCollapsed && 'justify-center px-2')}
               >
                 <span className="flex items-center gap-3">
                   <Icon className="size-4.5 shrink-0" />
@@ -317,13 +317,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         }
 
         const linkElement = (
-          <Link
-            href={item.href}
-            className={cn(
-              linkClass,
-              sidebarCollapsed && 'relative justify-center px-2',
-            )}
-          >
+          <Link href={item.href} className={cn(linkClass, sidebarCollapsed && 'relative justify-center px-2')}>
             <span className="flex items-center gap-3">
               <Icon className="size-4.5 shrink-0" />
               {!sidebarCollapsed && <span>{item.label}</span>}
@@ -369,116 +363,114 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     <div className="flex min-h-screen bg-muted/30">
       {/* Sidebar Desktop */}
       <TooltipProvider delay={150}>
-      <aside
-        className={cn(
-          'hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r border-border/80 bg-card transition-all duration-200',
-          sidebarCollapsed ? 'lg:w-20' : 'lg:w-64',
-        )}
-      >
-        <div
+        <aside
+          data-tour="sidebar"
           className={cn(
-            'flex h-16 items-center border-b border-border/60',
-            sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4',
+            'hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 border-r border-border/80 bg-card transition-all duration-200',
+            sidebarCollapsed ? 'lg:w-20' : 'lg:w-64',
           )}
         >
-          {!sidebarCollapsed && <Logo size="sm" href={PATH.DASHBOARD} />}
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <button
-                  type="button"
-                  onClick={handleToggleSidebar}
-                  aria-label={
-                    sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'
-                  }
-                  className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
-                />
-              }
-            >
-              {sidebarCollapsed ? (
-                <PanelLeftOpen className="size-4.5" />
-              ) : (
-                <PanelLeftClose className="size-4.5" />
-              )}
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10}>
-              {sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            </TooltipContent>
-          </Tooltip>
-        </div>
-
-        {renderNavLinks(false)}
-
-        <div className="border-t border-border/60 p-3 space-y-1">
-          {sidebarCollapsed ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Link
-                    href="/"
-                    target="_blank"
-                    className="flex items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                  />
-                }
-              >
-                <ExternalLink className="size-4 shrink-0" />
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                Xem website
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <Link
-              href="/"
-              target="_blank"
-              className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            >
-              <ExternalLink className="size-4 shrink-0" />
-              <span>Xem website</span>
-            </Link>
-          )}
-
-          {sidebarCollapsed ? (
+          <div
+            className={cn(
+              'flex h-16 items-center border-b border-border/60',
+              sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4',
+            )}
+          >
+            {!sidebarCollapsed && <Logo size="sm" href={PATH.DASHBOARD} />}
             <Tooltip>
               <TooltipTrigger
                 render={
                   <button
                     type="button"
-                    onClick={handleLogout}
-                    disabled={logoutMutation.isPending}
-                    className="flex w-full items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
+                    data-tour="sidebar-toggle"
+                    onClick={handleToggleSidebar}
+                    aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+                    className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer shrink-0"
                   />
                 }
+              >
+                {sidebarCollapsed ? <PanelLeftOpen className="size-4.5" /> : <PanelLeftClose className="size-4.5" />}
+              </TooltipTrigger>
+              <TooltipContent side="right" sideOffset={10}>
+                {sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          {renderNavLinks(false)}
+
+          <div className="border-t border-border/60 p-3 space-y-1">
+            {sidebarCollapsed ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Link
+                      href="/"
+                      target="_blank"
+                      data-tour="view-website"
+                      className="flex items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                    />
+                  }
+                >
+                  <ExternalLink className="size-4 shrink-0" />
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  Xem website
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Link
+                href="/"
+                target="_blank"
+                data-tour="view-website"
+                className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              >
+                <ExternalLink className="size-4 shrink-0" />
+                <span>Xem website</span>
+              </Link>
+            )}
+
+            {sidebarCollapsed ? (
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      data-tour="logout"
+                      onClick={handleLogout}
+                      disabled={logoutMutation.isPending}
+                      className="flex w-full items-center justify-center rounded-xl px-2 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
+                    />
+                  }
+                >
+                  {logoutMutation.isPending ? (
+                    <Loader2 className="size-4 shrink-0 animate-spin" />
+                  ) : (
+                    <LogOut className="size-4 shrink-0" />
+                  )}
+                </TooltipTrigger>
+                <TooltipContent side="right" sideOffset={10}>
+                  {logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <button
+                type="button"
+                data-tour="logout"
+                onClick={handleLogout}
+                disabled={logoutMutation.isPending}
+                className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
               >
                 {logoutMutation.isPending ? (
                   <Loader2 className="size-4 shrink-0 animate-spin" />
                 ) : (
                   <LogOut className="size-4 shrink-0" />
                 )}
-              </TooltipTrigger>
-              <TooltipContent side="right" sideOffset={10}>
-                {logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}
-              </TooltipContent>
-            </Tooltip>
-          ) : (
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={logoutMutation.isPending}
-              className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-60 transition-colors cursor-pointer"
-            >
-              {logoutMutation.isPending ? (
-                <Loader2 className="size-4 shrink-0 animate-spin" />
-              ) : (
-                <LogOut className="size-4 shrink-0" />
-              )}
-              <span>
-                {logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}
-              </span>
-            </button>
-          )}
-        </div>
-      </aside>
+                <span>{logoutMutation.isPending ? 'Đang đăng xuất...' : 'Đăng xuất'}</span>
+              </button>
+            )}
+          </div>
+        </aside>
       </TooltipProvider>
 
       {/* Main Column */}
@@ -533,13 +525,38 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </Sheet>
 
             {/* Search input */}
-            <DashboardSearch />
+            <div data-tour="search" className="flex-1 max-w-md">
+              <DashboardSearch />
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <ModeToggle />
+            <TooltipProvider delay={150}>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <button
+                      type="button"
+                      data-tour="tour-trigger"
+                      onClick={() => setTourOpen(true)}
+                      aria-label="Hướng dẫn sử dụng Dashboard"
+                      className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-background text-muted-foreground hover:text-primary hover:bg-muted transition-colors cursor-pointer"
+                    >
+                      <HelpCircle className="size-4.5" />
+                    </button>
+                  }
+                />
+                <TooltipContent side="bottom" sideOffset={8}>
+                  Hướng dẫn sử dụng (Road Tour)
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
 
-            <div className="relative">
+            <div data-tour="theme">
+              <ModeToggle />
+            </div>
+
+            <div className="relative" data-tour="notifications">
               <button
                 type="button"
                 aria-label="Thông báo"
@@ -613,8 +630,13 @@ export default function DashboardShell({ children }: { children: React.ReactNode
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main data-tour="main-content" className="flex-1 p-4 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
+
+      {/* Road Tour hướng dẫn sử dụng Dashboard */}
+      <DashboardTour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   )
 }

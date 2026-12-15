@@ -16,7 +16,7 @@ import HeaderSearch from './header-search'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { FacebookIcon, TikTokIcon, YouTubeIcon } from '@/constants/icon'
-import SHOP_INFO from '@/constants/info'
+import { useShopInfo } from '@/hooks/use-shop-info'
 import PATH from '@/constants/path'
 import { cn } from '@/lib/utils'
 
@@ -25,6 +25,7 @@ type MainHeaderProps = {
 }
 
 export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
+  const SHOP_INFO = useShopInfo()
   const t = useTranslations('Header')
   const locale = useLocale()
   const pathname = usePathname()
@@ -147,65 +148,78 @@ export default function MainHeader({ changeLocaleAction }: MainHeaderProps) {
       {/* ========================================================================= */}
       {/* 1. TOP BAR: ĐỊA CHỈ VÀ MẠNG XÃ HỘI (KHÔNG STICKY - TỰ CUỘN THEO TRANG) */}
       {/* ========================================================================= */}
-      <div className="border-b border-border/40 bg-muted/40 py-2 text-sm text-muted-foreground transition-colors">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Bên trái: Hotline */}
-          <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <PhoneCall className="size-4 text-amber-500" />
-              <a
-                href={`tel:${SHOP_INFO.HOTLINE.NUMBER}`}
-                className="font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 transition-colors"
-              >
-                {t('hotlineLabel')} {SHOP_INFO.HOTLINE.TEXT}
-              </a>
+      {(SHOP_INFO.HOTLINE.NUMBER ||
+        SHOP_INFO.HOTLINE.TEXT ||
+        SHOP_INFO.FACEBOOK_URL ||
+        SHOP_INFO.TIKTOK_URL ||
+        SHOP_INFO.YOUTUBE_URL) && (
+        <div className="border-b border-border/40 bg-muted/40 py-2 text-sm text-muted-foreground transition-colors">
+          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            {/* Bên trái: Hotline */}
+            <div className="flex items-center gap-4 sm:gap-6 overflow-hidden">
+              {(SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT) && (
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <PhoneCall className="size-4 text-amber-500" />
+                  <a
+                    href={`tel:${SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT}`}
+                    className="font-bold text-amber-600 dark:text-amber-400 hover:text-amber-500 transition-colors"
+                  >
+                    {t('hotlineLabel')} {SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.HOTLINE.NUMBER}
+                  </a>
+                </div>
+              )}
             </div>
-          </div>
 
-          {/* Bên phải: Kết nối mạng xã hội TikTok, Facebook, YouTube */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-            <span className="hidden sm:inline-block text-sm font-medium text-muted-foreground">
-              {t('connectLabel')}
-            </span>
+            {/* Bên phải: Kết nối mạng xã hội TikTok, Facebook, YouTube */}
+            {(SHOP_INFO.FACEBOOK_URL || SHOP_INFO.TIKTOK_URL || SHOP_INFO.YOUTUBE_URL) && (
+              <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <span className="hidden sm:inline-block text-sm font-medium text-muted-foreground">
+                  {t('connectLabel')}
+                </span>
 
-            {/* Facebook */}
-            <a
-              href={SHOP_INFO.FACEBOOK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('facebookAria')}
-              className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#1877F2]/40 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"
-              title={t('facebookTitle')}
-            >
-              <FacebookIcon className="size-4" />
-            </a>
+                {SHOP_INFO.FACEBOOK_URL && (
+                  <a
+                    href={SHOP_INFO.FACEBOOK_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('facebookAria')}
+                    className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#1877F2]/40 hover:bg-[#1877F2]/10 hover:text-[#1877F2]"
+                    title={t('facebookTitle')}
+                  >
+                    <FacebookIcon className="size-4" />
+                  </a>
+                )}
 
-            {/* TikTok */}
-            <a
-              href={SHOP_INFO.TIKTOK_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('tiktokAria')}
-              className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground"
-              title={t('tiktokTitle')}
-            >
-              <TikTokIcon className="size-4" />
-            </a>
+                {SHOP_INFO.TIKTOK_URL && (
+                  <a
+                    href={SHOP_INFO.TIKTOK_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('tiktokAria')}
+                    className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-foreground/40 hover:bg-foreground/10 hover:text-foreground"
+                    title={t('tiktokTitle')}
+                  >
+                    <TikTokIcon className="size-4" />
+                  </a>
+                )}
 
-            {/* YouTube */}
-            <a
-              href={SHOP_INFO.YOUTUBE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('youtubeAria')}
-              className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#FF0000]/40 hover:bg-[#FF0000]/10 hover:text-[#FF0000]"
-              title={t('youtubeTitle')}
-            >
-              <YouTubeIcon className="size-4" />
-            </a>
+                {SHOP_INFO.YOUTUBE_URL && (
+                  <a
+                    href={SHOP_INFO.YOUTUBE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t('youtubeAria')}
+                    className="flex size-7 items-center justify-center rounded-full bg-background border border-border/70 text-muted-foreground transition-all duration-200 hover:border-[#FF0000]/40 hover:bg-[#FF0000]/10 hover:text-[#FF0000]"
+                    title={t('youtubeTitle')}
+                  >
+                    <YouTubeIcon className="size-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
-      </div>
+      )}
 
       {/* ========================================================================= */}
       {/* 2. STICKY MAIN NAVBAR (CHỈ STICKY PHẦN NÀY: LOGO, MENU, NGÔN NGỮ, THEME) */}

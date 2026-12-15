@@ -15,7 +15,7 @@ import {
 
 import { productCategoryApis } from "@/apis/category.api";
 import productApis from "@/apis/product.api";
-import SHOP_INFO from "@/constants/info";
+import { getServerShopInfo } from "@/lib/shop-info.server";
 import PATH from "@/constants/path";
 import ProductGallery from "./_components/product-gallery";
 
@@ -99,10 +99,11 @@ export async function generateMetadata({
 }
 
 async function ProductDetailContent({ slug }: { slug: string }) {
-  const [locale, t, tFilter] = await Promise.all([
+  const [locale, t, tFilter, SHOP_INFO] = await Promise.all([
     getLocale(),
     getTranslations("ProductDetailPage"),
     getTranslations("ProductsPage.filter"),
+    getServerShopInfo(),
   ]);
 
   if (!slug?.trim()) {

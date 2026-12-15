@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import PageBanner from "@/components/page-banner";
 import ScrollReveal from "@/components/scroll-reveal";
-import SHOP_INFO from "@/constants/info";
+import { getServerShopInfo } from "@/lib/shop-info.server";
 import ContactForm from "./_components/contact-form";
 
 export const metadata: Metadata = {
@@ -28,7 +28,10 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const t = await getTranslations("ContactPage");
+  const [t, SHOP_INFO] = await Promise.all([
+    getTranslations("ContactPage"),
+    getServerShopInfo(),
+  ]);
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-background">
@@ -95,60 +98,68 @@ export default async function ContactPage() {
                   </div>
 
                   {/* Hotline & Email */}
-                  <div className="sm:col-span-2 space-y-2 pt-4 border-t border-border/60">
-                    <h3 className="text-sm font-black text-primary uppercase">
-                      {t("info.contactTitle")}
-                    </h3>
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm text-muted-foreground">
-                      <a
-                        href={`tel:${SHOP_INFO.HOTLINE.NUMBER}`}
-                        className="inline-flex items-center gap-2 font-bold text-orange-600 dark:text-orange-400 hover:underline"
-                      >
-                        <PhoneCall className="size-4 text-primary shrink-0" />
-                        <span>
-                          {t("info.hotlineLabel")} {SHOP_INFO.HOTLINE.TEXT}
-                        </span>
-                      </a>
-                      <a
-                        href={`mailto:${SHOP_INFO.EMAIL}`}
-                        className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
-                      >
-                        <Mail className="size-4 text-primary shrink-0" />
-                        <span>
-                          {t("info.emailLabel")} {SHOP_INFO.EMAIL}
-                        </span>
-                      </a>
+                  {(SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.EMAIL) && (
+                    <div className="sm:col-span-2 space-y-2 pt-4 border-t border-border/60">
+                      <h3 className="text-sm font-black text-primary uppercase">
+                        {t("info.contactTitle")}
+                      </h3>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm text-muted-foreground">
+                        {(SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT) && (
+                          <a
+                            href={`tel:${SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT}`}
+                            className="inline-flex items-center gap-2 font-bold text-orange-600 dark:text-orange-400 hover:underline"
+                          >
+                            <PhoneCall className="size-4 text-primary shrink-0" />
+                            <span>
+                              {t("info.hotlineLabel")} {SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.HOTLINE.NUMBER}
+                            </span>
+                          </a>
+                        )}
+                        {SHOP_INFO.EMAIL && (
+                          <a
+                            href={`mailto:${SHOP_INFO.EMAIL}`}
+                            className="inline-flex items-center gap-2 hover:text-foreground transition-colors"
+                          >
+                            <Mail className="size-4 text-primary shrink-0" />
+                            <span>
+                              {t("info.emailLabel")} {SHOP_INFO.EMAIL}
+                            </span>
+                          </a>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </ScrollReveal>
 
-              {/* Bản đồ Google Maps */}
-              <ScrollReveal direction="up" delay={120} duration={650}>
-                <div className="overflow-hidden rounded-2xl border border-border/80 bg-card p-2 shadow-sm">
-                  <div className="relative h-72 w-full rounded-xl overflow-hidden bg-muted">
-                    <iframe
-                      title={SHOP_INFO.ADDRESS}
-                      src={`https://maps.google.com/maps?q=${encodeURIComponent(SHOP_INFO.ADDRESS)}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
-                      width="100%"
-                      height="100%"
-                      style={{ border: 0 }}
-                      allowFullScreen
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="size-full"
-                    />
+              {/* Bản đồ Google Maps (chỉ hiển thị khi có địa chỉ trong Cài đặt) */}
+              {SHOP_INFO.ADDRESS && (
+                <ScrollReveal direction="up" delay={120} duration={650}>
+                  <div className="overflow-hidden rounded-2xl border border-border/80 bg-card p-2 shadow-sm">
+                    <div className="relative h-72 w-full rounded-xl overflow-hidden bg-muted">
+                      <iframe
+                        title={SHOP_INFO.ADDRESS}
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(SHOP_INFO.ADDRESS)}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        allowFullScreen
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        className="size-full"
+                      />
+                    </div>
+                    <div className="p-3 text-center">
+                      <span className="text-sm font-bold text-foreground block">
+                        {t("map.title")}
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {SHOP_INFO.ADDRESS}
+                      </span>
+                    </div>
                   </div>
-                  <div className="p-3 text-center">
-                    <span className="text-sm font-bold text-foreground block">
-                      {t("map.title")}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {SHOP_INFO.ADDRESS}
-                    </span>
-                  </div>
-                </div>
-              </ScrollReveal>
+                </ScrollReveal>
+              )}
             </div>
 
             {/* Cột phải: Form đăng ký tư vấn & báo giá */}

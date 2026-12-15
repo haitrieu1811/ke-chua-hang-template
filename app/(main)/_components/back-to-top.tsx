@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ChevronUp, PhoneCall } from "lucide-react";
 import { cn } from "@/lib/utils";
-import SHOP_INFO from "@/constants/info";
+import { useShopInfo } from "@/hooks/use-shop-info";
 
 // Icon Zalo chuẩn typography sắc nét
 function ZaloIcon({ className }: { className?: string }) {
@@ -47,6 +47,7 @@ function MessengerIcon({ className }: { className?: string }) {
 }
 
 export default function BackToTop() {
+  const SHOP_INFO = useShopInfo();
   const [isVisible, setIsVisible] = React.useState(false);
   const [scrollProgress, setScrollProgress] = React.useState(0);
 
@@ -91,81 +92,73 @@ export default function BackToTop() {
       aria-label="Liên hệ nhanh và cuộn trang"
       className="fixed bottom-6 right-5 z-40 flex flex-col items-end gap-3 sm:bottom-8 sm:right-8"
     >
-      {/* ========================================================================= */}
-      {/* 1. NÚT GỌI ĐIỆN HOTLINE (STICKY - MÀU CAM PHỤ THƯƠNG HIỆU VỚI HIỆU ỨNG SÓNG) */}
-      {/* ========================================================================= */}
-      <a
-        href={`tel:${SHOP_INFO.HOTLINE.NUMBER}`}
-        className={cn(
-          "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
-          "bg-orange-500 text-white shadow-lg shadow-orange-500/35",
-          "hover:bg-orange-600 hover:scale-110 active:scale-95",
-          "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-        )}
-        title={`Gọi hotline tư vấn: ${SHOP_INFO.HOTLINE.TEXT}`}
-        aria-label={`Gọi hotline tư vấn: ${SHOP_INFO.HOTLINE.TEXT}`}
-      >
-        {/* Vòng tròn hiệu ứng sóng xung quanh nút gọi */}
-        <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-orange-500/40 opacity-80" />
+      {/* 1. NÚT GỌI ĐIỆN HOTLINE */}
+      {(SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT) && (
+        <a
+          href={`tel:${SHOP_INFO.HOTLINE.NUMBER || SHOP_INFO.HOTLINE.TEXT}`}
+          className={cn(
+            "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
+            "bg-orange-500 text-white shadow-lg shadow-orange-500/35",
+            "hover:bg-orange-600 hover:scale-110 active:scale-95",
+            "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+          )}
+          title={`Gọi hotline tư vấn: ${SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.HOTLINE.NUMBER}`}
+          aria-label={`Gọi hotline tư vấn: ${SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.HOTLINE.NUMBER}`}
+        >
+          <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-orange-500/40 opacity-80" />
+          <PhoneCall className="size-5 sm:size-5.5 transition-transform duration-200 group-hover:rotate-12" />
+          <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
+            <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Hotline: {SHOP_INFO.HOTLINE.TEXT || SHOP_INFO.HOTLINE.NUMBER}</span>
+          </span>
+        </a>
+      )}
 
-        <PhoneCall className="size-5 sm:size-5.5 transition-transform duration-200 group-hover:rotate-12" />
+      {/* 2. NÚT CHAT ZALO */}
+      {SHOP_INFO.ZALO_NUMBER && (
+        <a
+          href={`https://zalo.me/${SHOP_INFO.ZALO_NUMBER}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
+            "bg-[#0068FF] text-white shadow-lg shadow-[#0068FF]/35",
+            "hover:bg-[#0057d9] hover:scale-110 active:scale-95",
+            "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0068FF]"
+          )}
+          title="Chat Zalo nhận báo giá trong 5 phút"
+          aria-label="Chat Zalo nhận báo giá trong 5 phút"
+        >
+          <ZaloIcon className="size-6 sm:size-6.5" />
+          <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
+            <span className="size-2 rounded-full bg-blue-500 animate-pulse" />
+            <span>Chat Zalo Báo Giá</span>
+          </span>
+        </a>
+      )}
 
-        {/* Tooltip hiển thị khi hover trên máy tính */}
-        <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
-          <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Hotline: {SHOP_INFO.HOTLINE.TEXT}</span>
-        </span>
-      </a>
-
-      {/* ========================================================================= */}
-      {/* 2. NÚT CHAT ZALO (STICKY - MÀU ZALO XANH VỚI ICON ĐẶC TRƯNG) */}
-      {/* ========================================================================= */}
-      <a
-        href={`https://zalo.me/${SHOP_INFO.HOTLINE.NUMBER}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(
-          "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
-          "bg-[#0068FF] text-white shadow-lg shadow-[#0068FF]/35",
-          "hover:bg-[#0057d9] hover:scale-110 active:scale-95",
-          "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0068FF]"
-        )}
-        title="Chat Zalo nhận báo giá trong 5 phút"
-        aria-label="Chat Zalo nhận báo giá trong 5 phút"
-      >
-        <ZaloIcon className="size-6 sm:size-6.5" />
-
-        {/* Tooltip hiển thị khi hover trên máy tính */}
-        <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
-          <span className="size-2 rounded-full bg-blue-500 animate-pulse" />
-          <span>Chat Zalo Báo Giá</span>
-        </span>
-      </a>
-
-      {/* ========================================================================= */}
-      {/* 3. NÚT CHAT MESSENGER (STICKY - MÀU MESSENGER VỚI ICON SẤM SÉT) */}
-      {/* ========================================================================= */}
-      <a
-        href={SHOP_INFO.FACEBOOK_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(
-          "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
-          "bg-[#0084FF] text-white shadow-lg shadow-[#0084FF]/35",
-          "hover:bg-[#0074e0] hover:scale-110 active:scale-95",
-          "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0084FF]"
-        )}
-        title="Chat Facebook Messenger"
-        aria-label="Chat Facebook Messenger"
-      >
-        <MessengerIcon className="size-5 sm:size-5.5 text-white" />
-
-        {/* Tooltip hiển thị khi hover trên máy tính */}
-        <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
-          <span className="size-2 rounded-full bg-sky-500 animate-pulse" />
-          <span>Chat Messenger</span>
-        </span>
-      </a>
+      {/* 3. NÚT CHAT MESSENGER */}
+      {SHOP_INFO.FACEBOOK_URL && (
+        <a
+          href={SHOP_INFO.FACEBOOK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={cn(
+            "group relative flex size-11 sm:size-12 items-center justify-center rounded-full cursor-pointer",
+            "bg-[#0084FF] text-white shadow-lg shadow-[#0084FF]/35",
+            "hover:bg-[#0074e0] hover:scale-110 active:scale-95",
+            "transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#0084FF]"
+          )}
+          title="Chat Facebook Messenger"
+          aria-label="Chat Facebook Messenger"
+        >
+          <MessengerIcon className="size-5 sm:size-5.5 text-white" />
+          <span className="pointer-events-none absolute right-full mr-3 hidden sm:group-hover:flex items-center gap-2 whitespace-nowrap rounded-xl bg-card text-foreground px-3.5 py-1.5 text-sm font-bold shadow-xl border border-border/80">
+            <span className="size-2 rounded-full bg-sky-500 animate-pulse" />
+            <span>Chat Messenger</span>
+          </span>
+        </a>
+      )}
 
       {/* ========================================================================= */}
       {/* 4. NÚT BACK TO TOP (NẰM DƯỚI CÙNG, XUẤT HIỆN MƯỢT MÀ KHI CUỘN TRANG) */}

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import SHOP_INFO from "@/constants/info";
+import { useShopInfo } from "@/hooks/use-shop-info";
 import {
   HelpCircle,
   PhoneCall,
@@ -33,6 +33,7 @@ interface FaqItem {
 }
 
 export default function FaqSection() {
+  const SHOP_INFO = useShopInfo();
   const t = useTranslations("HomePage.faq");
   const [activeTab, setActiveTab] = React.useState<string>("all");
 

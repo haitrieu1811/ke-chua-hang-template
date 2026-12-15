@@ -1,12 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { Settings, Sparkles, UserCog } from 'lucide-react'
+import { Building2, Settings, Sparkles, UserCog } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import AccountSettings from './account-settings'
 import DecorSettings from './decor-settings'
+import InfoSettings from './info-settings'
 
-type SettingsTab = 'decor' | 'account'
+type SettingsTab = 'decor' | 'info' | 'account'
 
 const TABS: ReadonlyArray<{
   id: SettingsTab
@@ -19,6 +20,12 @@ const TABS: ReadonlyArray<{
     label: 'Trang trí lễ hội',
     desc: 'Hiệu ứng, nhạc nền & hiển thị Dashboard',
     icon: Sparkles,
+  },
+  {
+    id: 'info',
+    label: 'Thông tin liên hệ',
+    desc: 'Hotline, địa chỉ, email & mạng xã hội',
+    icon: Building2,
   },
   {
     id: 'account',
@@ -95,7 +102,9 @@ export default function SettingsTabs() {
         </aside>
 
         <div className="lg:col-span-9 min-w-0">
-          {activeTab === 'decor' ? <DecorSettings /> : <AccountSettings />}
+          {activeTab === 'decor' && <DecorSettings />}
+          {activeTab === 'info' && <InfoSettings />}
+          {activeTab === 'account' && <AccountSettings />}
         </div>
       </div>
     </div>

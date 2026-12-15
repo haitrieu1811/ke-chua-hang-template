@@ -26,7 +26,7 @@ import {
 import PageBanner from "@/components/page-banner";
 import ScrollReveal from "@/components/scroll-reveal";
 import CountUp from "@/components/count-up";
-import SHOP_INFO from "@/constants/info";
+import { getServerShopInfo } from "@/lib/shop-info.server";
 
 export const metadata: Metadata = {
   title: "Giới Thiệu Về Kim Phú | Chuyên Cung Cấp Kệ Sắt Kho Hàng Công Nghiệp",
@@ -43,7 +43,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const t = await getTranslations("AboutPage");
+  const [t, SHOP_INFO] = await Promise.all([
+    getTranslations("AboutPage"),
+    getServerShopInfo(),
+  ]);
 
   const developmentMilestones = [
     {

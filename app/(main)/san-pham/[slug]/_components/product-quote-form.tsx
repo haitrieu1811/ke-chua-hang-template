@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { Send, CheckCircle2, PhoneCall, Sparkles } from "lucide-react";
-import SHOP_INFO from "@/constants/info";
+import { useShopInfo } from "@/hooks/use-shop-info";
 
 interface ProductQuoteFormProps {
   productName: string;
 }
 
 export default function ProductQuoteForm({ productName }: ProductQuoteFormProps) {
+  const SHOP_INFO = useShopInfo();
   const [formData, setFormData] = React.useState({
     fullName: "",
     phone: "",

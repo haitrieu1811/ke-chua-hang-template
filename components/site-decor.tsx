@@ -18,23 +18,23 @@ export default function SiteDecor({ isDashboard = false }: { isDashboard?: boole
     staleTime: 30 * 1000,
   });
 
-  if (isDashboard && !data?.payload?.showDecorInDashboard) {
-    return null;
-  }
-
   const mode = data?.payload?.decorMode ?? DecorMode.NONE;
+  const activeMode =
+    isDashboard && !data?.payload?.showDecorInDashboard
+      ? DecorMode.NONE
+      : mode;
 
-  if (mode === DecorMode.NONE) return null;
+  if (activeMode === DecorMode.NONE) return null;
 
   return (
     <>
-      <ClickBurstEffect mode={mode} />
-      {mode === DecorMode.CHRISTMAS && <ChristmasDecor isDashboard={isDashboard} />}
-      {mode === DecorMode.TET && <TetDecor isDashboard={isDashboard} />}
-      {mode === DecorMode.REUNIFICATION_30_4 && <ReunificationDecor isDashboard={isDashboard} />}
-      {mode === DecorMode.MID_AUTUMN && <MidAutumnDecor isDashboard={isDashboard} />}
-      {mode === DecorMode.NATIONAL_DAY_2_9 && <NationalDayDecor isDashboard={isDashboard} />}
-      {mode === DecorMode.KIM_PHU_BIRTHDAY && <KimPhuBirthdayDecor isDashboard={isDashboard} />}
+      <ClickBurstEffect mode={activeMode} />
+      {activeMode === DecorMode.CHRISTMAS && <ChristmasDecor isDashboard={isDashboard} />}
+      {activeMode === DecorMode.TET && <TetDecor isDashboard={isDashboard} />}
+      {activeMode === DecorMode.REUNIFICATION_30_4 && <ReunificationDecor isDashboard={isDashboard} />}
+      {activeMode === DecorMode.MID_AUTUMN && <MidAutumnDecor isDashboard={isDashboard} />}
+      {activeMode === DecorMode.NATIONAL_DAY_2_9 && <NationalDayDecor isDashboard={isDashboard} />}
+      {activeMode === DecorMode.KIM_PHU_BIRTHDAY && <KimPhuBirthdayDecor isDashboard={isDashboard} />}
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import SHOP_INFO from "@/constants/info";
+import { useShopInfo } from "@/hooks/use-shop-info";
 import {
   Star,
   Quote,
@@ -26,6 +26,7 @@ interface Testimonial {
 }
 
 export default function TestimonialsSection() {
+  const SHOP_INFO = useShopInfo();
   const t = useTranslations("HomePage.testimonials");
   const [activeCategory, setActiveCategory] = React.useState<string>("all");
 

@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation'
 
 import { postCategoryApis } from '@/apis/category.api'
 import postApis, { type PostItem } from '@/apis/post.api'
-import SHOP_INFO from '@/constants/info'
+import { getServerShopInfo } from '@/lib/shop-info.server'
 import PATH from '@/constants/path'
 import ArticleShare from './_components/article-share'
 import ArticleToc, { type TocItem } from './_components/article-toc'
@@ -114,10 +114,11 @@ export async function generateMetadata({ params }: ArticleDetailPageProps): Prom
 
 export default async function ArticleDetailPage({ params }: ArticleDetailPageProps) {
   const { slug } = await params
-  const [post, locale, t] = await Promise.all([
+  const [post, locale, t, SHOP_INFO] = await Promise.all([
     fetchPostBySlug(slug),
     getLocale(),
     getTranslations('ArticleDetailPage'),
+    getServerShopInfo(),
   ])
 
   if (!post) {
