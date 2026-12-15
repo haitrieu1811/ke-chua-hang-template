@@ -1,9 +1,11 @@
 'use client'
 
 import * as React from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { io } from 'socket.io-client'
 import {
   BarChart3,
   Bell,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react'
 import authApis from '@/apis/auth.api'
 import contactApis from '@/apis/contact.api'
+import ENV_CONFIG from '@/config'
 import Logo from '@/components/logo'
 import ModeToggle from '@/components/mode-toggle'
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
@@ -46,19 +49,20 @@ type NavItem = {
   label: string
   href: string
   icon: React.ComponentType<{ className?: string }>
+  group: string
   badge?: string
   adminOnly?: boolean
   children?: NavChild[]
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Tổng quan', href: PATH.DASHBOARD, icon: LayoutDashboard },
-  { label: 'Lượt truy cập', href: PATH.DASHBOARD_ANALYTICS, icon: BarChart3 },
-  { label: 'Banner & Hero', href: PATH.DASHBOARD_BANNER, icon: ImageIcon },
+  { label: 'Tổng quan', href: PATH.DASHBOARD, icon: LayoutDashboard, group: 'Tổng quan & Thống kê' },
+  { label: 'Lượt truy cập', href: PATH.DASHBOARD_ANALYTICS, icon: BarChart3, group: 'Tổng quan & Thống kê' },
   {
     label: 'Sản phẩm',
     href: PATH.DASHBOARD_PRODUCTS,
     icon: Package,
+    group: 'Quản lý nội dung',
     children: [
       { label: 'Danh sách sản phẩm', href: PATH.DASHBOARD_PRODUCTS },
       { label: 'Thêm sản phẩm', href: `${PATH.DASHBOARD_PRODUCTS}/create` },
@@ -69,24 +73,28 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Bài viết & Tin tức',
     href: PATH.DASHBOARD_POSTS,
     icon: FileText,
+    group: 'Quản lý nội dung',
     children: [
       { label: 'Danh sách bài viết', href: PATH.DASHBOARD_POSTS },
       { label: 'Viết bài mới', href: `${PATH.DASHBOARD_POSTS}/create` },
       { label: 'Danh mục bài viết', href: PATH.DASHBOARD_POST_CATEGORIES },
     ],
   },
+  { label: 'Banner & Hero', href: PATH.DASHBOARD_BANNER, icon: ImageIcon, group: 'Quản lý nội dung' },
   {
     label: 'Yêu cầu báo giá',
     href: PATH.DASHBOARD_QUOTES,
     icon: MessageSquareQuote,
+    group: 'Khách hàng',
   },
   {
     label: 'Người dùng',
     href: PATH.DASHBOARD_USERS,
     icon: Users,
+    group: 'Hệ thống',
     adminOnly: true,
   },
-  { label: 'Cài đặt', href: PATH.DASHBOARD_SETTING, icon: Settings },
+  { label: 'Cài đặt', href: PATH.DASHBOARD_SETTING, icon: Settings, group: 'Hệ thống' },
 ]
 
 const subscribeAccount = (callback: () => void) => {
@@ -115,6 +123,27 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [notifOpen, setNotifOpen] = React.useState(false)
   const [tourOpen, setTourOpen] = React.useState(false)
+  const [onlineVisitors, setOnlineVisitors] = React.useState<number>(0)
+
+  // Lắng nghe số khách đang online thời gian thực qua Socket.IO ở mọi trang Dashboard
+  React.useEffect(() => {
+    const socket = io(`${ENV_CONFIG.NEXT_PUBLIC_API_URL}/analytics`, {
+      auth: { role: 'dashboard' },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 2000,
+    })
+
+    socket.on('online-count', (payload: { onlineVisitors?: number }) => {
+      if (typeof payload?.onlineVisitors === 'number') {
+        setOnlineVisitors(payload.onlineVisitors)
+      }
+    })
+
+    return () => {
+      socket.disconnect()
+    }
+  }, [])
 
   React.useEffect(() => {
     try {
@@ -148,7 +177,9 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     staleTime: 60 * 1000,
   })
 
-  const currentRole = (meData?.payload as { role?: RoleName } | undefined)?.role
+  const meProfile = meData?.payload as { role?: RoleName; avatar?: string | null } | undefined
+  const currentRole = meProfile?.role
+  const userAvatar = meProfile?.avatar ?? null
   const isAdmin = currentRole === RoleName.ADMIN
 
   const { data: contactsNotifData } = useQuery({
@@ -199,7 +230,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
     logoutMutation.mutate()
   }
 
-  const isItemActive = (item: NavItem) => {
+  const isItemActive = (item: NavItem): boolean => {
     if (item.href === PATH.DASHBOARD) return pathname === PATH.DASHBOARD
     if (pathname === item.href || pathname.startsWith(`${item.href}/`)) {
       return true
@@ -212,9 +243,26 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
   const renderNavLinks = (isMobile = false) => (
     <nav className="flex-1 space-y-1 px-3 py-4">
-      {visibleNavItems.map((item) => {
+      {visibleNavItems.map((item, idx) => {
         const Icon = item.icon
         const active = isItemActive(item)
+        const prevGroup = idx > 0 ? visibleNavItems[idx - 1].group : null
+        const isNewGroup = item.group !== prevGroup
+        const isCollapsedDesktop = !isMobile && sidebarCollapsed
+        const groupHeader = isNewGroup ? (
+          isCollapsedDesktop ? (
+            idx > 0 ? <div className="my-2 border-t border-border/60" /> : null
+          ) : (
+            <p
+              className={cn(
+                'px-3.5 text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground/75',
+                idx > 0 ? 'pt-4 pb-1' : 'pb-1',
+              )}
+            >
+              {item.group}
+            </p>
+          )
+        ) : null
         const linkClass = cn(
           'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all',
           active
@@ -224,7 +272,9 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
         if (isMobile) {
           return (
-            <div key={item.href} className="space-y-1">
+            <React.Fragment key={item.href}>
+              {groupHeader}
+              <div className="space-y-1">
               <SheetClose nativeButton={false} render={<Link href={item.href} className={linkClass} />}>
                 <span className="flex items-center gap-3">
                   <Icon className="size-4.5 shrink-0" />
@@ -265,12 +315,15 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 </div>
               )}
             </div>
+            </React.Fragment>
           )
         }
 
         if (item.children) {
           return (
-            <div key={item.href} className="group/nav relative">
+            <React.Fragment key={item.href}>
+              {groupHeader}
+              <div className="group/nav relative">
               <Link
                 href={item.href}
                 title={sidebarCollapsed ? item.label : undefined}
@@ -313,6 +366,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 </div>
               </div>
             </div>
+            </React.Fragment>
           )
         }
 
@@ -340,21 +394,29 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
         if (sidebarCollapsed) {
           return (
-            <Tooltip key={item.href}>
-              <TooltipTrigger render={linkElement} />
-              <TooltipContent side="right" sideOffset={10}>
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
-                    {item.badge}
-                  </span>
-                )}
-              </TooltipContent>
-            </Tooltip>
+            <React.Fragment key={item.href}>
+              {groupHeader}
+              <Tooltip>
+                <TooltipTrigger render={linkElement} />
+                <TooltipContent side="right" sideOffset={10}>
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span className="ml-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                      {item.badge}
+                    </span>
+                  )}
+                </TooltipContent>
+              </Tooltip>
+            </React.Fragment>
           )
         }
 
-        return <React.Fragment key={item.href}>{linkElement}</React.Fragment>
+        return (
+          <React.Fragment key={item.href}>
+            {groupHeader}
+            {linkElement}
+          </React.Fragment>
+        )
       })}
     </nav>
   )
@@ -399,7 +461,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
           {renderNavLinks(false)}
 
-          <div className="border-t border-border/60 p-3 space-y-1">
+          <div data-tour="sidebar-footer" className="border-t border-border/60 p-3 space-y-1">
             {sidebarCollapsed ? (
               <Tooltip>
                 <TooltipTrigger
@@ -498,7 +560,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                   </SheetTitle>
                 </SheetHeader>
                 {renderNavLinks(true)}
-                <div className="border-t border-border/60 p-3 space-y-1">
+                <div data-tour="sidebar-footer" className="border-t border-border/60 p-3 space-y-1">
                   <Link
                     href="/"
                     target="_blank"
@@ -531,6 +593,31 @@ export default function DashboardShell({ children }: { children: React.ReactNode
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            {/* Số khách đang online thời gian thực (luôn hiển thị ở mọi trang Dashboard) */}
+            <TooltipProvider delay={150}>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Link
+                      href={PATH.DASHBOARD_ANALYTICS}
+                      data-tour="online-visitors"
+                      className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+                    >
+                      <span className="relative flex size-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                        <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+                      </span>
+                      <span className="hidden sm:inline">Đang online:</span>
+                      <span>{onlineVisitors.toLocaleString('vi-VN')}</span>
+                    </Link>
+                  }
+                />
+                <TooltipContent side="bottom" sideOffset={8}>
+                  Số khách đang truy cập website trực tiếp — nhấn để xem thống kê
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
             <TooltipProvider delay={150}>
               <Tooltip>
                 <TooltipTrigger
@@ -616,8 +703,12 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </div>
 
             <div className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background px-2.5 py-1.5">
-              <div className="flex size-7 items-center justify-center rounded-lg bg-primary text-xs font-black text-primary-foreground">
-                {initials}
+              <div className="relative flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary text-xs font-black text-primary-foreground">
+                {userAvatar ? (
+                  <Image src={userAvatar} alt={displayName} fill unoptimized className="object-cover" />
+                ) : (
+                  initials
+                )}
               </div>
               <div className="hidden md:block leading-tight">
                 <p className="text-xs font-bold text-foreground">{displayName}</p>

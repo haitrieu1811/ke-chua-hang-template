@@ -2,7 +2,9 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { io } from "socket.io-client";
 import analyticsApis from "@/apis/analytics.api";
+import ENV_CONFIG from "@/config";
 
 const VISITOR_ID_KEY = "kkp_visitor_id";
 
@@ -49,23 +51,18 @@ export default function PageViewTracker() {
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  // Gửi tín hiệu heartbeat mỗi 25s khi tab đang mở để đếm số khách đang online
+  // Kết nối Socket.IO thời gian thực để đếm số khách đang online (không cần đăng nhập)
   React.useEffect(() => {
-    const sendHeartbeat = () => {
-      if (document.hidden) return;
-      const visitorId = getOrCreateVisitorId();
-      analyticsApis.heartbeat(visitorId).catch(() => {});
-    };
-
-    const interval = setInterval(sendHeartbeat, 25 * 1000);
-    const onVisibility = () => {
-      if (!document.hidden) sendHeartbeat();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
+    const visitorId = getOrCreateVisitorId();
+    const socket = io(`${ENV_CONFIG.NEXT_PUBLIC_API_URL}/analytics`, {
+      auth: { visitorId },
+      transports: ["websocket", "polling"],
+      reconnection: true,
+      reconnectionDelay: 2000,
+    });
 
     return () => {
-      clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibility);
+      socket.disconnect();
     };
   }, []);
 

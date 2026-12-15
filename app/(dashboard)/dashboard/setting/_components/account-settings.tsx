@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Loader2, Save, User, UserCog } from "lucide-react";
+import { Camera, KeyRound, Loader2, Save, Trash2, User, UserCog } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 
 import authApis from "@/apis/auth.api";
+import mediaApis from "@/apis/media.api";
 import PasswordInput from "@/components/password-input";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
@@ -26,25 +28,75 @@ export default function AccountSettings() {
     queryFn: () => authApis.getProfile(),
   });
 
+  const [pendingAvatarFile, setPendingAvatarFile] = React.useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = React.useState<string | null>(null);
+
   const profileForm = useForm<UpdateProfileBodyType>({
     resolver: zodResolver(UpdateProfileBodySchema),
     defaultValues: {
       name: "",
+      avatar: null,
     },
   });
+
+  const avatarValue = profileForm.watch("avatar");
+  const displayedAvatar = avatarPreviewUrl ?? avatarValue;
 
   React.useEffect(() => {
     if (!profileData) return;
     profileForm.reset({
       name: profileData.payload.name,
+      avatar: profileData.payload.avatar ?? null,
+    });
+    setPendingAvatarFile(null);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
     });
   }, [profileData, profileForm]);
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const preview = URL.createObjectURL(file);
+    setPendingAvatarFile(file);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return preview;
+    });
+  };
+
+  const handleRemoveAvatar = () => {
+    setPendingAvatarFile(null);
+    setAvatarPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+    profileForm.setValue("avatar", null, { shouldDirty: true });
+  };
+
   const updateProfileMutation = useMutation({
     mutationKey: ["update-profile"],
-    mutationFn: authApis.updateProfile,
+    mutationFn: async (data: UpdateProfileBodyType) => {
+      let avatarUrl = data.avatar ?? null;
+      if (pendingAvatarFile) {
+        const uploaded = await mediaApis.uploadImage(pendingAvatarFile);
+        avatarUrl = uploaded.payload.url;
+      }
+      return authApis.updateProfile({
+        name: data.name,
+        avatar: avatarUrl,
+      });
+    },
     onSuccess: () => {
+      setPendingAvatarFile(null);
+      setAvatarPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       queryClient.invalidateQueries({ queryKey: ["auth-profile"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-me"] });
       toast.add({
         title: "Cập nhật thông tin thành công",
         type: "success",
@@ -135,6 +187,54 @@ export default function AccountSettings() {
             </div>
           ) : (
             <form onSubmit={onUpdateProfile} className="mt-5 space-y-4">
+              {/* Ảnh đại diện (Avatar) */}
+              <div className="flex items-center gap-4 pb-2">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl border-2 border-border/80 bg-primary/10 flex items-center justify-center">
+                  {displayedAvatar ? (
+                    <Image
+                      src={displayedAvatar}
+                      alt={profileData?.payload.name || "Avatar"}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span className="text-lg font-black text-primary">
+                      {(profileData?.payload.name || "AD").slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Ảnh đại diện
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="inline-flex items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 py-1.5 text-xs font-bold text-foreground hover:bg-muted transition-colors cursor-pointer">
+                      <Camera className="size-3.5" />
+                      <span>Đổi ảnh đại diện</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={updateProfileMutation.isPending}
+                        className="hidden"
+                        onChange={handleAvatarChange}
+                      />
+                    </label>
+                    {displayedAvatar && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveAvatar}
+                        disabled={updateProfileMutation.isPending}
+                        className="inline-flex items-center gap-1 rounded-xl border border-destructive/30 bg-destructive/5 px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                      >
+                        <Trash2 className="size-3.5" />
+                        <span>Xóa ảnh</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               <Controller
                 control={profileForm.control}
                 name="name"

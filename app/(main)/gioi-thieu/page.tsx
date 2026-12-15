@@ -23,6 +23,7 @@ import {
   MapPin,
   Package,
 } from "lucide-react";
+import productApis from "@/apis/product.api";
 import PageBanner from "@/components/page-banner";
 import ScrollReveal from "@/components/scroll-reveal";
 import CountUp from "@/components/count-up";
@@ -43,10 +44,24 @@ export const metadata: Metadata = {
 };
 
 export default async function AboutPage() {
-  const [t, SHOP_INFO] = await Promise.all([
+  const [t, SHOP_INFO, productsRes] = await Promise.all([
     getTranslations("AboutPage"),
     getServerShopInfo(),
+    productApis.list({ isActive: true, languageId: "vi" }).catch(() => null),
   ]);
+
+  const activeProducts = productsRes?.payload?.data ?? [];
+  const findProductHref = (keywords: string[]) => {
+    const matched = activeProducts.find((p) => {
+      const slug = (p.slug || "").toLowerCase();
+      const name = (p.translations?.[0]?.name || "").toLowerCase();
+      return keywords.some((kw) => slug.includes(kw) || name.includes(kw));
+    });
+    return matched?.slug ? `/san-pham/${matched.slug}` : "/san-pham";
+  };
+
+  const mediumRackHref = findProductHref(["trung-tai", "trung tải"]);
+  const vHoleRackHref = findProductHref(["v-lo", "v lỗ", "v-lỗ"]);
 
   const developmentMilestones = [
     {
@@ -555,7 +570,7 @@ export default async function AboutPage() {
               <ScrollReveal direction="left" duration={700}>
                 <div className="grid grid-cols-2 gap-4">
                   <Link
-                    href="/san-pham/ke-trung-tai"
+                    href={mediumRackHref}
                     className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md transition-all hover:border-primary/50"
                   >
                     <div className="relative h-56 sm:h-72 w-full overflow-hidden">
@@ -578,7 +593,7 @@ export default async function AboutPage() {
                   </Link>
 
                   <Link
-                    href="/san-pham/ke-v-lo"
+                    href={vHoleRackHref}
                     className="group relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-md transition-all hover:border-primary/50"
                   >
                     <div className="relative h-56 sm:h-72 w-full overflow-hidden">

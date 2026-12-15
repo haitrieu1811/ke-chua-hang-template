@@ -28,8 +28,10 @@ import {
 } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts'
+import { io } from 'socket.io-client'
 
 import analyticsApis from '@/apis/analytics.api'
+import ENV_CONFIG from '@/config'
 import { Calendar } from '@/components/ui/calendar'
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
@@ -131,12 +133,33 @@ export default function AnalyticsDashboard() {
     staleTime: 10 * 1000,
   })
 
+  const [liveOnlineVisitors, setLiveOnlineVisitors] = React.useState<number | null>(null)
+
+  React.useEffect(() => {
+    const socket = io(`${ENV_CONFIG.NEXT_PUBLIC_API_URL}/analytics`, {
+      auth: { role: 'dashboard' },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 2000,
+    })
+
+    socket.on('online-count', (payload: { onlineVisitors?: number }) => {
+      if (typeof payload?.onlineVisitors === 'number') {
+        setLiveOnlineVisitors(payload.onlineVisitors)
+      }
+    })
+
+    return () => {
+      socket.disconnect()
+    }
+  }, [])
+
   const summary = data?.payload
   const totalViews = summary?.totalViews ?? 0
   const todayViews = summary?.todayViews ?? 0
   const uniqueVisitors = summary?.uniqueVisitors ?? 0
   const todayUniqueVisitors = summary?.todayUniqueVisitors ?? 0
-  const onlineVisitors = summary?.onlineVisitors ?? 0
+  const onlineVisitors = liveOnlineVisitors ?? summary?.onlineVisitors ?? 0
   const deviceStats = summary?.deviceStats ?? {
     Desktop: 0,
     Mobile: 0,

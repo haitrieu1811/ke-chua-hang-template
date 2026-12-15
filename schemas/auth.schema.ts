@@ -41,6 +41,7 @@ export const UserProfileSchema = UserSchema.omit({
 
 export const UpdateProfileBodySchema = UserSchema.pick({
   name: true,
+  avatar: true,
 }).strict()
 
 export const ChangePasswordBodySchema = z

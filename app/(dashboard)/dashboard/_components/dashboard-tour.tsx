@@ -30,20 +30,21 @@ const TOUR_STEPS: TourStep[] = [
       'Nhấn nút này để thu gọn Sidebar thành chỉ hiển thị icon giúp mở rộng không gian làm việc. Trạng thái sẽ được tự động ghi nhớ.',
   },
   {
-    target: '[data-tour="view-website"]',
-    title: 'Xem trực tiếp Website',
+    target: '[data-tour="sidebar-footer"]',
+    title: 'Xem Website & Đăng xuất',
     description:
-      'Mở nhanh trang chủ website khách hàng ở tab mới để kiểm tra ngay các thay đổi sản phẩm, bài viết, banner hoặc chế độ lễ hội.',
-  },
-  {
-    target: '[data-tour="logout"]',
-    title: 'Đăng xuất tài khoản',
-    description: 'Thoát an toàn khỏi phiên quản trị khi kết thúc công việc hoặc muốn chuyển sang tài khoản khác.',
+      'Mở nhanh trang chủ website khách hàng ở tab mới để kiểm tra thay đổi, hoặc đăng xuất an toàn khỏi phiên quản trị.',
   },
   {
     target: '[data-tour="search"]',
     title: 'Tìm kiếm nhanh',
     description: 'Gõ từ khóa để tìm nhanh sản phẩm, bài viết hoặc mở nhanh các mục chức năng trong Dashboard.',
+  },
+  {
+    target: '[data-tour="online-visitors"]',
+    title: 'Số khách đang online trực tiếp',
+    description:
+      'Hiển thị thời gian thực số lượng khách đang truy cập website (cập nhật tức thì qua Socket.IO). Nhấn vào đây để mở nhanh trang Thống kê lượt truy cập.',
   },
   {
     target: '[data-tour="notifications"]',
