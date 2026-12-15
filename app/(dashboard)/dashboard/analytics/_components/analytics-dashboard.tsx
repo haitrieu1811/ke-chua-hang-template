@@ -14,16 +14,20 @@ import {
   Loader2,
   MapPin,
   Monitor,
+  Moon,
   RefreshCw,
   Search,
   Smartphone,
+  Sun,
+  Sunrise,
+  Sunset,
   Tablet,
   TrendingUp,
   Users,
   X,
 } from 'lucide-react'
 import type { DateRange } from 'react-day-picker'
-import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from 'recharts'
 
 import analyticsApis from '@/apis/analytics.api'
 import { Calendar } from '@/components/ui/calendar'
@@ -32,6 +36,13 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useDebounce } from '@/hooks/use-debounce'
 import { cn } from '@/lib/utils'
+
+const timeOfDayChartConfig = {
+  views: {
+    label: 'Lượt truy cập',
+    color: 'var(--primary)',
+  },
+} satisfies ChartConfig
 
 const trafficChartConfig = {
   views: {
@@ -116,8 +127,8 @@ export default function AnalyticsDashboard() {
         limit,
       }),
     placeholderData: keepPreviousData,
-    refetchInterval: 30 * 1000,
-    staleTime: 15 * 1000,
+    refetchInterval: 15 * 1000,
+    staleTime: 10 * 1000,
   })
 
   const summary = data?.payload
@@ -125,6 +136,7 @@ export default function AnalyticsDashboard() {
   const todayViews = summary?.todayViews ?? 0
   const uniqueVisitors = summary?.uniqueVisitors ?? 0
   const todayUniqueVisitors = summary?.todayUniqueVisitors ?? 0
+  const onlineVisitors = summary?.onlineVisitors ?? 0
   const deviceStats = summary?.deviceStats ?? {
     Desktop: 0,
     Mobile: 0,
@@ -154,9 +166,18 @@ export default function AnalyticsDashboard() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
-            Thống kê lượt truy cập
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
+              Thống kê lượt truy cập
+            </h1>
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+              <span className="relative flex size-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <span>Đang online: {onlineVisitors.toLocaleString('vi-VN')} khách</span>
+            </span>
+          </div>
           <p className="mt-1 text-sm text-muted-foreground">
             Theo dõi khách truy cập, thiết bị và các trang đang được xem nhiều nhất trên website.
           </p>
@@ -400,6 +421,135 @@ export default function AnalyticsDashboard() {
           )}
         </section>
       </div>
+
+      {/* Thống kê lượt truy cập theo buổi trong ngày (Sáng / Trưa / Chiều / Tối) */}
+      {(() => {
+        const tod = summary?.timeOfDayStats ?? {
+          morning: 0,
+          noon: 0,
+          afternoon: 0,
+          evening: 0,
+        }
+        const todTotal = tod.morning + tod.noon + tod.afternoon + tod.evening
+        const todItems = [
+          {
+            key: 'morning',
+            label: 'Buổi sáng',
+            range: '05:00 – 11:59',
+            views: tod.morning,
+            fill: '#f59e0b',
+            icon: Sunrise,
+            badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+          },
+          {
+            key: 'noon',
+            label: 'Buổi trưa',
+            range: '12:00 – 13:59',
+            views: tod.noon,
+            fill: '#ef4444',
+            icon: Sun,
+            badgeClass: 'bg-red-500/15 text-red-600 dark:text-red-400',
+          },
+          {
+            key: 'afternoon',
+            label: 'Buổi chiều',
+            range: '14:00 – 17:59',
+            views: tod.afternoon,
+            fill: '#f97316',
+            icon: Sunset,
+            badgeClass: 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
+          },
+          {
+            key: 'evening',
+            label: 'Buổi tối',
+            range: '18:00 – 04:59',
+            views: tod.evening,
+            fill: '#6366f1',
+            icon: Moon,
+            badgeClass: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+          },
+        ]
+
+        return (
+          <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Clock className="size-4.5 text-primary" />
+                <h2 className="text-base font-black uppercase text-foreground">
+                  Lượt truy cập theo buổi trong ngày
+                </h2>
+              </div>
+              <span className="text-xs text-muted-foreground">
+                Tính theo giờ Việt Nam (UTC+7)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+                {todItems.map((item) => {
+                  const Icon = item.icon
+                  const pct = todTotal > 0 ? Math.round((item.views / todTotal) * 100) : 0
+                  return (
+                    <div
+                      key={item.key}
+                      className="rounded-xl border border-border/70 bg-muted/25 p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={cn(
+                            'inline-flex size-8 items-center justify-center rounded-lg',
+                            item.badgeClass,
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="text-xs font-bold text-muted-foreground">{pct}%</span>
+                      </div>
+                      <div>
+                        <p className="text-xl font-black text-foreground leading-none">
+                          {item.views.toLocaleString('vi-VN')}
+                        </p>
+                        <p className="mt-1 text-xs font-bold text-foreground">{item.label}</p>
+                        <p className="text-[11px] text-muted-foreground">{item.range}</p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div className="lg:col-span-7">
+                {todTotal === 0 ? (
+                  <Empty className="py-10">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <Clock />
+                      </EmptyMedia>
+                      <EmptyTitle>Chưa có dữ liệu theo khung giờ</EmptyTitle>
+                      <EmptyDescription>
+                        Khi có người truy cập, biểu đồ phân bố theo Sáng / Trưa / Chiều / Tối sẽ hiển thị tại đây.
+                      </EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
+                ) : (
+                  <ChartContainer config={timeOfDayChartConfig} className="h-[220px] w-full">
+                    <BarChart data={todItems} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                      <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                      <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <Bar dataKey="views" radius={[8, 8, 0, 0]} maxBarSize={56}>
+                        {todItems.map((entry) => (
+                          <Cell key={entry.key} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ChartContainer>
+                )}
+              </div>
+            </div>
+          </section>
+        )
+      })()}
 
       {/* Top trang được xem nhiều nhất */}
       <section className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">

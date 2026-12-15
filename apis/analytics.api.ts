@@ -20,10 +20,17 @@ export type AnalyticsSummaryResponse = {
   todayViews: number;
   uniqueVisitors: number;
   todayUniqueVisitors: number;
+  onlineVisitors: number;
   deviceStats: {
     Desktop: number;
     Mobile: number;
     Tablet: number;
+  };
+  timeOfDayStats: {
+    morning: number;
+    noon: number;
+    afternoon: number;
+    evening: number;
   };
   topPages: Array<{
     path: string;
@@ -44,6 +51,11 @@ const analyticsApis = {
     title?: string;
     referrer?: string;
   }) => http.post<{ ok: boolean }>("analytics/track", body),
+
+  heartbeat: (visitorId: string) =>
+    http.post<{ ok: boolean; onlineVisitors: number }>("analytics/heartbeat", {
+      visitorId,
+    }),
 
   getSummary: (params?: {
     days?: number;
