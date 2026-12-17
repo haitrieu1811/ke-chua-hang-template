@@ -155,7 +155,7 @@ export default function MidAutumnDecor({ isDashboard = false }: { isDashboard?: 
 
     const count = width < 768 ? 14 : 24
     const lanterns: SkyLantern[] = Array.from({ length: count }, () => {
-      const w = 12 + Math.random() * 10
+      const w = 7 + Math.random() * 5
       return {
         x: Math.random() * width,
         y: Math.random() * height,

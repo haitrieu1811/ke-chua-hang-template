@@ -1026,6 +1026,8 @@
   "DecorControl": {
     "hideFx": "隐藏特效",
     "showFx": "显示特效",
+    "hideClickFx": "关闭点击特效",
+    "showClickFx": "开启点击特效",
     "hideVisuals": "隐藏装饰",
     "showVisuals": "显示装饰",
     "muteMusic": "关闭音乐",

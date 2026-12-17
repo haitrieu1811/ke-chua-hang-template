@@ -126,7 +126,7 @@ function TiltedVietnamFlag({ side }: { side: 'left' | 'right' }) {
 /** Cuộn giấy Bản Tuyên Ngôn Độc Lập (góc phải trên nút liên hệ) */
 function DeclarationOfIndependenceScroll() {
   return (
-    <div className="flex flex-col items-center w-16 sm:w-20 lg:w-24 select-none drop-shadow-xl">
+    <div className="flex flex-col items-center w-14 sm:w-16 lg:w-20 select-none drop-shadow-xl">
       {/* Trục cuộn trên */}
       <div className="h-2.5 w-full rounded-full bg-linear-to-r from-amber-800 via-yellow-500 to-amber-800 shadow" />
       {/* Thân cuộn dọc */}
@@ -164,7 +164,7 @@ function HoChiMinhMausoleumSvg() {
   return (
     <svg
       viewBox="0 0 180 120"
-      className="w-20 sm:w-32 lg:w-40 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.3)] select-none"
+      className="w-16 sm:w-24 lg:w-28 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.3)] select-none"
       aria-hidden="true"
     >
       {/* Cột cờ Quảng trường Ba Đình bên phải */}

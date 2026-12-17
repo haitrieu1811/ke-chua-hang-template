@@ -18,6 +18,7 @@ import productApis from "@/apis/product.api";
 import { getServerShopInfo } from "@/lib/shop-info.server";
 import PATH from "@/constants/path";
 import ProductGallery from "./_components/product-gallery";
+import ShareActions from "@/components/share-actions";
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -248,6 +249,9 @@ async function ProductDetailContent({ slug }: { slug: string }) {
                   <ArrowRight className="size-4" />
                 </Link>
               </div>
+
+              {/* Sao chép liên kết & Chia sẻ Facebook */}
+              <ShareActions title={name} />
             </div>
           </div>
 

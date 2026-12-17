@@ -129,7 +129,7 @@ function IndependencePalaceSvg() {
   return (
     <svg
       viewBox="0 0 180 118"
-      className="w-20 sm:w-32 lg:w-40 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.3)] select-none"
+      className="w-16 sm:w-24 lg:w-28 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.3)] select-none"
       aria-hidden="true"
     >
       {/* Cột cờ trên nóc Dinh & Cờ Giải phóng */}
@@ -174,7 +174,7 @@ function Tank390Svg() {
   return (
     <svg
       viewBox="0 0 180 115"
-      className="w-20 sm:w-32 lg:w-40 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.35)] select-none"
+      className="w-16 sm:w-24 lg:w-28 h-auto drop-shadow-[0_8px_14px_rgba(0,0,0,0.35)] select-none"
       aria-hidden="true"
     >
       {/* Cột cờ & Cờ Giải phóng cắm trên tháp pháo */}

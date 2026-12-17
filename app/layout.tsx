@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from '@next/third-parties/google'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
@@ -62,6 +63,7 @@ async function IntlProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
+  const gaId = ENV_CONFIG.NEXT_PUBLIC_GA_ID
   return (
     <html lang="vi" suppressHydrationWarning className={cn('h-full', 'antialiased', fontSans.className)}>
       <body className="min-h-full bg-background text-foreground">
@@ -78,6 +80,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           </ThemeProvider>
         </TanstackQueryProvider>
       </body>
+      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   )
 }

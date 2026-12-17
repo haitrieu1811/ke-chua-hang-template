@@ -1,55 +1,41 @@
-"use client";
+/* eslint-disable react-hooks/set-state-in-effect */
+'use client'
 
-import * as React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ChevronLeft,
-  ExternalLink,
-  ImageIcon,
-  Languages,
-  Loader2,
-  Save,
-  Sparkles,
-  Upload,
-  Wand2,
-} from "lucide-react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import z from "zod";
+import * as React from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronLeft, Clock, ExternalLink, ImageIcon, Languages, Loader2, Save, Sparkles, Upload, Wand2 } from 'lucide-react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import z from 'zod'
 
-import { postCategoryApis } from "@/apis/category.api";
-import mediaApis from "@/apis/media.api";
-import postApis, { type CreatePostBodyType } from "@/apis/post.api";
-import ProductImageDialog from "@/components/product-image-dialog";
-import FilterTabs from "@/components/filter-tabs";
-import ItemAnalyticsPanel from "@/components/item-analytics-panel";
-import QuickCreateCategoryDialog from "@/components/quick-create-category-dialog";
-import RichTextEditor from "@/components/rich-text-editor";
-import SeoScorePanel from "@/components/seo-score-panel";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/toast";
-import PATH from "@/constants/path";
-import { HttpError } from "@/lib/http";
-import { generateThumbnailFromTitle } from "@/lib/thumbnail-generator";
+import { postCategoryApis } from '@/apis/category.api'
+import mediaApis from '@/apis/media.api'
+import postApis, { type CreatePostBodyType } from '@/apis/post.api'
+import ProductImageDialog from '@/components/product-image-dialog'
+import FilterTabs from '@/components/filter-tabs'
+import ItemAnalyticsPanel from '@/components/item-analytics-panel'
+import QuickCreateCategoryDialog from '@/components/quick-create-category-dialog'
+import RichTextEditor from '@/components/rich-text-editor'
+import SeoScorePanel from '@/components/seo-score-panel'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { toast } from '@/components/ui/toast'
+import PATH from '@/constants/path'
+import { formatFullDateTime, formatRelativeTime } from '@/lib/date'
+import { HttpError } from '@/lib/http'
+import { generateThumbnailFromTitle } from '@/lib/thumbnail-generator'
 
 const LANGUAGES = [
-  { id: "vi", label: "Tiếng Việt" },
-  { id: "en", label: "English" },
-  { id: "zh", label: "中文" },
-] as const;
+  { id: 'vi', label: 'Tiếng Việt' },
+  { id: 'en', label: 'English' },
+  { id: 'zh', label: '中文' },
+] as const
 
-type LangCode = (typeof LANGUAGES)[number]["id"];
+type LangCode = (typeof LANGUAGES)[number]['id']
 
 const PostFormSchema = z.object({
   slug: z.string(),
@@ -58,16 +44,12 @@ const PostFormSchema = z.object({
   showOnHome: z.boolean(),
   translations: z.object({
     vi: z.object({
-      title: z
-        .string()
-        .trim()
-        .min(1, { error: "Vui lòng nhập tiêu đề bài viết (Tiếng Việt)" }),
+      title: z.string().trim().min(1, { error: 'Vui lòng nhập tiêu đề bài viết (Tiếng Việt)' }),
       content: z
         .string()
-        .refine(
-          (val) => val.replace(/<[^>]*>/g, "").trim().length > 0 || val.includes("<img"),
-          { error: "Vui lòng nhập nội dung bài viết (Tiếng Việt)" },
-        ),
+        .refine((val) => val.replace(/<[^>]*>/g, '').trim().length > 0 || val.includes('<img'), {
+          error: 'Vui lòng nhập nội dung bài viết (Tiếng Việt)',
+        }),
     }),
     en: z.object({
       title: z.string(),
@@ -78,308 +60,289 @@ const PostFormSchema = z.object({
       content: z.string(),
     }),
   }),
-});
+})
 
-type PostFormValues = z.infer<typeof PostFormSchema>;
+type PostFormValues = z.infer<typeof PostFormSchema>
 
 const DEFAULT_VALUES: PostFormValues = {
-  slug: "",
-  categoryId: "none",
+  slug: '',
+  categoryId: 'none',
   isPublished: true,
   showOnHome: false,
   translations: {
-    vi: { title: "", content: "" },
-    en: { title: "", content: "" },
-    zh: { title: "", content: "" },
+    vi: { title: '', content: '' },
+    en: { title: '', content: '' },
+    zh: { title: '', content: '' },
   },
-};
+}
 
 export default function PostForm({ postId }: { postId?: number }) {
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  const isEdit = Boolean(postId);
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const isEdit = Boolean(postId)
 
-  const [activeTab, setActiveTab] = React.useState<"editor" | "analytics">(
-    "editor",
-  );
-  const [activeLang, setActiveLang] = React.useState<LangCode>("vi");
-  const [thumbnail, setThumbnail] = React.useState<string | null>(null);
-  const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null);
-  const [previewOpen, setPreviewOpen] = React.useState(false);
-  const [previewIndex, setPreviewIndex] = React.useState(0);
-  const [uploading, setUploading] = React.useState(false);
-  const [translating, setTranslating] = React.useState(false);
-  const [formError, setFormError] = React.useState<string | null>(null);
+  const [activeTab, setActiveTab] = React.useState<'editor' | 'analytics'>('editor')
+  const [activeLang, setActiveLang] = React.useState<LangCode>('vi')
+  const [thumbnail, setThumbnail] = React.useState<string | null>(null)
+  const [thumbnailFile, setThumbnailFile] = React.useState<File | null>(null)
+  const [previewOpen, setPreviewOpen] = React.useState(false)
+  const [previewIndex, setPreviewIndex] = React.useState(0)
+  const [uploading, setUploading] = React.useState(false)
+  const [translating, setTranslating] = React.useState(false)
+  const [formError, setFormError] = React.useState<string | null>(null)
 
   const form = useForm<PostFormValues>({
     resolver: zodResolver(PostFormSchema),
     defaultValues: DEFAULT_VALUES,
-  });
+  })
 
   const selectedCategoryId = useWatch({
     control: form.control,
-    name: "categoryId",
-  });
+    name: 'categoryId',
+  })
   const viTitleValue = useWatch({
     control: form.control,
-    name: "translations.vi.title",
-  });
+    name: 'translations.vi.title',
+  })
 
   const { data: categoriesData } = useQuery({
-    queryKey: ["post-categories-select"],
-    queryFn: () => postCategoryApis.list({ languageId: "vi" }),
-  });
+    queryKey: ['post-categories-select'],
+    queryFn: () => postCategoryApis.list({ languageId: 'vi' }),
+  })
 
   const { data: postData, isLoading: isLoadingDetail } = useQuery({
-    queryKey: ["post-detail", postId],
+    queryKey: ['post-detail', postId],
     queryFn: () => postApis.getById(postId as number),
     enabled: Boolean(postId),
-  });
+  })
 
   React.useEffect(() => {
-    if (!postData) return;
-    const item = postData.payload;
-    setThumbnail(item.thumbnail);
-    setThumbnailFile(null);
+    if (!postData) return
+    const item = postData.payload
+    setThumbnail(item.thumbnail)
+    setThumbnailFile(null)
 
     const trDraft = {
-      vi: { title: "", content: "" },
-      en: { title: "", content: "" },
-      zh: { title: "", content: "" },
-    };
+      vi: { title: '', content: '' },
+      en: { title: '', content: '' },
+      zh: { title: '', content: '' },
+    }
     for (const tr of item.translations) {
-      if (
-        tr.languageId === "vi" ||
-        tr.languageId === "en" ||
-        tr.languageId === "zh"
-      ) {
+      if (tr.languageId === 'vi' || tr.languageId === 'en' || tr.languageId === 'zh') {
         trDraft[tr.languageId] = {
           title: tr.title,
           content: tr.content,
-        };
+        }
       }
     }
 
     form.reset({
-      slug: item.slug ?? "",
-      categoryId: item.categoryId ? String(item.categoryId) : "none",
+      slug: item.slug ?? '',
+      categoryId: item.categoryId ? String(item.categoryId) : 'none',
       isPublished: item.isPublished,
       showOnHome: item.showOnHome,
       translations: trDraft,
-    });
-  }, [postData, form]);
+    })
+  }, [postData, form])
 
-  const categories = categoriesData?.payload?.data ?? [];
+  const categories = categoriesData?.payload?.data ?? []
   const selectedCategoryLabel =
-    selectedCategoryId === "none"
-      ? "Không chọn danh mục"
-      : categories.find((c) => String(c.id) === selectedCategoryId)
-          ?.translations[0]?.name ||
+    selectedCategoryId === 'none'
+      ? 'Không chọn danh mục'
+      : categories.find((c) => String(c.id) === selectedCategoryId)?.translations[0]?.name ||
         categories.find((c) => String(c.id) === selectedCategoryId)?.slug ||
-        "Chọn danh mục bài viết";
+        'Chọn danh mục bài viết'
 
   const handleGenerateThumbnail = async () => {
-    const title = form.getValues("translations.vi.title")?.trim();
-    if (!title) return;
+    const title = form.getValues('translations.vi.title')?.trim()
+    if (!title) return
     try {
       const { file, previewUrl } = await generateThumbnailFromTitle({
         title,
-        badge:
-          selectedCategoryId !== "none" ? selectedCategoryLabel : undefined,
-        type: "post",
-      });
-      setThumbnailFile(file);
-      setThumbnail(previewUrl);
+        badge: selectedCategoryId !== 'none' ? selectedCategoryLabel : undefined,
+        type: 'post',
+      })
+      setThumbnailFile(file)
+      setThumbnail(previewUrl)
       toast.add({
-        title: "Đã tạo ảnh bìa từ tiêu đề bài viết",
-        type: "success",
-      });
+        title: 'Đã tạo ảnh bìa từ tiêu đề bài viết',
+        type: 'success',
+      })
     } catch {
       toast.add({
-        title: "Không thể tạo ảnh tự động",
-        type: "error",
-      });
+        title: 'Không thể tạo ảnh tự động',
+        type: 'error',
+      })
     }
-  };
+  }
 
   const handleSelectThumbnail = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    setThumbnailFile(file);
-    setThumbnail(URL.createObjectURL(file));
-  };
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setThumbnailFile(file)
+    setThumbnail(URL.createObjectURL(file))
+  }
 
   const requestAutoTranslate = async (viTitle: string, viContent: string) => {
-    const res = await fetch("/api/translate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const res = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: viTitle, description: viContent }),
-    });
-    if (!res.ok) return null;
+    })
+    if (!res.ok) return null
     return res.json() as Promise<{
-      en: { name: string; description: string };
-      zh: { name: string; description: string };
-    }>;
-  };
+      en: { name: string; description: string }
+      zh: { name: string; description: string }
+    }>
+  }
 
   const handleAutoTranslate = async () => {
-    const vi = form.getValues("translations.vi");
+    const vi = form.getValues('translations.vi')
     if (!vi.title.trim()) {
-      setActiveLang("vi");
-      form.setError("translations.vi.title", {
-        message: "Vui lòng nhập Tiêu đề bài viết bằng Tiếng Việt trước khi dịch.",
-      });
-      return;
+      setActiveLang('vi')
+      form.setError('translations.vi.title', {
+        message: 'Vui lòng nhập Tiêu đề bài viết bằng Tiếng Việt trước khi dịch.',
+      })
+      return
     }
 
-    setFormError(null);
-    setTranslating(true);
+    setFormError(null)
+    setTranslating(true)
     try {
-      const translated = await requestAutoTranslate(vi.title, vi.content);
+      const translated = await requestAutoTranslate(vi.title, vi.content)
       if (!translated) {
-        toast.add({ title: "Dịch tự động thất bại", type: "error" });
-        return;
+        toast.add({ title: 'Dịch tự động thất bại', type: 'error' })
+        return
       }
-      const curEn = form.getValues("translations.en");
-      const curZh = form.getValues("translations.zh");
-      form.setValue("translations.en", {
+      const curEn = form.getValues('translations.en')
+      const curZh = form.getValues('translations.zh')
+      form.setValue('translations.en', {
         title: translated.en.name || curEn.title,
         content: translated.en.description || curEn.content,
-      });
-      form.setValue("translations.zh", {
+      })
+      form.setValue('translations.zh', {
         title: translated.zh.name || curZh.title,
         content: translated.zh.description || curZh.content,
-      });
+      })
       toast.add({
-        title: "Đã tự động dịch sang Tiếng Anh & Tiếng Trung",
-        type: "success",
-      });
+        title: 'Đã tự động dịch sang Tiếng Anh & Tiếng Trung',
+        type: 'success',
+      })
     } finally {
-      setTranslating(false);
+      setTranslating(false)
     }
-  };
+  }
 
   const saveMutation = useMutation({
     mutationFn: (body: CreatePostBodyType) =>
       isEdit ? postApis.update(postId as number, body) : postApis.create(body),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ['posts'] })
       if (isEdit && postId) {
-        queryClient.invalidateQueries({ queryKey: ["post-detail", postId] });
+        queryClient.invalidateQueries({ queryKey: ['post-detail', postId] })
       }
       if (!isEdit) {
-        form.reset(DEFAULT_VALUES);
-        setThumbnail(null);
-        setThumbnailFile(null);
-        setActiveLang("vi");
+        form.reset(DEFAULT_VALUES)
+        setThumbnail(null)
+        setThumbnailFile(null)
+        setActiveLang('vi')
       }
       toast.add({
-        title: isEdit
-          ? "Cập nhật bài viết thành công"
-          : "Tạo bài viết mới thành công",
-        type: "success",
-      });
+        title: isEdit ? 'Cập nhật bài viết thành công' : 'Tạo bài viết mới thành công',
+        type: 'success',
+      })
       if (!isEdit) {
-        router.push(PATH.DASHBOARD_POSTS);
+        router.push(PATH.DASHBOARD_POSTS)
       }
     },
     onError: (error) => {
       if (error instanceof HttpError) {
         const msg = Array.isArray(error.payload?.message)
-          ? error.payload.message
-              .map((m: { message: string }) => m.message)
-              .join(", ")
-          : error.payload?.message || "Lưu bài viết thất bại";
-        setFormError(msg);
+          ? error.payload.message.map((m: { message: string }) => m.message).join(', ')
+          : error.payload?.message || 'Lưu bài viết thất bại'
+        setFormError(msg)
       } else {
-        setFormError("Không thể kết nối máy chủ");
+        setFormError('Không thể kết nối máy chủ')
       }
     },
-  });
+  })
 
   const onSubmit = form.handleSubmit(
     async (values) => {
-      setFormError(null);
+      setFormError(null)
 
-      let working = values.translations;
-      const viTitle = working.vi.title.trim();
-      const viContent = working.vi.content.trim();
+      let working = values.translations
+      const viTitle = working.vi.title.trim()
+      const viContent = working.vi.content.trim()
 
       if (viTitle && (!working.en.title.trim() || !working.zh.title.trim())) {
-        setTranslating(true);
+        setTranslating(true)
         try {
-          const translated = await requestAutoTranslate(viTitle, viContent);
+          const translated = await requestAutoTranslate(viTitle, viContent)
           if (translated) {
             working = {
               ...working,
               en: {
                 title: working.en.title.trim() || translated.en.name,
-                content:
-                  working.en.content.trim() || translated.en.description,
+                content: working.en.content.trim() || translated.en.description,
               },
               zh: {
                 title: working.zh.title.trim() || translated.zh.name,
-                content:
-                  working.zh.content.trim() || translated.zh.description,
+                content: working.zh.content.trim() || translated.zh.description,
               },
-            };
-            form.setValue("translations", working);
+            }
+            form.setValue('translations', working)
           }
         } catch {
           // Bỏ qua nếu dịch lỗi
         } finally {
-          setTranslating(false);
+          setTranslating(false)
         }
       }
 
       const validTranslations = LANGUAGES.filter(
-        (lang) =>
-          working[lang.id].title.trim().length > 0 &&
-          working[lang.id].content.trim().length > 0,
+        (lang) => working[lang.id].title.trim().length > 0 && working[lang.id].content.trim().length > 0,
       ).map((lang) => ({
         languageId: lang.id,
         title: working[lang.id].title.trim(),
         content: working[lang.id].content.trim(),
-      }));
+      }))
 
-      let finalThumbnail = thumbnail;
+      let finalThumbnail = thumbnail
       if (thumbnailFile) {
-        setUploading(true);
+        setUploading(true)
         try {
-          const res = await mediaApis.uploadImage(thumbnailFile);
-          finalThumbnail = res.payload.url;
+          const res = await mediaApis.uploadImage(thumbnailFile)
+          finalThumbnail = res.payload.url
         } catch {
-          setFormError("Tải ảnh bìa lên thất bại, vui lòng thử lại.");
-          setUploading(false);
-          return;
+          setFormError('Tải ảnh bìa lên thất bại, vui lòng thử lại.')
+          setUploading(false)
+          return
         } finally {
-          setUploading(false);
+          setUploading(false)
         }
       }
 
       saveMutation.mutate({
         slug: values.slug.trim() || null,
         thumbnail: finalThumbnail,
-        categoryId:
-          values.categoryId && values.categoryId !== "none"
-            ? Number(values.categoryId)
-            : null,
+        categoryId: values.categoryId && values.categoryId !== 'none' ? Number(values.categoryId) : null,
         isPublished: values.isPublished,
         showOnHome: values.showOnHome,
         translations: validTranslations,
-      });
+      })
     },
     () => {
-      setActiveLang("vi");
+      setActiveLang('vi')
     },
-  );
+  )
 
   const watchedTranslations = useWatch({
     control: form.control,
-    name: "translations",
-  });
-  const watchedViTitle = watchedTranslations?.vi?.title ?? "";
+    name: 'translations',
+  })
+  const watchedViTitle = watchedTranslations?.vi?.title ?? ''
 
   if (isEdit && isLoadingDetail) {
     return (
@@ -387,7 +350,7 @@ export default function PostForm({ postId }: { postId?: number }) {
         <Loader2 className="size-5 animate-spin text-primary" />
         <span>Đang tải thông tin bài viết...</span>
       </div>
-    );
+    )
   }
 
   return (
@@ -403,11 +366,34 @@ export default function PostForm({ postId }: { postId?: number }) {
           >
             <ChevronLeft className="size-5" />
           </Link>
-          <h1 className="truncate text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
-            {isEdit
-              ? watchedViTitle?.trim() || "Chỉnh sửa bài viết"
-              : "Viết bài mới"}
-          </h1>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl sm:text-3xl font-black tracking-tight text-foreground uppercase">
+              {isEdit ? watchedViTitle?.trim() || 'Chỉnh sửa bài viết' : 'Viết bài mới'}
+            </h1>
+            {isEdit && postData?.payload && (
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                <span
+                  className="inline-flex items-center gap-1"
+                  title={`Ngày tạo: ${formatFullDateTime(postData.payload.createdAt)}`}
+                >
+                  <Clock className="size-3.5 shrink-0" />
+                  <span>
+                    Tạo: <strong className="font-semibold text-foreground/80">{formatRelativeTime(postData.payload.createdAt)}</strong>{' '}
+                    ({formatFullDateTime(postData.payload.createdAt)})
+                  </span>
+                </span>
+                <span
+                  className="inline-flex items-center gap-1"
+                  title={`Cập nhật: ${formatFullDateTime(postData.payload.updatedAt)}`}
+                >
+                  <span>
+                    Cập nhật: <strong className="font-semibold text-foreground/80">{formatRelativeTime(postData.payload.updatedAt)}</strong>{' '}
+                    ({formatFullDateTime(postData.payload.updatedAt)})
+                  </span>
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -440,13 +426,7 @@ export default function PostForm({ postId }: { postId?: number }) {
               <Save className="size-4" />
             )}
             <span>
-              {uploading
-                ? "Đang tải ảnh..."
-                : translating
-                  ? "Đang dịch..."
-                  : isEdit
-                    ? "Lưu thay đổi"
-                    : "Tạo bài viết"}
+              {uploading ? 'Đang tải ảnh...' : translating ? 'Đang dịch...' : isEdit ? 'Lưu thay đổi' : 'Tạo bài viết'}
             </span>
           </button>
         </div>
@@ -457,27 +437,21 @@ export default function PostForm({ postId }: { postId?: number }) {
         value={activeTab}
         onChange={setActiveTab}
         items={[
-          { value: "editor", label: "Nội dung bài viết" },
-          { value: "analytics", label: "Phân tích truy cập" },
+          { value: 'editor', label: 'Nội dung bài viết' },
+          { value: 'analytics', label: 'Phân tích truy cập' },
         ]}
       />
 
-      {activeTab === "analytics" && (
+      {activeTab === 'analytics' && (
         <ItemAnalyticsPanel
           path={
-            isEdit && postData?.payload?.slug
-              ? `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(postData.payload.slug)}`
-              : null
+            isEdit && postData?.payload?.slug ? `${PATH.ARTICLES}/${PATH.ARTICLE_DETAIL(postData.payload.slug)}` : null
           }
           itemLabel="bài viết"
         />
       )}
 
-      <form
-        id="post-form"
-        onSubmit={onSubmit}
-        className={activeTab === "analytics" ? "hidden" : "space-y-6"}
-      >
+      <form id="post-form" onSubmit={onSubmit} className={activeTab === 'analytics' ? 'hidden' : 'space-y-6'}>
         {formError && (
           <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
             {formError}
@@ -487,11 +461,11 @@ export default function PostForm({ postId }: { postId?: number }) {
         {/* Chấm điểm SEO thời gian thực */}
         <SeoScorePanel
           type="post"
-          title={watchedTranslations?.vi?.title ?? ""}
-          htmlContent={watchedTranslations?.vi?.content ?? ""}
+          title={watchedTranslations?.vi?.title ?? ''}
+          htmlContent={watchedTranslations?.vi?.content ?? ''}
           hasThumbnail={Boolean(thumbnail)}
           thumbnailUrl={thumbnail}
-          hasCategory={selectedCategoryId !== "none"}
+          hasCategory={selectedCategoryId !== 'none'}
           hasEnTranslation={Boolean(watchedTranslations?.en?.title?.trim())}
           hasZhTranslation={Boolean(watchedTranslations?.zh?.title?.trim())}
         />
@@ -502,9 +476,7 @@ export default function PostForm({ postId }: { postId?: number }) {
             {/* Nhóm 1: Ảnh bìa bài viết */}
             <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
               <div className="border-b border-border/60 pb-4">
-                <h2 className="text-base font-black uppercase text-foreground">
-                  1. Ảnh bìa bài viết
-                </h2>
+                <h2 className="text-base font-black uppercase text-foreground">1. Ảnh bìa bài viết</h2>
                 <p className="text-xs text-muted-foreground">
                   Ảnh đại diện hiển thị trên danh sách tin tức và kết quả tìm kiếm (tải lên khi bấm lưu)
                 </p>
@@ -512,17 +484,17 @@ export default function PostForm({ postId }: { postId?: number }) {
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <div
-                  role={thumbnail ? "button" : undefined}
+                  role={thumbnail ? 'button' : undefined}
                   tabIndex={thumbnail ? 0 : undefined}
                   onClick={() => {
                     if (thumbnail) {
-                      setPreviewIndex(0);
-                      setPreviewOpen(true);
+                      setPreviewIndex(0)
+                      setPreviewOpen(true)
                     }
                   }}
-                  title={thumbnail ? "Nhấn để xem phóng to ảnh" : undefined}
+                  title={thumbnail ? 'Nhấn để xem phóng to ảnh' : undefined}
                   className={`relative h-28 w-40 shrink-0 overflow-hidden rounded-xl border border-border/80 bg-muted flex items-center justify-center ${
-                    thumbnail ? "cursor-zoom-in hover:border-primary/60 transition-colors" : ""
+                    thumbnail ? 'cursor-zoom-in hover:border-primary/60 transition-colors' : ''
                   }`}
                 >
                   {thumbnail ? (
@@ -530,7 +502,7 @@ export default function PostForm({ postId }: { postId?: number }) {
                       src={thumbnail}
                       alt="Thumbnail"
                       fill
-                      unoptimized={thumbnail.startsWith("blob:")}
+                      unoptimized={thumbnail.startsWith('blob:')}
                       sizes="160px"
                       className="object-cover"
                     />
@@ -543,12 +515,7 @@ export default function PostForm({ postId }: { postId?: number }) {
                     <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors cursor-pointer">
                       <Upload className="size-3.5" />
                       <span>Chọn ảnh bìa</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleSelectThumbnail}
-                      />
+                      <input type="file" accept="image/*" className="hidden" onChange={handleSelectThumbnail} />
                     </label>
                     <button
                       type="button"
@@ -556,8 +523,8 @@ export default function PostForm({ postId }: { postId?: number }) {
                       disabled={!viTitleValue?.trim()}
                       title={
                         viTitleValue?.trim()
-                          ? "Tự động tạo ảnh bìa từ tiêu đề bài viết"
-                          : "Nhập tiêu đề bài viết (Tiếng Việt) trước để tạo ảnh"
+                          ? 'Tự động tạo ảnh bìa từ tiêu đề bài viết'
+                          : 'Nhập tiêu đề bài viết (Tiếng Việt) trước để tạo ảnh'
                       }
                       className="inline-flex items-center gap-1.5 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3.5 py-2 text-xs font-bold text-orange-600 dark:text-orange-400 hover:bg-orange-500 hover:text-white disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
@@ -568,8 +535,8 @@ export default function PostForm({ postId }: { postId?: number }) {
                       <button
                         type="button"
                         onClick={() => {
-                          setThumbnail(null);
-                          setThumbnailFile(null);
+                          setThumbnail(null)
+                          setThumbnailFile(null)
                         }}
                         className="ml-1 text-xs font-semibold text-destructive hover:underline cursor-pointer"
                       >
@@ -588,12 +555,8 @@ export default function PostForm({ postId }: { postId?: number }) {
             <section className="rounded-2xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-4">
                 <div>
-                  <h2 className="text-base font-black uppercase text-foreground">
-                    2. Nội dung bài viết
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    Nhập tiêu đề và nội dung chi tiết theo từng ngôn ngữ
-                  </p>
+                  <h2 className="text-base font-black uppercase text-foreground">2. Nội dung bài viết</h2>
+                  <p className="text-xs text-muted-foreground">Nhập tiêu đề và nội dung chi tiết theo từng ngôn ngữ</p>
                 </div>
                 <button
                   type="button"
@@ -601,14 +564,8 @@ export default function PostForm({ postId }: { postId?: number }) {
                   disabled={translating || !viTitleValue?.trim()}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground disabled:opacity-50 transition-colors cursor-pointer"
                 >
-                  {translating ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <Languages className="size-3.5" />
-                  )}
-                  <span>
-                    {translating ? "Đang dịch..." : "Tự động dịch EN & ZH"}
-                  </span>
+                  {translating ? <Loader2 className="size-3.5 animate-spin" /> : <Languages className="size-3.5" />}
+                  <span>{translating ? 'Đang dịch...' : 'Tự động dịch EN & ZH'}</span>
                 </button>
               </div>
 
@@ -626,11 +583,8 @@ export default function PostForm({ postId }: { postId?: number }) {
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>
-                        Tiêu đề (
-                        {LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
-                        {activeLang === "vi" && (
-                          <span className="text-destructive">*</span>
-                        )}
+                        Tiêu đề ({LANGUAGES.find((l) => l.id === activeLang)?.label}){' '}
+                        {activeLang === 'vi' && <span className="text-destructive">*</span>}
                       </FieldLabel>
                       <input
                         {...field}
@@ -638,9 +592,7 @@ export default function PostForm({ postId }: { postId?: number }) {
                         placeholder={`Nhập tiêu đề bài viết (${activeLang.toUpperCase()})`}
                         className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                       />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -652,20 +604,15 @@ export default function PostForm({ postId }: { postId?: number }) {
                   render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
                       <FieldLabel>
-                        Nội dung (
-                        {LANGUAGES.find((l) => l.id === activeLang)?.label}){" "}
-                        {activeLang === "vi" && (
-                          <span className="text-destructive">*</span>
-                        )}
+                        Nội dung ({LANGUAGES.find((l) => l.id === activeLang)?.label}){' '}
+                        {activeLang === 'vi' && <span className="text-destructive">*</span>}
                       </FieldLabel>
                       <RichTextEditor
                         value={field.value}
                         onChange={field.onChange}
                         placeholder="Soạn thảo nội dung bài viết, có thể chèn ảnh minh họa trực tiếp..."
                       />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
+                      {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                     </Field>
                   )}
                 />
@@ -673,10 +620,8 @@ export default function PostForm({ postId }: { postId?: number }) {
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground leading-relaxed">
                   <Sparkles className="size-3.5 text-orange-500 shrink-0 mt-0.5" />
                   <span>
-                    Bạn chỉ cần nhập <strong>Tiếng Việt</strong> — không bắt
-                    buộc nhập cả 3 ngôn ngữ. Hệ thống sẽ tự động dịch sang{" "}
-                    <strong>Tiếng Anh</strong> &amp;{" "}
-                    <strong>Tiếng Trung</strong> khi bạn bấm{" "}
+                    Bạn chỉ cần nhập <strong>Tiếng Việt</strong> — không bắt buộc nhập cả 3 ngôn ngữ. Hệ thống sẽ tự
+                    động dịch sang <strong>Tiếng Anh</strong> &amp; <strong>Tiếng Trung</strong> khi bạn bấm{' '}
                     <em>Tự động dịch</em> hoặc khi bấm lưu.
                   </span>
                 </p>
@@ -689,9 +634,7 @@ export default function PostForm({ postId }: { postId?: number }) {
             {/* Nhóm 3: Phân loại & Đường dẫn */}
             <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-4">
               <div className="border-b border-border/60 pb-3">
-                <h2 className="text-sm font-black uppercase text-foreground">
-                  3. Phân loại &amp; Đường dẫn
-                </h2>
+                <h2 className="text-sm font-black uppercase text-foreground">3. Phân loại &amp; Đường dẫn</h2>
               </div>
 
               <Controller
@@ -701,15 +644,9 @@ export default function PostForm({ postId }: { postId?: number }) {
                   <Field>
                     <div className="flex items-center justify-between gap-2">
                       <FieldLabel>Danh mục bài viết</FieldLabel>
-                      <QuickCreateCategoryDialog
-                        type="post"
-                        onCreated={(id) => field.onChange(String(id))}
-                      />
+                      <QuickCreateCategoryDialog type="post" onCreated={(id) => field.onChange(String(id))} />
                     </div>
-                    <Select
-                      value={field.value}
-                      onValueChange={(val) => field.onChange(val ?? "none")}
-                    >
+                    <Select value={field.value} onValueChange={(val) => field.onChange(val ?? 'none')}>
                       <SelectTrigger className="w-full rounded-xl">
                         <SelectValue>{selectedCategoryLabel}</SelectValue>
                       </SelectTrigger>
@@ -748,9 +685,7 @@ export default function PostForm({ postId }: { postId?: number }) {
             {/* Nhóm 4: Trạng thái hiển thị */}
             <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-xs space-y-3">
               <div className="border-b border-border/60 pb-3">
-                <h2 className="text-sm font-black uppercase text-foreground">
-                  4. Trạng thái hiển thị
-                </h2>
+                <h2 className="text-sm font-black uppercase text-foreground">4. Trạng thái hiển thị</h2>
               </div>
 
               <Controller
@@ -759,17 +694,10 @@ export default function PostForm({ postId }: { postId?: number }) {
                 render={({ field }) => (
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-3.5 py-3">
                     <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Hiển thị trên website
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Xuất bản bài viết công khai
-                      </p>
+                      <p className="text-sm font-semibold text-foreground">Hiển thị trên website</p>
+                      <p className="text-xs text-muted-foreground">Xuất bản bài viết công khai</p>
                     </div>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </div>
                 )}
               />
@@ -780,17 +708,10 @@ export default function PostForm({ postId }: { postId?: number }) {
                 render={({ field }) => (
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-background px-3.5 py-3">
                     <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        Hiển thị ở trang chủ
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Đưa bài viết ra mục tin tức
-                      </p>
+                      <p className="text-sm font-semibold text-foreground">Hiển thị ở trang chủ</p>
+                      <p className="text-xs text-muted-foreground">Đưa bài viết ra mục tin tức</p>
                     </div>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </div>
                 )}
               />
@@ -803,7 +724,7 @@ export default function PostForm({ postId }: { postId?: number }) {
       {thumbnail && (
         <ProductImageDialog
           images={[thumbnail]}
-          productName={watchedViTitle?.trim() || "Xem trước ảnh bìa bài viết"}
+          productName={watchedViTitle?.trim() || 'Xem trước ảnh bìa bài viết'}
           tag="Xem trước ảnh"
           description="Xem phóng to ảnh bìa bài viết trước khi lưu."
           isOpen={previewOpen}
@@ -813,5 +734,5 @@ export default function PostForm({ postId }: { postId?: number }) {
         />
       )}
     </div>
-  );
+  )
 }

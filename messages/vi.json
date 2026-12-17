@@ -1023,6 +1023,8 @@
   "DecorControl": {
     "hideFx": "Ẩn hiệu ứng",
     "showFx": "Hiện hiệu ứng",
+    "hideClickFx": "Tắt hiệu ứng nhấp chuột",
+    "showClickFx": "Bật hiệu ứng nhấp chuột",
     "hideVisuals": "Ẩn trang trí",
     "showVisuals": "Hiện trang trí",
     "muteMusic": "Tắt nhạc",

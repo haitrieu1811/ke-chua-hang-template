@@ -9,7 +9,7 @@ import { postCategoryApis } from '@/apis/category.api'
 import postApis, { type PostItem } from '@/apis/post.api'
 import { getServerShopInfo } from '@/lib/shop-info.server'
 import PATH from '@/constants/path'
-import ArticleShare from './_components/article-share'
+import ShareActions from '@/components/share-actions'
 import ArticleToc, { type TocItem } from './_components/article-toc'
 
 interface ArticleDetailPageProps {
@@ -209,7 +209,7 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
                       {formatDate(post.createdAt)}
                     </span>
                   </div>
-                  <ArticleShare title={title} slug={slug} />
+                  <ShareActions title={title} compact />
                 </div>
               </header>
 

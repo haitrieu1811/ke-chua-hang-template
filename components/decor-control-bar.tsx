@@ -2,13 +2,14 @@
 
 import * as React from 'react'
 import { useTranslations } from 'next-intl'
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Power, Volume2, VolumeX } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Eye, EyeOff, MousePointerClick, Power, Volume2, VolumeX } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
 export const DECOR_LS_KEYS = {
   ENABLED: 'kkp_decor_enabled',
   FX: 'kkp_decor_fx',
+  CLICK_FX: 'kkp_decor_click_fx',
   VISUALS: 'kkp_decor_visuals',
   MUSIC: 'kkp_decor_music',
   COLLAPSED: 'kkp_decor_collapsed',
@@ -76,13 +77,25 @@ export function DecorControlBar({
   const translatedModeLabel = modeKey ? t(`modes.${modeKey}`) : modeLabel
 
   const [collapsed, setCollapsed] = React.useState(false)
+  const [clickFxEnabled, setClickFxEnabled] = React.useState(true)
 
   React.useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setCollapsed(localStorage.getItem(DECOR_LS_KEYS.COLLAPSED) === 'true')
+      setClickFxEnabled(localStorage.getItem(DECOR_LS_KEYS.CLICK_FX) !== 'false')
     } catch {}
   }, [])
+
+  const toggleClickFx = () => {
+    setClickFxEnabled((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem(DECOR_LS_KEYS.CLICK_FX, String(next))
+      } catch {}
+      return next
+    })
+  }
 
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
@@ -189,6 +202,30 @@ export function DecorControlBar({
           />
           <TooltipContent side="top" sideOffset={8}>
             {fxEnabled ? t('hideFx') : t('showFx')}
+          </TooltipContent>
+        </Tooltip>
+
+        {/* Bật / Tắt hiệu ứng nhấp chuột riêng biệt */}
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                onClick={toggleClickFx}
+                aria-label={clickFxEnabled ? t('hideClickFx') : t('showClickFx')}
+                className={cn(
+                  'inline-flex size-8 items-center justify-center rounded-full transition-colors cursor-pointer',
+                  clickFxEnabled
+                    ? musicActiveClassName
+                    : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white',
+                )}
+              >
+                <MousePointerClick className="size-4" />
+              </button>
+            }
+          />
+          <TooltipContent side="top" sideOffset={8}>
+            {clickFxEnabled ? t('hideClickFx') : t('showClickFx')}
           </TooltipContent>
         </Tooltip>
 

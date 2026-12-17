@@ -1026,6 +1026,8 @@
   "DecorControl": {
     "hideFx": "Hide effects",
     "showFx": "Show effects",
+    "hideClickFx": "Disable click effect",
+    "showClickFx": "Enable click effect",
     "hideVisuals": "Hide decorations",
     "showVisuals": "Show decorations",
     "muteMusic": "Mute music",

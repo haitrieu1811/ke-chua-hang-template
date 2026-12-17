@@ -393,7 +393,7 @@ export default function ClickBurstEffect({ mode }: { mode: DecorMode }) {
     const handlePointerDown = (e: PointerEvent) => {
       try {
         if (localStorage.getItem(DECOR_LS_KEYS.ENABLED) === 'false') return
-        if (localStorage.getItem(DECOR_LS_KEYS.FX) === 'false') return
+        if (localStorage.getItem(DECOR_LS_KEYS.CLICK_FX) === 'false') return
       } catch {}
 
       spawnByMode(e.clientX, e.clientY)
