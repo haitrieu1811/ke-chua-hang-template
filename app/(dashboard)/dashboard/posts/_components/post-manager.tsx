@@ -177,7 +177,7 @@ export default function PostManager() {
             </div>
           </div>
         ) : viewMode === ViewMode.GRID ? (
-          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3 xl:grid-cols-4">
             {posts.map((item) => {
               const viTr = item.translations.find((t) => t.languageId === "vi");
               const primaryTitle =

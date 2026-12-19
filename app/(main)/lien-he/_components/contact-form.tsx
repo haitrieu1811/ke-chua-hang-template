@@ -95,7 +95,7 @@ export default function ContactForm() {
     return (
       <div className="rounded-2xl border border-primary/30 bg-primary/5 p-8 text-center shadow-lg animate-in fade-in zoom-in-95 duration-300">
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md mb-4">
-          <CheckCircle2 className="size-8 text-orange-400" />
+          <CheckCircle2 className="size-8 text-white" />
         </div>
         <h3 className="text-xl sm:text-2xl font-black text-foreground">
           {t("successTitle")}

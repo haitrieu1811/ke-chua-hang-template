@@ -1044,5 +1044,110 @@
       "nationalDay": "9/2 国庆节",
       "kimPhuBirthday": "金富生日"
     }
+  },
+  "Showroom3DPage": {
+    "title": "金富 3D 展厅",
+    "betaBadge": "测试版",
+    "subtitle": "正在展示 {count} 款产品 • 第一人称视角",
+    "visitBtn": "参观 3D 展厅",
+    "floatingLabel": "3D 展厅",
+    "directoryBtn": "展位列表 ({count})",
+    "directoryTitle": "快速前往展位",
+    "fpsMode": "FPS 模式",
+    "fpsLocked": "鼠标已锁定 (ESC)",
+    "fpsTooltip": "锁定鼠标自由环顾（按 ESC 退出）",
+    "resetView": "返回展厅入口",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏",
+    "betaTitle": "实验性功能：",
+    "betaDesc": "3D 模型仅供直观演示，尺寸与技术细节可能与实际产品存在偏差。",
+    "closeNotice": "关闭提示",
+    "clickToView": "点击查看",
+    "plaqueHint": "点击查看详情 →",
+    "contactPrice": "联系报价",
+    "hallBannerTitle": "3D 展厅 — 金富货架",
+    "hallBannerSub": "工业仓储货架系统",
+    "controls": {
+      "move": "移动",
+      "look": "拖动鼠标",
+      "lookAction": "旋转视角",
+      "click": "点击货架",
+      "clickAction": "查看详情"
+    },
+    "modal": {
+      "viewDetail": "查看产品详情",
+      "continueWalk": "继续参观",
+      "close": "关闭"
+    },
+    "introDialog": {
+      "badge": "新功能 • 测试版",
+      "title": "体验金富 3D 虚拟展厅",
+      "desc": "以第一人称视角漫步金富 3D 仓储展厅，直观浏览中型货架、万能角钢货架及工业货架系统。",
+      "note": "提示：该功能处于实验阶段，3D 模型仅供直观演示，尺寸可能与实际产品存在偏差。",
+      "exploreBtn": "立即参观 3D 展厅",
+      "laterBtn": "稍后再看"
+    }
+  },
+  "Product3DIntro": {
+    "badge": "全新上线功能",
+    "title": "直观体验产品 3D 模型",
+    "desc": "现在您可以在金富每款产品详情页中直接 360° 旋转查看货架 3D 模型、缩放细节并自由切换层数（3–6 层）。",
+    "dontShowAgain": "下次不再显示",
+    "exploreBtn": "立即查看产品",
+    "closeBtn": "关闭"
+  },
+  "Product3DViewer": {
+    "tab3d": "3D 视图",
+    "tabPhotos": "实景图片 ({count})",
+    "loading": "正在加载 3D 模型...",
+    "scaleNote": "按标准比例生成的 3D 示意模型",
+    "dragHint": "拖动 360° 旋转 • 滚轮缩放",
+    "customizerTitle": "3D 颜色与尺寸自定义",
+    "resetDefault": "恢复默认设置",
+    "closePanel": "关闭配置面板",
+    "colorLabel": "静电喷涂颜色",
+    "colors": {
+      "BLUE_ORANGE": "蓝橙配色",
+      "LIGHT_GRAY": "浅灰色",
+      "WHITE": "乳白色",
+      "MATTE_BLACK": "哑光黑"
+    },
+    "tiersLabel": "货架层数",
+    "tierItem": "{count} 层",
+    "lengthLabel": "长度 (cm)",
+    "depthLabel": "宽度 / 深度 (cm)",
+    "heightLabel": "高度 (cm)",
+    "dimBadge": "长 {length} × 宽 {depth} × 高 {height} cm",
+    "humanLabel": "人体比例参照",
+    "humanHeightLabel": "身高",
+    "captureBtn": "截取 3D 图片 (PNG)",
+    "quoteBtn": "获取此配置报价",
+    "quoteModal": {
+      "title": "获取 3D 配置报价",
+      "desc": "请输入您的姓名和联系电话，金富将收到此 3D 效果图及尺寸参数并尽快致电报价。",
+      "nameLabel": "姓名",
+      "namePlaceholder": "例如：阮文安",
+      "phoneLabel": "联系电话",
+      "phonePlaceholder": "例如：0971 069 294",
+      "submitBtn": "提交报价请求",
+      "submitting": "正在提交配置...",
+      "cancelBtn": "取消",
+      "successToast": "3D 配置已提交成功！金富顾问将尽快联系您。",
+      "errorToast": "提交失败，请重试。"
+    },
+    "captureSuccess": "已保存 3D 模型截图",
+    "captureError": "无法截取 3D 模型图片",
+    "tooltips": {
+      "hideHuman": "隐藏人体参照 ({height}cm)",
+      "showHuman": "显示人体比例参照",
+      "capture": "截取 3D 模型图片 (PNG)",
+      "hideCustomizer": "隐藏颜色与尺寸面板",
+      "showCustomizer": "打开颜色与尺寸面板",
+      "pauseRotate": "暂停自动旋转",
+      "playRotate": "开启 360° 自动旋转",
+      "resetView": "重置视角",
+      "exitFullscreen": "退出全屏",
+      "fullscreen": "全屏"
+    }
   }
 }

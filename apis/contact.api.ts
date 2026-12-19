@@ -7,6 +7,7 @@ export type ContactRequestItem = {
   email: string | null;
   interestedProducts: string[];
   note: string | null;
+  imageUrl: string | null;
   isRead: boolean;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +25,7 @@ export type CreateContactBodyType = {
   email?: string;
   interestedProducts: string[];
   note?: string;
+  imageUrl?: string;
 };
 
 const contactApis = {

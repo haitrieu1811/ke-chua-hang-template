@@ -1044,5 +1044,110 @@
       "nationalDay": "National Day 2/9",
       "kimPhuBirthday": "Kim Phu Birthday"
     }
+  },
+  "Showroom3DPage": {
+    "title": "Kim Phu 3D Showroom",
+    "betaBadge": "Beta",
+    "subtitle": "Displaying {count} products • First-person view",
+    "visitBtn": "Visit 3D Showroom",
+    "floatingLabel": "3D Showroom",
+    "directoryBtn": "Directory ({count})",
+    "directoryTitle": "Jump to rack display",
+    "fpsMode": "FPS Mode",
+    "fpsLocked": "Mouse Locked (ESC)",
+    "fpsTooltip": "Lock mouse to look around freely (press ESC to exit)",
+    "resetView": "Return to showroom entrance",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "betaTitle": "Experimental feature:",
+    "betaDesc": "3D models are for visual illustration only and may not be 100% accurate in dimensions or technical details compared to actual products.",
+    "closeNotice": "Close notice",
+    "clickToView": "Click to inspect",
+    "plaqueHint": "Click for details →",
+    "contactPrice": "Contact for quote",
+    "hallBannerTitle": "3D SHOWROOM — KIM PHU RACKING",
+    "hallBannerSub": "INDUSTRIAL WAREHOUSE RACKING SYSTEMS",
+    "controls": {
+      "move": "Move",
+      "look": "Drag mouse",
+      "lookAction": "Look around",
+      "click": "Click rack",
+      "clickAction": "View details"
+    },
+    "modal": {
+      "viewDetail": "View product details",
+      "continueWalk": "Continue walking",
+      "close": "Close"
+    },
+    "introDialog": {
+      "badge": "New Feature • Beta",
+      "title": "Experience Kim Phu 3D Showroom",
+      "desc": "Walk through our first-person 3D warehouse showroom to explore Kim Phu's medium-duty, slotted V-hole, and industrial racking systems interactively.",
+      "note": "Note: This feature is experimental; 3D models are for visual illustration and may not be 100% accurate in actual dimensions.",
+      "exploreBtn": "Explore 3D Showroom",
+      "laterBtn": "Maybe later"
+    }
+  },
+  "Product3DIntro": {
+    "badge": "Newly Released Feature",
+    "title": "Interactive 3D Product Preview",
+    "desc": "You can now inspect 3D rack models in 360°, zoom in/out, and preview different shelf levels (3–6 tiers) right inside each Kim Phu product detail page.",
+    "dontShowAgain": "Don't show this again",
+    "exploreBtn": "Explore Products",
+    "closeBtn": "Close"
+  },
+  "Product3DViewer": {
+    "tab3d": "3D View",
+    "tabPhotos": "Photos ({count})",
+    "loading": "Loading 3D model...",
+    "scaleNote": "Illustrative 3D model to real scale",
+    "dragHint": "Drag to rotate 360° • Scroll to zoom",
+    "customizerTitle": "3D Color & Size Customizer",
+    "resetDefault": "Reset to default",
+    "closePanel": "Close customizer panel",
+    "colorLabel": "Powder-coat color",
+    "colors": {
+      "BLUE_ORANGE": "Blue – Orange",
+      "LIGHT_GRAY": "Light Gray",
+      "WHITE": "Off-White",
+      "MATTE_BLACK": "Matte Black"
+    },
+    "tiersLabel": "Number of tiers",
+    "tierItem": "{count} tiers",
+    "lengthLabel": "Length (cm)",
+    "depthLabel": "Depth (cm)",
+    "heightLabel": "Height (cm)",
+    "dimBadge": "L {length} × D {depth} × H {height} cm",
+    "humanLabel": "Human scale reference",
+    "humanHeightLabel": "Height",
+    "captureBtn": "Capture 3D (PNG)",
+    "quoteBtn": "Request quote for this config",
+    "quoteModal": {
+      "title": "Request 3D Config Quote",
+      "desc": "Enter your name and phone number. Kim Phu will receive this 3D snapshot & specifications and call you back with a fast quote.",
+      "nameLabel": "Full name",
+      "namePlaceholder": "e.g. Nguyen Van An",
+      "phoneLabel": "Phone number",
+      "phonePlaceholder": "e.g. 0971 069 294",
+      "submitBtn": "Send Quote Request",
+      "submitting": "Sending configuration...",
+      "cancelBtn": "Cancel",
+      "successToast": "3D configuration sent! Kim Phu will contact you shortly.",
+      "errorToast": "Failed to send request, please try again."
+    },
+    "captureSuccess": "3D snapshot saved",
+    "captureError": "Unable to capture 3D snapshot",
+    "tooltips": {
+      "hideHuman": "Hide human reference ({height}cm)",
+      "showHuman": "Show human scale reference",
+      "capture": "Capture 3D snapshot (PNG)",
+      "hideCustomizer": "Hide color & size customizer",
+      "showCustomizer": "Open color & size customizer",
+      "pauseRotate": "Pause auto-rotation",
+      "playRotate": "Auto-rotate 360°",
+      "resetView": "Reset camera view",
+      "exitFullscreen": "Exit fullscreen",
+      "fullscreen": "Fullscreen"
+    }
   }
 }
