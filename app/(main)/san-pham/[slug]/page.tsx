@@ -139,11 +139,17 @@ async function ProductDetailContent({ slug }: { slug: string }) {
 
   const categories =
     catsRes.status === "fulfilled" ? catsRes.value.payload.data : [];
-  const categoryName =
-    product.categoryId
-      ? categories.find((c) => c.id === product.categoryId)?.translations[0]
-          ?.name || ""
-      : "";
+  const matchedCategory = product.categoryId
+    ? categories.find((c) => c.id === product.categoryId)
+    : undefined;
+  const categoryName = matchedCategory?.translations[0]?.name || "";
+  const rackStyleKey = [
+    product.slug,
+    matchedCategory?.slug,
+    ...product.translations.map((tItem) => tItem.name),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const relatedProducts = (
     relatedRes.status === "fulfilled" ? relatedRes.value.payload.data : []
@@ -190,6 +196,7 @@ async function ProductDetailContent({ slug }: { slug: string }) {
                 images={gallery}
                 productName={name}
                 tag={categoryName || "Kệ Kim Phú"}
+                rackStyleKey={rackStyleKey}
               />
             </div>
 

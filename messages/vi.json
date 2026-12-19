@@ -1041,5 +1041,56 @@
       "nationalDay": "Quốc Khánh 2/9",
       "kimPhuBirthday": "Sinh nhật Kim Phú"
     }
+  },
+  "Showroom3DPage": {
+    "title": "Showroom 3D Kệ Kim Phú",
+    "betaBadge": "Thử nghiệm",
+    "subtitle": "Đang trưng bày {count} sản phẩm • Góc nhìn thứ nhất",
+    "visitBtn": "Tham quan Showroom 3D",
+    "floatingLabel": "Showroom 3D",
+    "directoryBtn": "Danh sách ({count})",
+    "directoryTitle": "Đi nhanh tới gian hàng",
+    "fpsMode": "Chế độ FPS",
+    "fpsLocked": "Đang khóa chuột (ESC)",
+    "fpsTooltip": "Khóa chuột để xoay góc nhìn tự do (nhấn ESC để thoát)",
+    "resetView": "Quay lại lối vào showroom",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "betaTitle": "Tính năng thử nghiệm:",
+    "betaDesc": "Mô hình 3D chỉ mang tính minh họa trực quan, có thể không chính xác hoàn toàn về kích cỡ và chi tiết kỹ thuật so với sản phẩm thực tế.",
+    "closeNotice": "Đóng thông báo",
+    "clickToView": "Bấm để xem",
+    "plaqueHint": "Bấm để xem chi tiết →",
+    "contactPrice": "Liên hệ báo giá",
+    "hallBannerTitle": "SHOWROOM 3D — KỆ KIM PHÚ",
+    "hallBannerSub": "HỆ THỐNG GIÁ KỆ CHỨA HÀNG CÔNG NGHIỆP",
+    "controls": {
+      "move": "Di chuyển",
+      "look": "Kéo chuột",
+      "lookAction": "Xoay góc nhìn",
+      "click": "Click gian hàng",
+      "clickAction": "Xem chi tiết"
+    },
+    "modal": {
+      "viewDetail": "Xem chi tiết sản phẩm",
+      "continueWalk": "Tiếp tục đi dạo",
+      "close": "Đóng"
+    },
+    "introDialog": {
+      "badge": "Tính năng mới • Thử nghiệm",
+      "title": "Trải nghiệm Showroom 3D Kệ Kim Phú",
+      "desc": "Đi dạo trực tiếp trong không gian nhà kho 3D góc nhìn thứ nhất để quan sát các dòng kệ trung tải, kệ V lỗ, kệ công nghiệp của Kim Phú một cách trực quan.",
+      "note": "Lưu ý: Tính năng đang ở giai đoạn thử nghiệm, mô hình 3D chỉ mang tính minh họa và có thể chưa chính xác hoàn toàn về kích cỡ thực tế.",
+      "exploreBtn": "Khám phá Showroom 3D",
+      "laterBtn": "Để sau"
+    }
+  },
+  "Product3DIntro": {
+    "badge": "Tính năng mới phát hành",
+    "title": "Xem mô hình 3D sản phẩm trực quan",
+    "desc": "Giờ đây bạn có thể xem trực tiếp mô hình kệ 3D xoay 360°, phóng to/thu nhỏ và chọn thử số tầng (3–6 tầng) ngay tại trang chi tiết từng sản phẩm của Kệ Kim Phú.",
+    "dontShowAgain": "Không hiển thị lại lần sau",
+    "exploreBtn": "Xem sản phẩm ngay",
+    "closeBtn": "Đóng"
   }
 }
